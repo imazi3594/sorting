@@ -616,7 +616,7 @@
       justify-content: center;
     }
 
-    /* 大宗貨櫃車頭（俯視貨櫃拖頭） */
+    /* 長櫃貨車車頭（俯視貨櫃拖頭） */
     .truck-cab {
       position: relative;
       width: calc(var(--t-width) + 2px);
@@ -1430,20 +1430,23 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.84);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      will-change: opacity;
+      transition: opacity 0.16s ease, visibility 0s linear 0.16s;
     }
 
     .modal-backdrop.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transition: opacity 0.16s ease, visibility 0s linear 0s;
     }
 
     .modal-card {
@@ -1456,12 +1459,14 @@
       border-radius: 20px;
       padding: 16px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7);
-      transform: scale(0.95);
-      transition: transform 0.2s ease;
+      transform: translate3d(0, 8px, 0) scale(0.96);
+      backface-visibility: hidden;
+      will-change: transform;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .modal-backdrop.open .modal-card {
-      transform: scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     .modal-header {
@@ -1653,7 +1658,6 @@
       font-weight: 900;
       letter-spacing: 1px;
       box-shadow: 0 0 18px rgba(250, 204, 21, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-      animation: sealPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .perfect-clear-badge.show {
@@ -2247,7 +2251,7 @@
       </div>
       <div class="title-kicker">PARCEL SORTING HUB</div>
       <h1 class="title-heading">物流分揀中心</h1>
-      <p class="title-sub">8 國包裹分揀 · 大宗貨櫃推算 · 200 關挑戰</p>
+      <p class="title-sub">8 國包裹分揀 · 長櫃貨車推算 · 200 關挑戰</p>
       <div class="title-progress-pill" id="title-progress-pill">
         <div class="title-stat-item">
           <span class="title-stat-label">目前進度</span>
@@ -2378,10 +2382,10 @@
             </div>
           </div>
           <div class="info-item">
-            <div class="info-icon" style="background:linear-gradient(180deg,#7c3aed,#3b0764);border:1.5px solid #a78bfa;">20</div>
+            <div class="info-icon" style="background:linear-gradient(180deg,#7c3aed,#3b0764);border:1.5px solid #a78bfa;">12</div>
             <div class="info-text">
-              <strong>大宗長貨櫃（8／12 格 · 第 2 版起）</strong>
-              按容量貫穿 2–5 列，<strong>僅供裝貨、不能卸貨</strong>。初期預裝較多貨，後期逐步變成空大櫃；放錯唔夠數嘅國家會拒收並計失誤 +1。
+              <strong>長櫃貨車（8／12 格 · 第 2 版起）</strong>
+              按容量貫穿 2–3 列，<strong>僅供裝貨、不能卸貨</strong>。初期預裝較多貨，後期逐步變成空長櫃；放錯唔夠數嘅國家會拒收並計失誤 +1。
             </div>
           </div>
           <div class="info-item">
@@ -3261,7 +3265,7 @@
         return {
           tier,
           name: '終極 200 關大決戰',
-          unlockMsg: '🏆 抵達最終第 200 關：8 國大宗貨、空大櫃與危險品終極考驗！'
+          unlockMsg: '🏆 抵達最終第 200 關：8 國包裹、空長櫃貨車與危險品終極考驗！'
         };
       }
       return {
@@ -4040,7 +4044,7 @@
         }
         if (isWrongEmptyTall) {
           const meta = PARCEL_TYPES[srcTop.kind];
-          showToast(`📦 ${meta.code} 包裹總數與此大宗櫃容量（${dst.capacity} 件）不符，拒收！（失誤 +1）`);
+          showToast(`📦 ${meta.code} 包裹總數與此長櫃貨車容量（${dst.capacity} 件）不符，拒收！（失誤 +1）`);
         } else if (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) {
           const meta = PARCEL_TYPES[dst.dedicatedKind];
           showToast(`🏳️ 此為 ${meta.code} 專用貨櫃，僅限放入該國包裹！`);
@@ -4262,7 +4266,7 @@
           showToast(`✅ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}貨櫃已完成！`);
         } else if (bulkInShortLane) {
           const totalOfKind = getTotalCountOfKind(kind);
-          showToast(`ℹ️ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}大宗貨共 ${totalOfKind} 件，請集中至 ${totalOfKind} 格大貨櫃裝載`);
+          showToast(`ℹ️ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}包裹共 ${totalOfKind} 件，請集中至 ${totalOfKind} 格長櫃貨車裝載`);
         }
 
         if (newlyUnlockedIdx.length > 0) {
@@ -4306,8 +4310,10 @@
         state.isAnimating = false;
         updatePowerupUI();
 
-        if (!state.isBankrupt && checkWin()) {
-          setTimeout(onLevelWin, 480);
+        if (!state.isBankrupt && !state.isLevelWon && checkWin()) {
+          state.isLevelWon = true;
+          state.isAnimating = true;
+          setTimeout(onLevelWin, 440);
         }
       }, totalAnimTime);
     }
@@ -4388,12 +4394,12 @@
         totalEl.textContent = `💰 總計營運收益：${formatMoney(r.total, true)}`;
       }
 
-      document.getElementById('victory-modal').classList.add('open');
+      const victoryModalEl = document.getElementById('victory-modal');
+      requestAnimationFrame(() => {
+        if (victoryModalEl) victoryModalEl.classList.add('open');
+      });
 
       const board = document.getElementById('board-wrapper');
-      ['#a855f7', '#10b981', '#34d399', '#c084fc'].forEach((c, idx) => {
-        setTimeout(() => spawnSparkles(board, c, 18), idx * 140);
-      });
 
       // 首次突破十億（$1B）資金：彈出「商業奇才」恭喜視窗（關閉後可繼續遊玩）
       if (!state.milestone1BShown && state.money >= MILESTONE_1B) {
@@ -4665,7 +4671,7 @@
       if (lane.type === 'tall' && lane.items.length === 0) {
         const hint = document.createElement('div');
         hint.className = 'tall-empty-hint';
-        hint.innerHTML = `<span>大宗櫃</span><span>需 ${lane.capacity} 件</span>`;
+        hint.innerHTML = `<span>長櫃貨車</span><span>需 ${lane.capacity} 件</span>`;
         track.appendChild(hint);
       } else if (lane.dedicatedKind && lane.items.length === 0) {
         const dedMeta = PARCEL_TYPES[lane.dedicatedKind];
@@ -5020,7 +5026,7 @@
         badge: '🚛 特別貨車登場',
         icon: '🚛',
         danger: false,
-        title: '大宗長櫃貨車（只入不出）',
+        title: '長櫃貨車（只入不出）',
         desc: '紫色長櫃貨車可裝 8 或 12 件同國包裹，而且「只入不出」，裝入去就唔可以再拎出嚟！如果係空車，記得先點算清楚邊個國家總數啱晒容量先好裝車，裝錯會計失誤。'
       },
       dedicated: {
@@ -5080,8 +5086,14 @@
 
       const titleEl = document.getElementById('title-screen');
       const isTitleVisible = titleEl && !titleEl.classList.contains('hidden');
+      const isOtherModalOpen = ['victory-modal', 'bankrupt-modal', 'fire-modal', 'milestone-modal']
+        .some(id => document.getElementById(id)?.classList.contains('open'));
       if (!isTitleVisible) {
-        showNextFeatureIntro();
+        if (isOtherModalOpen) {
+          setTimeout(showNextFeatureIntro, 220);
+        } else {
+          showNextFeatureIntro();
+        }
       }
     }
 
@@ -5129,6 +5141,7 @@
       state.lanes = generateLevel(state.level);
       state.selectedIdx = null;
       state.isAnimating = false;
+      state.isLevelWon = false;
       state.history = [];
       state.moves = 0;
       state.mistakes = 0;
@@ -5346,42 +5359,66 @@
         }
       });
 
+      let isModalTransitioning = false;
+      const closeModalAfterBoardReady = (modalId, runFn) => {
+        if (isModalTransitioning) return;
+        const modal = document.getElementById(modalId);
+        if (!modal || !modal.classList.contains('open')) return;
+        isModalTransitioning = true;
+        if (window._victorySparkleTimers) {
+          window._victorySparkleTimers.forEach(id => clearTimeout(id));
+          window._victorySparkleTimers = [];
+        }
+        runFn();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            modal.classList.remove('open');
+            setTimeout(() => { isModalTransitioning = false; }, 180);
+          });
+        });
+      };
+
       document.getElementById('btn-next-level').addEventListener('click', () => {
-        document.getElementById('victory-modal').classList.remove('open');
-        startLevel(state.level >= MAX_LEVEL ? MAX_LEVEL : state.level + 1, true);
+        closeModalAfterBoardReady('victory-modal', () => {
+          startLevel(state.level >= MAX_LEVEL ? MAX_LEVEL : state.level + 1, true);
+        });
       });
 
       document.getElementById('btn-bailout').addEventListener('click', () => {
-        document.getElementById('bankrupt-modal').classList.remove('open');
-        state.money = INITIAL_FUNDS;
-        state.isBankrupt = false;
-        startLevel(state.level, true);
-        showToast('💼 解僱高層救亡完成！獲得 $10M 重新挑戰本關');
+        closeModalAfterBoardReady('bankrupt-modal', () => {
+          state.money = INITIAL_FUNDS;
+          state.isBankrupt = false;
+          startLevel(state.level, true);
+          showToast('💼 解僱高層救亡完成！獲得 $10M 重新挑戰本關');
+        });
       });
 
       document.getElementById('btn-new-company').addEventListener('click', () => {
-        document.getElementById('bankrupt-modal').classList.remove('open');
-        state.money = INITIAL_FUNDS;
-        state.isBankrupt = false;
-        state.milestone1BShown = false;
-        startLevel(1, true);
-        showToast('🚀 重新創業！帶著 $10M 從第 1 關出發');
+        closeModalAfterBoardReady('bankrupt-modal', () => {
+          state.money = INITIAL_FUNDS;
+          state.isBankrupt = false;
+          state.milestone1BShown = false;
+          startLevel(1, true);
+          showToast('🚀 重新創業！帶著 $10M 從第 1 關出發');
+        });
       });
 
       document.getElementById('btn-fire-retry').addEventListener('click', () => {
-        document.getElementById('fire-modal').classList.remove('open');
-        state.isBankrupt = false;
-        startLevel(state.level, true);
-        showToast('🚒 火警現場善後完畢，重新挑戰本關！');
+        closeModalAfterBoardReady('fire-modal', () => {
+          state.isBankrupt = false;
+          startLevel(state.level, true);
+          showToast('🚒 火警現場善後完畢，重新挑戰本關！');
+        });
       });
 
       document.getElementById('btn-fire-new').addEventListener('click', () => {
-        document.getElementById('fire-modal').classList.remove('open');
-        state.money = INITIAL_FUNDS;
-        state.isBankrupt = false;
-        state.milestone1BShown = false;
-        startLevel(1, true);
-        showToast('🚀 重建分揀中心！帶著 $10M 從第 1 關出發');
+        closeModalAfterBoardReady('fire-modal', () => {
+          state.money = INITIAL_FUNDS;
+          state.isBankrupt = false;
+          state.milestone1BShown = false;
+          startLevel(1, true);
+          showToast('🚀 重建分揀中心！帶著 $10M 從第 1 關出發');
+        });
       });
 
       document.getElementById('btn-close-milestone').addEventListener('click', () => {
