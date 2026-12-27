@@ -2939,6 +2939,7 @@
     const BANKRUPT_LIMIT = -1_000_000_000;   // -$1B（蝕達十億倒閉）
     const MILESTONE_1B = 1_000_000_000;      // $1B（資金破十億商業奇才門檻）
     const MAX_EXTRA_LANES = 3;
+    const MAX_BOARD_CELLS = 15; // 最多 3 行 × 5 欄，加貨櫃只填現有空位、絕不撐爆版面
     const TOOL_CONFIG = {
       undo:    { base: 500_000,   step: 500_000 },
       shuffle: { base: 1_500_000, step: 1_000_000 },
@@ -4477,13 +4478,31 @@
       spendMoney(cost, '🔀 已重新打亂中央未完成貨櫃包裹');
     }
 
+    function getBaseBoardCells() {
+      return state.lanes.reduce((acc, l) => {
+        if (l.isExtraAdded) return acc;
+        return acc + (l.type === 'tall' ? getLaneRowSpan(l) : 1);
+      }, 0);
+    }
+
+    function getMaxExtraLanesForCurrentLevel() {
+      const freeCells = Math.max(0, MAX_BOARD_CELLS - getBaseBoardCells());
+      return Math.min(MAX_EXTRA_LANES, freeCells);
+    }
+
     function useAddLane() {
       if (state.isAnimating || state.isBankrupt) return;
 
+      const maxAdd = getMaxExtraLanesForCurrentLevel();
       const addedCount = state.lanes.filter(l => l.isExtraAdded).length;
-      if (addedCount >= MAX_EXTRA_LANES) {
+      if (maxAdd <= 0) {
         SoundFX.error();
-        showToast(`⚠️ 本局加貨櫃已達上限（${MAX_EXTRA_LANES}/${MAX_EXTRA_LANES}）`);
+        showToast('⚠️ 場地 15 格已全滿，本關無空位可加貨櫃！');
+        return;
+      }
+      if (addedCount >= maxAdd) {
+        SoundFX.error();
+        showToast(`⚠️ 本局空位已滿，加貨櫃達上限（${maxAdd}/${maxAdd}）`);
         return;
       }
 
@@ -4769,19 +4788,17 @@
       const baseCells = stdCount + totalTallCells;
       const maxSpan = tallSpans.reduce((m, s) => Math.max(m, s), 1);
 
-      // 依總格數選擇合適欄數（支援 4~8 欄，確保 20 格 5 列長櫃能貫穿版面且保持包裹同大小）
-      const colPool = isSquareMode ? [6, 7, 8, 9, 10, 5, 4] : [4, 5, 6, 7, 8];
+      // 嚴格鎖死畫面最多 3 行 × 5 欄（15 格），永不縮成 4 行或 6 欄
+      const colPool = [4, 5];
       let best = null;
 
       for (const cols of colPool) {
-        if (baseCells <= 6 && cols > 5) continue;
-        let rows = Math.max(maxSpan, Math.ceil(baseCells / cols));
-        while (!canPackTallSpans(cols, rows, tallSpans, stdCount) && rows < 12) {
+        let rows = Math.max(maxSpan, Math.ceil((baseCells + extraCount) / cols));
+        while (!canPackTallSpans(cols, rows, tallSpans, stdCount + extraCount) && rows < 6) {
           rows++;
         }
-
-        const extraRows = extraCount > 0 ? Math.ceil(extraCount / cols) : 0;
-        const totalRows = rows + extraRows;
+        if (rows > 3 && cols < 5) continue;
+        const totalRows = rows;
         const gapX = isSquareMode ? (cols >= 8 ? 4 : 5) : (cols >= 6 ? 4 : 6);
         const gapY = totalRows >= 5 ? 5 : (totalRows >= 4 ? 6 : 8);
 
@@ -4929,26 +4946,38 @@
       });
 
       let stdCursor = 0;
+      let extraCursor = 0;
       for (let r = 0; r < layout.rows; r++) {
         for (let c = 0; c < layout.cols; c++) {
           if (occupied[r][c]) continue;
-          if (stdCursor >= stdEntries.length) break;
-          const { lane, idx } = stdEntries[stdCursor++];
-          const el = createLaneElement(lane, idx, opts);
-          el.style.gridColumn = `${c + 1}`;
-          el.style.gridRow = `${r + 1}`;
-          frag.appendChild(el);
+          if (stdCursor < stdEntries.length) {
+            const { lane, idx } = stdEntries[stdCursor++];
+            const el = createLaneElement(lane, idx, opts);
+            el.style.gridColumn = `${c + 1}`;
+            el.style.gridRow = `${r + 1}`;
+            occupied[r][c] = true;
+            frag.appendChild(el);
+          } else if (extraCursor < extraEntries.length) {
+            const { lane, idx } = extraEntries[extraCursor++];
+            const el = createLaneElement(lane, idx, opts);
+            el.style.gridColumn = `${c + 1}`;
+            el.style.gridRow = `${r + 1}`;
+            occupied[r][c] = true;
+            frag.appendChild(el);
+          }
         }
       }
 
-      extraEntries.forEach(({ lane, idx }, eIdx) => {
-        const r = layout.rows + Math.floor(eIdx / layout.cols);
-        const c = eIdx % layout.cols;
+      for (let eIdx = extraCursor; eIdx < extraEntries.length; eIdx++) {
+        const { lane, idx } = extraEntries[eIdx];
+        const remIdx = eIdx - extraCursor;
+        const r = layout.rows + Math.floor(remIdx / layout.cols);
+        const c = remIdx % layout.cols;
         const el = createLaneElement(lane, idx, opts);
         el.style.gridColumn = `${c + 1}`;
         el.style.gridRow = `${r + 1}`;
         frag.appendChild(el);
-      });
+      }
           gridEl.replaceChildren(frag);
     }
 
@@ -4958,15 +4987,18 @@
       const btnAdd = document.getElementById('btn-add-lane');
 
       const extraAdded = state.lanes.filter(l => l.isExtraAdded).length;
-      const addMaxed = extraAdded >= MAX_EXTRA_LANES;
+      const maxAdd = getMaxExtraLanesForCurrentLevel();
+      const addMaxed = maxAdd <= 0 || extraAdded >= maxAdd;
       const labelAdd = document.getElementById('label-add');
 
       document.getElementById('badge-undo').textContent = formatMoney(-getToolCost('undo'));
       document.getElementById('badge-shuffle').textContent = formatMoney(-getToolCost('shuffle'));
       if (labelAdd) {
-        labelAdd.textContent = `加貨櫃 (${extraAdded}/${MAX_EXTRA_LANES})`;
+        labelAdd.textContent = maxAdd <= 0 ? '加貨櫃 (滿位)' : `加貨櫃 (${extraAdded}/${maxAdd})`;
       }
-      document.getElementById('badge-add').textContent = addMaxed ? '已達上限' : formatMoney(-getToolCost('add'));
+      document.getElementById('badge-add').textContent = maxAdd <= 0
+        ? '無空位'
+        : (addMaxed ? '已滿位' : formatMoney(-getToolCost('add')));
 
       btnUndo.disabled = state.isBankrupt || state.history.length === 0;
       btnShuffle.disabled = state.isBankrupt;
