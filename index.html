@@ -319,13 +319,17 @@
         padding: 9px 8px;
       }
       .settings-btn {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        border-width: 2px;
       }
       .settings-btn svg {
-        width: 20px;
-        height: 20px;
+        width: 17px;
+        height: 17px;
+      }
+      .hud-right-group {
+        gap: 5px;
       }
     }
 
@@ -373,12 +377,12 @@
     }
 
     .settings-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      border: 2.5px solid #34d399;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid #34d399;
       background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 60%, #3b0764 100%);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.25);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -391,10 +395,87 @@
     }
 
     .settings-btn svg {
-      width: 24px;
-      height: 24px;
+      width: 19px;
+      height: 19px;
       fill: #f8fafc;
       filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+    }
+
+    /* 號外獎盃圖鑑樣式 */
+    .archive-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      color: #fde047;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .archive-card {
+      border-radius: 12px;
+      padding: 9px 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: center;
+    }
+
+    .archive-card.unlocked {
+      background: linear-gradient(155deg, rgba(120, 53, 15, 0.42) 0%, rgba(46, 16, 101, 0.68) 100%);
+      border-color: rgba(250, 204, 21, 0.75);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.2);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .archive-card.unlocked:hover,
+    .archive-card.unlocked:active {
+      transform: translateY(-1px) scale(0.99);
+      border-color: #fde047;
+    }
+
+    .archive-icon {
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .archive-title {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #fef08a;
+    }
+
+    .archive-card:not(.unlocked) .archive-title {
+      color: #94a3b8;
+    }
+
+    .archive-desc {
+      font-size: 0.64rem;
+      line-height: 1.35;
+      color: #cbd5e1;
+    }
+
+    .archive-card:not(.unlocked) .archive-desc {
+      color: #64748b;
+    }
+
+    .archive-date {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 2px;
     }
 
     .level-badge {
@@ -1546,11 +1627,12 @@
     }
 
     .powerup-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 900;
       color: #f8fafc;
       line-height: 1.1;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
     }
 
     .powerup-badge {
@@ -1563,6 +1645,7 @@
       font-size: 0.66rem;
       font-weight: 900;
       line-height: 1.25;
+      white-space: nowrap;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
@@ -2309,6 +2392,26 @@
       opacity: 0.85;
     }
 
+    .newspaper-card.good-news-card {
+      background: linear-gradient(180deg, #fefce8 0%, #f0fdf4 100%);
+      border-color: #15803d;
+    }
+
+    .newspaper-card.good-news-card .news-extra-tag {
+      background: #15803d;
+    }
+
+    .newspaper-card.good-news-card .news-stamp {
+      border-color: #15803d;
+      color: #15803d;
+      background: rgba(240, 253, 244, 0.85);
+    }
+
+    .newspaper-card.good-news-card .news-deficit-strip {
+      background: #14532d;
+      color: #fde047;
+    }
+
     /* =========================================
        破十億（$1B）「商業奇才」恭喜彈窗樣式
        ========================================= */
@@ -2723,9 +2826,14 @@
         </div>
 
         <div class="hud-right-group">
-          <button class="settings-btn" id="btn-hud-info" aria-label="遊戲說明與圖鑑" title="遊戲說明與圖鑑">
+          <button class="settings-btn" id="btn-hud-info" aria-label="遊戲說明" title="遊戲說明">
             <svg viewBox="0 0 24 24">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+          </button>
+          <button class="settings-btn" id="btn-hud-archive" aria-label="號外收藏圖鑑" title="號外收藏圖鑑">
+            <svg viewBox="0 0 24 24">
+              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
             </svg>
           </button>
           <button class="settings-btn" id="btn-hud-reset" aria-label="重置本關" title="重置本關">
@@ -2757,19 +2865,19 @@
     <!-- 底部道具列 -->
     <footer class="dock">
       <div class="dock-panel">
-        <button class="powerup-btn" id="btn-undo" title="撤銷上一步（價錢按使用次數遞增，過關重置）">
+        <button class="powerup-btn" id="btn-undo" title="撤銷上一步（每局上限 3 次，價錢按使用次數遞增，過關重置）">
           <svg viewBox="0 0 24 24">
             <path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>
           </svg>
-          <span class="powerup-label">撤銷</span>
+          <span class="powerup-label" id="label-undo">撤銷 (0/3)</span>
           <span class="powerup-badge" id="badge-undo">-$0.5M</span>
         </button>
 
-        <button class="powerup-btn" id="btn-shuffle" title="重新分撥打亂中央未完成貨櫃的包裹（價錢按使用次數遞增，過關重置）">
+        <button class="powerup-btn" id="btn-shuffle" title="重新分撥打亂中央未完成貨櫃的包裹（每局上限 3 次，價錢按使用次數遞增，過關重置）">
           <svg viewBox="0 0 24 24">
             <path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
           </svg>
-          <span class="powerup-label">洗牌</span>
+          <span class="powerup-label" id="label-shuffle">洗牌 (0/3)</span>
           <span class="powerup-badge" id="badge-shuffle">-$1.5M</span>
         </button>
 
@@ -2904,19 +3012,36 @@
     </div>
   </div>
 
+  <!-- 號外收藏圖鑑 Modal（永久保存，不受全部重設影響） -->
+  <div class="modal-backdrop" id="archive-modal" style="z-index: 98;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🏆 報紙號外收藏圖鑑</div>
+        <button class="close-btn" id="close-archive">✕</button>
+      </div>
+      <div style="text-align:center;">
+        <div class="archive-count-pill" id="archive-count-pill">已解鎖 0 / 10 份</div>
+      </div>
+      <div class="archive-grid" id="archive-grid"></div>
+      <p style="font-size:0.68rem; color:#94a3b8; text-align:center; margin-top:10px; line-height:1.4;">
+        收藏紀錄永久保存，即使執行「全部重設」亦不會刪除。
+      </p>
+    </div>
+  </div>
+
   <!-- 重置本關確認 Modal -->
   <div class="modal-backdrop" id="reset-confirm-modal">
     <div class="modal-card" style="max-width: 340px;">
       <div class="modal-header">
-        <div class="modal-title">🔄 確認重置本關？</div>
+        <div class="modal-title" id="reset-confirm-title">⏰ 員工加班工錢通知</div>
         <button class="close-btn" id="close-reset-confirm" aria-label="關閉">✕</button>
       </div>
       <p id="reset-confirm-desc" style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 16px;">
-        確定要重新開始目前關卡嗎？包裹會重置回開局狀態（已使用的道具加價會保留至過關）。
+        重新分揀本關需召回員工加班並扣除加班費。
       </p>
       <div class="action-row" style="margin-bottom: 0;">
         <button class="btn-secondary" id="btn-cancel-reset">取消</button>
-        <button class="btn-primary" id="btn-confirm-reset">✅ 確認重置</button>
+        <button class="btn-primary" id="btn-confirm-reset">💸 支付加班費重玩</button>
       </div>
     </div>
   </div>
@@ -2992,20 +3117,20 @@
         <span>特刊 · 免費派發</span>
       </div>
       <div class="news-headline">郵政局倒閉了！<br>虧蝕高達十億</div>
-      <div class="news-subhead">分揀中心狂買道具救市無效　政府宣布即時清盤</div>
+      <div class="news-subhead" id="bankrupt-subhead">分揀中心狂買道具救市無效　政府宣布即時清盤</div>
       <div class="news-photo-box">
-        <div class="news-stamp">已清盤</div>
-        <div class="news-photo-icons">📮📉💸</div>
-        <div class="news-photo-caption">▲ 分揀中心大門緊閉，大批國際包裹滯留貨櫃區</div>
+        <div class="news-stamp" id="bankrupt-stamp">已清盤</div>
+        <div class="news-photo-icons" id="bankrupt-icons">📮📉💸</div>
+        <div class="news-photo-caption" id="bankrupt-caption">▲ 分揀中心大門緊閉，大批國際包裹滯留貨櫃區</div>
       </div>
       <div class="news-columns">
-        <div>【本報訊】本地郵政分揀中心今日驚傳正式倒閉。據內部核數報告指出，管理層於分揀期間過度依賴付費外援道具，加上多批急件超時遭客戶巨額索賠，終令財政黑洞失控。</div>
-        <div>業界人士搖頭嘆息，指該局接手時已背負 -$100M 赤字，未料竟越蝕越多、在短短數個班次內錄得十億元驚人虧損。員工已陸續撤離，坊間正觀望當局是否會解僱高層救亡。</div>
+        <div id="bankrupt-col-1">【本報訊】本地郵政分揀中心今日驚傳正式倒閉。據內部核數報告指出，管理層於分揀期間過度依賴付費外援道具，加上多批急件超時遭客戶巨額索賠，終令財政黑洞失控。</div>
+        <div id="bankrupt-col-2">業界人士搖頭嘆息，指該局接手時已背負 -$100M 赤字，未料竟越蝕越多、在短短數個班次內錄得十億元驚人虧損。員工已陸續撤離，坊間正觀望當局是否會解僱高層救亡。</div>
       </div>
       <div class="news-deficit-strip" id="bankrupt-balance-text">核數結餘：-$1B</div>
       <div class="action-row">
         <button class="btn-primary" id="btn-bailout">💼 解僱高層 +$100M 繼續</button>
-        <button class="btn-secondary" id="btn-new-company">🔄 重置本關再戰</button>
+        <button class="btn-secondary" id="btn-new-company">🔄 重玩本關</button>
       </div>
       <div class="news-disclaimer">本故事純屬虛構，如有雷同實屬巧合</div>
     </div>
@@ -3033,13 +3158,67 @@
       <div class="news-deficit-strip" id="fire-level-text">事發班次：第 6-1 關 · 現場已封鎖</div>
       <div class="action-row">
         <button class="btn-primary" id="btn-fire-retry">🚒 善後重開 (-$50M 續玩)</button>
-        <button class="btn-secondary" id="btn-fire-new">🔄 重置本關再戰</button>
+        <button class="btn-secondary" id="btn-fire-new">🔄 重玩本關</button>
+      </div>
+      <div class="news-disclaimer">本故事純屬虛構，如有雷同實屬巧合</div>
+    </div>
+  </div>
+
+  <!-- 全通關／全完美通關 Good Ending 報紙 Modal -->
+  <div class="modal-backdrop" id="good-ending-modal" style="z-index: 96;">
+    <div class="newspaper-card good-news-card">
+      <div class="news-masthead">
+        <span class="news-extra-tag">喜訊特刊</span>
+        <span class="news-paper-name">都市頭條快報</span>
+        <span>慶功版 · 免費派發</span>
+      </div>
+      <div class="news-headline" id="good-news-headline">全體員工同心協力<br>渡過難關！</div>
+      <div class="news-subhead" id="good-news-subhead">二百班次全數完成　分揀中心奇蹟翻身</div>
+      <div class="news-photo-box">
+        <div class="news-stamp" id="good-news-stamp">全數通關</div>
+        <div class="news-photo-icons" id="good-news-icons">🎉📦🏆</div>
+        <div class="news-photo-caption" id="good-news-caption">▲ 員工於分揀中心大門拉起橫額慶祝完成二百關壯舉</div>
+      </div>
+      <div class="news-columns">
+        <div id="good-news-col-1">【本報訊】本地郵政分揀中心今日宣布完成全部 200 個班次任務。據悉，全體員工於赤字壓力下依然團結一致，終令積壓包裹全數準時封發。</div>
+        <div id="good-news-col-2">當局高度讚揚前線團隊的專業精神與堅毅意志，形容此役為物流界奇蹟，並宣布即日起開放「報紙號外收藏圖鑑」供永久留念。</div>
+      </div>
+      <div class="news-deficit-strip" id="good-news-strip">達成紀錄：200 / 200 關全通關</div>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-close-good-ending">🏆 太好了！繼續挑戰</button>
       </div>
       <div class="news-disclaimer">本故事純屬虛構，如有雷同實屬巧合</div>
     </div>
   </div>
 
   <!-- 資金破十億（$1B）「商業奇才」恭喜 Modal -->
+  <!-- 報紙圖鑑重溫閱覽 Modal（唯讀，不影響目前遊戲進度） -->
+  <div class="modal-backdrop" id="news-preview-modal" style="z-index: 105;">
+    <div class="newspaper-card" id="news-preview-card">
+      <div class="news-masthead">
+        <span class="news-extra-tag" id="preview-extra-tag">號外存檔</span>
+        <span class="news-paper-name" id="preview-paper-name">都市財經快報</span>
+        <span id="preview-edition">典藏重溫</span>
+      </div>
+      <div class="news-headline" id="preview-headline">郵政局倒閉了！</div>
+      <div class="news-subhead" id="preview-subhead"></div>
+      <div class="news-photo-box">
+        <div class="news-stamp" id="preview-stamp">典藏</div>
+        <div class="news-photo-icons" id="preview-icons">📰</div>
+        <div class="news-photo-caption" id="preview-caption"></div>
+      </div>
+      <div class="news-columns">
+        <div id="preview-col-1"></div>
+        <div id="preview-col-2"></div>
+      </div>
+      <div class="news-deficit-strip" id="preview-strip">解鎖日期：—</div>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-close-news-preview">關閉報紙</button>
+      </div>
+      <div class="news-disclaimer">本故事純屬虛構，如有雷同實屬巧合</div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="milestone-modal">
     <div class="modal-card milestone-card">
       <div class="victory-body">
@@ -3366,6 +3545,316 @@
     const MAX_LEVEL = 200;
     const MAX_LEVEL_PAGE = Math.ceil(MAX_LEVEL / 20) - 1;
     const STORAGE_KEY = 'parcel_sort_center_v3';
+    const NEWS_ARCHIVE_KEY = 'parcel_sort_news_archive_v1'; // 永久保存，不隨全部重設清除
+
+    const NEWS_ARCHIVE_CATALOG = [
+      { id: 'bankrupt_mistake', icon: '📦', title: '亂放包裹倒閉', desc: '因亂放包裹慘遭重罰蝕滿十億' },
+      { id: 'bankrupt_express', icon: '⏰', title: '急件超時倒閉', desc: '壓軸超時急件索賠蝕滿十億' },
+      { id: 'bankrupt_undo',    icon: '↩️', title: '手滑撤銷倒閉', desc: '按下撤銷一步蝕滿十億' },
+      { id: 'bankrupt_shuffle', icon: '🔀', title: '狂按洗牌倒閉', desc: '狂按洗牌救場失敗蝕滿十億' },
+      { id: 'bankrupt_add',     icon: '➕', title: '豪擲加櫃倒閉', desc: '加開空貨櫃終至蝕滿十億' },
+      { id: 'bankrupt_fire',    icon: '🧯', title: '火警罰款倒閉', desc: '火警善後罰款蝕滿十億' },
+      { id: 'bankrupt_overtime',icon: '👷', title: '加班工錢倒閉', desc: '狂召員工加班重玩蝕滿十億' },
+      { id: 'fire_hazard',      icon: '🔥', title: '郵件中心大火', desc: '危險包裹倒數歸零引爆火警' },
+      { id: 'milestone_1b',     icon: '👑', title: '商業奇才特刊', desc: '公司資金首次突破十億大關' },
+      { id: 'good_all_clear',   icon: '🎉', title: '全通關特刊',   desc: '全部員工同心協力渡過難關（200關全通）' },
+      { id: 'good_all_perfect', icon: '🤖', title: '全完美特刊',   desc: '懷疑秘密引入AI機械人救亡??（200關完美）' }
+    ];
+
+    function loadNewsArchive() {
+      try {
+        const raw = localStorage.getItem(NEWS_ARCHIVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function unlockNewsArchive(id) {
+      if (!NEWS_ARCHIVE_CATALOG.some(item => item.id === id)) return;
+      const archive = loadNewsArchive();
+      if (archive[id]) return;
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      archive[id] = `${yyyy}-${mm}-${dd}`;
+      try {
+        localStorage.setItem(NEWS_ARCHIVE_KEY, JSON.stringify(archive));
+      } catch (e) {}
+    }
+
+    function countClearedStatus() {
+      let cleared = 0;
+      let perfect = 0;
+      const map = state.clearedLevels || {};
+      for (let i = 1; i <= MAX_LEVEL; i++) {
+        const st = map[String(i)];
+        if (st === 'perfect') {
+          cleared++;
+          perfect++;
+        } else if (st === 'clear') {
+          cleared++;
+        }
+      }
+      return { cleared, perfect };
+    }
+
+    function openGoodEndingModal(kind) {
+      const modal = document.getElementById('good-ending-modal');
+      if (!modal) return;
+      const headline = document.getElementById('good-news-headline');
+      const subhead = document.getElementById('good-news-subhead');
+      const stamp = document.getElementById('good-news-stamp');
+      const icons = document.getElementById('good-news-icons');
+      const caption = document.getElementById('good-news-caption');
+      const col1 = document.getElementById('good-news-col-1');
+      const col2 = document.getElementById('good-news-col-2');
+      const strip = document.getElementById('good-news-strip');
+
+      if (kind === 'perfect') {
+        if (headline) headline.innerHTML = '懷疑秘密引入<br>AI機械人救亡??';
+        if (subhead) subhead.textContent = '200關零道具零失誤零罰款　人類極限慘遭無情刷新';
+        if (stamp) stamp.textContent = '完美神話';
+        if (icons) icons.textContent = '🤖👑🚀';
+        if (caption) caption.textContent = '▲ 坊間瘋傳分揀中心深夜出現神秘藍光，疑似秘密部署超強 AI 機械人';
+        if (col1) col1.textContent = '【本報獨家頭條】本地郵政分揀中心竟以「全完美」神蹟完成全部 200 個班次！核數紀錄顯示全程零道具、零失誤、零超時罰款、零火警事故，誇張戰績震撼全球物流界與學界。';
+        if (col2) col2.textContent = '有分析師公開質疑：「正常人類豈可能零失誤算盡所有盲盒、急件與炸彈？」坊間盛傳高層早已秘密引入 AI 機械人救亡；當局對此笑而不語，僅回應「全憑實力」。';
+        if (strip) strip.textContent = '達成紀錄：200 / 200 關全完美通關';
+      } else {
+        if (headline) headline.innerHTML = '全部員工同心協力<br>渡過難關！';
+        if (subhead) subhead.textContent = '二百班次全數封發完畢　分揀中心奇蹟翻身寫下佳話';
+        if (stamp) stamp.textContent = '全數通關';
+        if (icons) icons.textContent = '🎉📦🤝';
+        if (caption) caption.textContent = '▲ 全體員工於分揀中心大門高舉橫額歡呼，慶祝完成二百關壯舉';
+        if (col1) col1.textContent = '【本報喜訊】本地郵政分揀中心今日宣布順利完成全部 200 個班次任務！面對赤字起手、海關扣關、盲盒污漬、超時急件與危險炸彈連番考驗，全體員工始終同心協力，終令所有國際包裹安然封發。';
+        if (col2) col2.textContent = '市民與業界紛紛致敬，讚揚團隊憑堅毅意志渡過重重難關，將瀕臨倒閉的分揀中心打造成模範樞紐。這份榮耀號外已永久收錄於獎盃圖鑑中，供日後隨時翻閱重溫。';
+        if (strip) strip.textContent = '達成紀錄：200 / 200 關全通關';
+      }
+
+      SoundFX.victory();
+      modal.classList.add('open');
+      lockModalButtons('good-ending-modal', 3);
+    }
+
+    function checkGoodEndingArchives(showPopup = false) {
+      const { cleared, perfect } = countClearedStatus();
+      const archive = loadNewsArchive();
+      const unlockedPerfectNow = perfect >= MAX_LEVEL && !archive.good_all_perfect;
+      const unlockedClearNow = cleared >= MAX_LEVEL && !archive.good_all_clear;
+      if (unlockedClearNow) unlockNewsArchive('good_all_clear');
+      if (unlockedPerfectNow) unlockNewsArchive('good_all_perfect');
+      if (showPopup) {
+        if (unlockedPerfectNow) {
+          setTimeout(() => openGoodEndingModal('perfect'), 420);
+        } else if (unlockedClearNow) {
+          setTimeout(() => openGoodEndingModal('clear'), 420);
+        }
+      }
+    }
+
+    function getArchiveNewspaperContent(id, dateStr) {
+      const dateText = dateStr ? `解鎖日期：${dateStr}` : '典藏號外';
+      const bankruptBase = {
+        extraTag: '突發號外',
+        paperName: '都市財經快報',
+        edition: '典藏重溫',
+        headline: '郵政局倒閉了！<br>虧蝕高達十億',
+        isGood: false,
+        strip: `${dateText} · 核數紀錄：-$1B`
+      };
+      const map = {
+        bankrupt_mistake: {
+          ...bankruptBase,
+          stamp: '亂放清盤',
+          icons: '📦🤦💸',
+          caption: '▲ 國際貨櫃內混入多件錯區包裹，海關檢察員當場開出天價罰單',
+          subhead: '因亂放包裹慘遭重罰　終致分揀中心正式倒閉',
+          col1: '【本報訊】本地郵政分揀中心驚傳正式倒閉！據內部核數報告揭露，壓垮中心的「最後致命一擊」竟是員工屢次將包裹塞錯貨櫃，遭海關與客戶聯手開出巨額違規罰款，令資金瞬間跌穿十億赤字底線。',
+          col2: '有苦主激動受訪稱：「寄往日本的包裹竟然出現在澳洲貨櫃，簡直離譜！」業界人士搖頭嘆息，指該局原本已背負 -$100M 爛攤子，如今因亂放包裹倒閉堪稱物流界奇聞，坊間正觀望當局是否解僱高層救亡。'
+        },
+        bankrupt_express: {
+          ...bankruptBase,
+          stamp: '超時索賠',
+          icons: '⏰🏃💨',
+          caption: '▲ 焦急客戶於分揀中心門外大排長龍，手持超時快遞單據要求天價賠償',
+          subhead: '壓死駱駝最後一件超時急件　天價索賠拖垮分揀中心',
+          col1: '【本報訊】本地郵政分揀中心今日宣布即時清盤！核數報告指出，壓軸一件限時急件遲遲未能封發，倒數歸零後即時觸發天價違約索賠，成為令赤字衝破十億大關的最後致命一擊。',
+          col2: '涉事商業客戶怒斥：「我們付的是特快專遞費，不是慢遞考古費！」據悉該局接手時已背負 -$100M 債務，加上連串急件逾期罰款終致無力回天，員工陸續執包袱撤離，只待高層問責下台。'
+        },
+        bankrupt_undo: {
+          ...bankruptBase,
+          stamp: '手滑清盤',
+          icons: '↩️🫠💸',
+          caption: '▲ 監控畫面拍下管理層手滑按下「撤銷」鍵的一刻，全場警鐘隨即大鳴',
+          subhead: '手滑按下最後一次撤銷　意外成為清盤最後一根稻草',
+          col1: '【本報訊】本地郵政分揀中心今日離奇倒閉！內部紀錄顯示，管理層於生死攸關一刻手滑按下「撤銷上一步」，結果單筆高額道具費直接把公司結餘推落十億赤字深淵，令全場目瞪口呆。',
+          col2: '財經評論員笑稱：「本來只想退回一步，誰知一步退進清盤程序！」該局自 -$100M 負債起步後屢屢依賴外援補救，如今連「後悔藥」也吃到破產，坊間熱議當局會否立即解僱高層止蝕。'
+        },
+        bankrupt_shuffle: {
+          ...bankruptBase,
+          stamp: '越洗越窮',
+          icons: '🔀🌀💸',
+          caption: '▲ 貨櫃區包裹被反覆翻攪重排，現場宛如大型抽獎箱，唯獨財政越洗越空',
+          subhead: '狂按洗牌救場失敗反告爆廠　預算耗盡宣告清盤',
+          col1: '【本報訊】本地郵政分揀中心今日正式宣告破產！消息指管理層面對僵局束手無策，竟不斷豪擲公帑按下「洗牌」企圖博取奇蹟盤面，豈料包裹越洗越亂、帳目越洗越紅，終衝破十億赤字底線。',
+          col2: '有前線員工大吐苦水：「我們剛搬好的包裹一秒又被洗散，還要倒貼幾百萬！」業界直言該局由 -$100M 負債起步本就危機四伏，如此豪賭式管理終令資金徹底歸零，只剩解僱高層一途。'
+        },
+        bankrupt_add: {
+          ...bankruptBase,
+          stamp: '盲目擴建',
+          icons: '➕🏗️💸',
+          caption: '▲ 新購空貨櫃剛剛吊裝落地，清盤官便同步貼上封條查封全場',
+          subhead: '豪擲重金加開空貨櫃　未及救場先告即時清盤',
+          col1: '【本報訊】本地郵政分揀中心今日因過度擴張而轟然倒閉！核數報告揭露，管理層為求多騰出一個空位，不惜以天價緊急加購空貨櫃，結果貨櫃尚未派上用場，公司資金已率先跌穿十億赤字紅線。',
+          col2: '物流學者點評此舉屬典型「大白象工程」：「連舊貨都未清完就急著加開新櫃，難怪入不敷支。」隨著封條貼滿大門，該局由 -$100M 爛攤子演變成十億巨債，全城關注高層去向。'
+        },
+        bankrupt_fire: {
+          ...bankruptBase,
+          stamp: '火劫清盤',
+          icons: '🧯🔥💸',
+          caption: '▲ 消防隊甫撲滅火勢，鉅額善後與環境修復帳單便已送抵總部',
+          subhead: '三級大火善後罰款成壓軸重擊　無力支付即時結業',
+          col1: '【本報訊】本地郵政分揀中心屋漏偏逢連夜雨，今日正式宣布清盤！場內早前因危險包裹引爆發生火警，高層選擇繳付 -$50M 善後罰款強行復工，豈料這筆天價帳單即時壓垮原本已千瘡百孔的財政。',
+          col2: '核數師指出，中心接手時已負債 -$100M，今次火劫罰款令虧損一舉突破十億元大關。大門外仍殘留焦味與大批滯留郵件，坊間普遍認為唯有解僱高層並注入新資方有望起死回生。'
+        },
+        bankrupt_overtime: {
+          ...bankruptBase,
+          stamp: '加班破產',
+          icons: '⏰👷💸',
+          caption: '▲ 全體分揀員接獲「重頭再來」緊急召回令，加班工資單堆成小山',
+          subhead: '狂召員工加班重玩本關　巨額加班費拖垮公司',
+          col1: '【本報訊】本地郵政分揀中心今日竟因「加班費過高」宣告倒閉！據悉管理層屢次不滿意分揀進度，反覆下令全場推倒重來並召回全體員工通宵加班，終被一筆又一筆加班工錢壓穿十億赤字底線。',
+          col2: '工會代表無奈表示：「我們按勞工例合法收取加班費，誰料老闆重刷上癮把公司刷到清盤！」業界直指該局本就負債 -$100M，頻繁重開無異於自掘墳墓，如今唯盼解僱高層重新做人。'
+        },
+        fire_hazard: {
+          extraTag: '突發號外',
+          paperName: '都市突發快報',
+          edition: '火警特刊',
+          headline: '郵件中心大火！<br>危險包裹引爆',
+          subhead: '未及限時棄置危險品進垃圾桶　全場付諸一炬即時停業',
+          stamp: '三級火警',
+          icons: '📮🔥🚒',
+          caption: '▲ 郵件分揀中心冒出滾滾濃煙，多輛消防車接報到場開喉灌救',
+          isGood: false,
+          col1: '【本報突發訊】本地郵件分揀中心今日發生猛烈三級火警！現場消息指，一個埋藏於貨櫃深處的黃黑危險包裹倒數歸零前未被挖出並投入垃圾桶，最終在貨櫃區內劇烈引爆，火光衝天。',
+          col2: '火勢迅速波及多個國際貨櫃，幸場內員工反應敏捷及時疏散，未有造成傷亡。政府已下令涉事班次即時終止並封鎖調查，若要善後復工，中心須先承擔 -$50M 巨額罰款。',
+          strip: `${dateText} · 火警事故存檔`
+        },
+        milestone_1b: {
+          extraTag: '榮耀特刊',
+          paperName: '都市財經快報',
+          edition: '典藏紀念',
+          headline: '商業奇才誕生！<br>資產突破十億大關',
+          subhead: '從 -$100M 爛攤子奇蹟翻身　業界驚呼你在這裡太屈就了',
+          stamp: '商業奇才',
+          icons: '🏆👑💰',
+          caption: '▲ 分揀中心破天荒轉虧為盈，金庫爆滿正式突破 $1B 里程碑',
+          isGood: true,
+          col1: '【本報財經頭條】別人經營郵政分揀中心蝕到清盤，本地分揀中心負責人竟以神級調度扭虧為盈，將原本負債 -$100M 的爛攤子一路做到資產突破十億大關（$1B），締造物流界不敗神話！',
+          col2: '多名商界鉅子聯名盛讚其營運天賦，直言：「把這種奇才留在分揀中心搬包裹，實在太大材小用、太屈就你了！」這份黃金里程碑特刊已永久收錄於獎盃圖鑑。',
+          strip: `${dateText} · 里程碑紀錄：$1B`
+        },
+        good_all_clear: {
+          extraTag: '榮耀號外',
+          paperName: '都市喜訊快報',
+          edition: '典藏紀念',
+          headline: '全部員工同心協力<br>渡過難關！',
+          subhead: '二百班次全數封發完畢　分揀中心奇蹟翻身寫下佳話',
+          stamp: '全數通關',
+          icons: '🎉📦🤝',
+          caption: '▲ 全體員工於分揀中心大門高舉橫額歡呼，慶祝完成二百關壯舉',
+          isGood: true,
+          col1: '【本報喜訊】本地郵政分揀中心今日宣布順利完成全部 200 個班次任務！面對赤字起手、海關扣關、盲盒污漬、超時急件與危險炸彈連番考驗，全體員工始終同心協力，終令所有國際包裹安然封發。',
+          col2: '市民與業界紛紛致敬，讚揚團隊憑堅毅意志渡過重重難關，將瀕臨倒閉的分揀中心打造成模範樞紐。這份榮耀號外已永久收錄於獎盃圖鑑中，供日後隨時翻閱重溫。',
+          strip: `${dateText} · 200 / 200 關全通關`
+        },
+        good_all_perfect: {
+          extraTag: '獨家號外',
+          paperName: '都市喜訊快報',
+          edition: '典藏紀念',
+          headline: '懷疑秘密引入<br>AI機械人救亡??',
+          subhead: '200關零道具零失誤零罰款　人類極限慘遭無情刷新',
+          stamp: '完美神話',
+          icons: '🤖👑🚀',
+          caption: '▲ 坊間瘋傳分揀中心深夜出現神秘藍光，疑似秘密部署超強 AI 機械人',
+          isGood: true,
+          col1: '【本報獨家頭條】本地郵政分揀中心竟以「全完美」神蹟完成全部 200 個班次！核數紀錄顯示全程零道具、零失誤、零超時罰款、零火警事故，誇張戰績震撼全球物流界與學界。',
+          col2: '有分析師公開質疑：「正常人類豈可能零失誤算盡所有盲盒、急件與炸彈？」坊間盛傳高層早已秘密引入 AI 機械人救亡；當局對此笑而不語，僅回應「全憑實力」。',
+          strip: `${dateText} · 200 / 200 關全完美通關`
+        }
+      };
+      return map[id] || null;
+    }
+
+    function openNewsArchivePreview(id, dateStr) {
+      const data = getArchiveNewspaperContent(id, dateStr);
+      const modal = document.getElementById('news-preview-modal');
+      const card = document.getElementById('news-preview-card');
+      if (!data || !modal || !card) return;
+      card.classList.toggle('good-news-card', !!data.isGood);
+      document.getElementById('preview-extra-tag').textContent = data.extraTag;
+      document.getElementById('preview-paper-name').textContent = data.paperName;
+      document.getElementById('preview-edition').textContent = data.edition;
+      document.getElementById('preview-headline').innerHTML = data.headline;
+      document.getElementById('preview-subhead').textContent = data.subhead;
+      document.getElementById('preview-stamp').textContent = data.stamp;
+      document.getElementById('preview-icons').textContent = data.icons;
+      document.getElementById('preview-caption').textContent = data.caption;
+      document.getElementById('preview-col-1').textContent = data.col1;
+      document.getElementById('preview-col-2').textContent = data.col2;
+      document.getElementById('preview-strip').textContent = data.strip;
+      SoundFX.click();
+      modal.classList.add('open');
+    }
+
+    function renderNewsArchiveModal() {
+      const grid = document.getElementById('archive-grid');
+      const pill = document.getElementById('archive-count-pill');
+      if (!grid || !pill) return;
+      const archive = loadNewsArchive();
+      if (state.milestone1BShown && !archive.milestone_1b) {
+        unlockNewsArchive('milestone_1b');
+      }
+      checkGoodEndingArchives(false);
+      const latest = loadNewsArchive();
+      const unlockedCount = NEWS_ARCHIVE_CATALOG.filter(item => !!latest[item.id]).length;
+      pill.textContent = `已解鎖 ${unlockedCount} / ${NEWS_ARCHIVE_CATALOG.length} 份`;
+      grid.innerHTML = NEWS_ARCHIVE_CATALOG.map(item => {
+        const date = latest[item.id];
+        if (date) {
+          return `
+            <div class="archive-card unlocked" data-news-id="${item.id}" role="button" tabindex="0">
+              <div class="archive-icon">${item.icon}</div>
+              <div class="archive-title">${item.title}</div>
+              <div class="archive-desc">${item.desc}</div>
+              <div class="archive-date">${date} · 點擊閱覽</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="archive-card" data-news-locked="1">
+            <div class="archive-icon">🔒</div>
+            <div class="archive-title">尚未解鎖</div>
+            <div class="archive-desc">${item.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.archive-card.unlocked').forEach(el => {
+        el.addEventListener('click', () => {
+          const nid = el.getAttribute('data-news-id');
+          openNewsArchivePreview(nid, latest[nid]);
+        });
+      });
+      grid.querySelectorAll('.archive-card[data-news-locked="1"]').forEach(el => {
+        el.addEventListener('click', () => {
+          showToast('🔒 尚未解鎖這份報紙，繼續加油！');
+        });
+      });
+    }
     const LEGACY_STORAGE_KEY = 'parcel_sort_center_v2';
     const INITIAL_FUNDS = -100_000_000;      // -$100M（負一億起步，終極爛攤子！）
     const BASE_LEVEL_REWARD = 2_600_000;     // $2.6M
@@ -3377,6 +3866,8 @@
     const BANKRUPT_LIMIT = -1_000_000_000;   // -$1B（蝕達十億倒閉）
     const MILESTONE_1B = 1_000_000_000;      // $1B（資金破十億商業奇才門檻）
     const MAX_EXTRA_LANES = 3;
+    const MAX_TOOL_USES = 3; // 每局每樣道具上限 3 次
+    const RESET_OVERTIME_BASE = 1_000_000; // 重玩本關基本員工加班費 $1M（隨關卡難度倍率升價）
     const MAX_BOARD_CELLS = 15; // 最多 3 行 × 5 欄，加貨櫃只填現有空位、絕不撐爆版面
     const TOOL_CONFIG = {
       undo:    { base: 500_000,   step: 500_000 },
@@ -3487,16 +3978,27 @@
     }
 
     function getToolCostMultiplier(lvl = state.level) {
-      if (lvl <= 100) return 1;
-      if (lvl <= 140) return 2;
-      if (lvl <= 180) return 2.5;
-      return 3;
+      const clamped = Math.max(1, lvl);
+      if (clamped <= 100) {
+        // 第 1–100 關平滑線性：1.0× → 2.0×
+        return 1 + (clamped - 1) / 99;
+      }
+      // 第 101–200 關指數通脹：由 2.0× 起每關複利 +2%（200 關約 14.5×）
+      return 2 * Math.pow(1.02, clamped - 100);
     }
 
     function getToolCost(toolKey) {
       const cfg = TOOL_CONFIG[toolKey];
       const mult = getToolCostMultiplier(state.level);
-      return Math.round((cfg.base + state.toolUses[toolKey] * cfg.step) * mult);
+      const raw = (cfg.base + state.toolUses[toolKey] * cfg.step) * mult;
+      // 四捨五入到小數點後 1 位 M（$0.1M），保持按鈕顯示整潔
+      return Math.round(raw / 100_000) * 100_000;
+    }
+
+    function getResetOvertimeFee(lvl = state.level) {
+      const mult = getToolCostMultiplier(lvl);
+      const raw = RESET_OVERTIME_BASE * mult;
+      return Math.round(raw / 100_000) * 100_000;
     }
 
     function formatMoney(amount, showPlus = false) {
@@ -3524,6 +4026,7 @@
     function triggerFireLoss() {
       if (state.isBankrupt) return;
       state.isBankrupt = true;
+      unlockNewsArchive('fire_hazard');
       SoundFX.bankrupt();
       triggerDangerFlash(true);
       const tier = Math.floor((state.level - 1) / 20) + 1;
@@ -3600,6 +4103,47 @@
         triggerDangerFlash(true);
         const balEl = document.getElementById('bankrupt-balance-text');
         if (balEl) balEl.textContent = `核數結餘：${formatMoney(state.money)}`;
+        const tier = Math.floor((state.level - 1) / 20) + 1;
+        const stage = ((state.level - 1) % 20) + 1;
+        const cleanReason = String(reasonText || '營運開支').replace(/^[^一-鿿A-Za-z0-9]+/, '').trim();
+        let archiveId = 'bankrupt_mistake';
+        if (cleanReason.includes('撤銷')) {
+          archiveId = 'bankrupt_undo';
+        } else if (cleanReason.includes('打亂')) {
+          archiveId = 'bankrupt_shuffle';
+        } else if (cleanReason.includes('加開')) {
+          archiveId = 'bankrupt_add';
+        } else if (cleanReason.includes('急件超時')) {
+          archiveId = 'bankrupt_express';
+        } else if (cleanReason.includes('火警')) {
+          archiveId = 'bankrupt_fire';
+        } else if (cleanReason.includes('加班')) {
+          archiveId = 'bankrupt_overtime';
+        } else if (cleanReason.includes('違規') || cleanReason.includes('拒收') || cleanReason.includes('錯放')) {
+          archiveId = 'bankrupt_mistake';
+        }
+        unlockNewsArchive(archiveId);
+        const paper = getArchiveNewspaperContent(archiveId);
+        const stampEl = document.getElementById('bankrupt-stamp');
+        const iconsEl = document.getElementById('bankrupt-icons');
+        const captionEl = document.getElementById('bankrupt-caption');
+        const subEl = document.getElementById('bankrupt-subhead');
+        const col1El = document.getElementById('bankrupt-col-1');
+        const col2El = document.getElementById('bankrupt-col-2');
+        if (paper) {
+          if (stampEl) stampEl.textContent = paper.stamp;
+          if (iconsEl) iconsEl.textContent = paper.icons;
+          if (captionEl) captionEl.textContent = paper.caption;
+          if (subEl) subEl.textContent = paper.subhead;
+          if (col1El) {
+            col1El.textContent = `【本報訊】本地郵政分揀中心於第 ${tier}-${stage} 關（第 ${state.level} 關）驚傳倒閉！` +
+              paper.col1.replace(/^【本報訊】/, '') +
+              `（壓軸扣款 ${formatMoney(-cost)}）`;
+          }
+          if (col2El) {
+            col2El.textContent = paper.col2 + ` 目前核數結餘已跌至 ${formatMoney(state.money)}。`;
+          }
+        }
         document.getElementById('bankrupt-modal').classList.add('open');
         lockModalButtons('bankrupt-modal', 5);
         updatePowerupUI();
@@ -4853,6 +5397,7 @@
         state.clearedLevels[lvlKey] = 'clear';
       }
       saveProgress();
+      checkGoodEndingArchives(true);
       updateMoneyUI();
 
       const isFinalWin = state.level >= MAX_LEVEL;
@@ -4942,6 +5487,7 @@
       // 首次突破十億（$1B）資金：彈出「商業奇才」恭喜視窗（關閉後可繼續遊玩）
       if (!state.milestone1BShown && state.money >= MILESTONE_1B) {
         state.milestone1BShown = true;
+        unlockNewsArchive('milestone_1b');
         saveProgress();
         const mBalEl = document.getElementById('milestone-balance-text');
         if (mBalEl) mBalEl.textContent = `目前公司資金：${formatMoney(state.money)}`;
@@ -4966,6 +5512,12 @@
         return;
       }
 
+      if (state.toolUses.undo >= MAX_TOOL_USES) {
+        SoundFX.error();
+        showToast(`⚠️ 本局撤銷已達上限（${MAX_TOOL_USES}/${MAX_TOOL_USES}）`);
+        return;
+      }
+
       const cost = getToolCost('undo');
       const last = state.history.pop();
       if (last.prevLanesSnapshot) {
@@ -4982,6 +5534,11 @@
 
     function useShuffle() {
       if (state.isAnimating || state.isBankrupt) return;
+      if (state.toolUses.shuffle >= MAX_TOOL_USES) {
+        SoundFX.error();
+        showToast(`⚠️ 本局洗牌已達上限（${MAX_TOOL_USES}/${MAX_TOOL_USES}）`);
+        return;
+      }
 
       const targetLanes = state.lanes.filter(
         l => l.type === 'standard' && l.items.length > 0 && !l.sealed && l.lockRemaining === 0 && !l.dedicatedKind
@@ -5561,22 +6118,31 @@
       const btnShuffle = document.getElementById('btn-shuffle');
       const btnAdd = document.getElementById('btn-add-lane');
 
+      const undoUsed = state.toolUses.undo || 0;
+      const shuffleUsed = state.toolUses.shuffle || 0;
+      const undoMaxed = undoUsed >= MAX_TOOL_USES;
+      const shuffleMaxed = shuffleUsed >= MAX_TOOL_USES;
       const extraAdded = state.lanes.filter(l => l.isExtraAdded).length;
-      const maxAdd = getMaxExtraLanesForCurrentLevel();
+      const maxAdd = Math.min(MAX_TOOL_USES, getMaxExtraLanesForCurrentLevel());
       const addMaxed = maxAdd <= 0 || extraAdded >= maxAdd;
+      const labelUndo = document.getElementById('label-undo');
+      const labelShuffle = document.getElementById('label-shuffle');
       const labelAdd = document.getElementById('label-add');
 
-      document.getElementById('badge-undo').textContent = formatMoney(-getToolCost('undo'));
-      document.getElementById('badge-shuffle').textContent = formatMoney(-getToolCost('shuffle'));
+      if (labelUndo) labelUndo.textContent = `撤銷 (${undoUsed}/${MAX_TOOL_USES})`;
+      if (labelShuffle) labelShuffle.textContent = `洗牌 (${shuffleUsed}/${MAX_TOOL_USES})`;
       if (labelAdd) {
         labelAdd.textContent = maxAdd <= 0 ? '加貨櫃 (滿位)' : `加貨櫃 (${extraAdded}/${maxAdd})`;
       }
+
+      document.getElementById('badge-undo').textContent = undoMaxed ? '已用完' : formatMoney(-getToolCost('undo'));
+      document.getElementById('badge-shuffle').textContent = shuffleMaxed ? '已用完' : formatMoney(-getToolCost('shuffle'));
       document.getElementById('badge-add').textContent = maxAdd <= 0
         ? '無空位'
-        : (addMaxed ? '已滿位' : formatMoney(-getToolCost('add')));
+        : (extraAdded >= MAX_TOOL_USES ? '已用完' : (addMaxed ? '已滿位' : formatMoney(-getToolCost('add'))));
 
-      btnUndo.disabled = state.isBankrupt || state.history.length === 0;
-      btnShuffle.disabled = state.isBankrupt;
+      btnUndo.disabled = state.isBankrupt || undoMaxed || state.history.length === 0;
+      btnShuffle.disabled = state.isBankrupt || shuffleMaxed;
       btnAdd.disabled = state.isBankrupt || addMaxed;
     }
 
@@ -5740,15 +6306,23 @@
       detectNewFeaturesInLevel();
     }
 
-    function resetCurrentLevel() {
+    function resetCurrentLevel(chargeOvertime = true) {
       state.isBankrupt = false;
-      if (typeof state.levelStartMoney === 'number' && Number.isFinite(state.levelStartMoney)) {
-        state.money = state.levelStartMoney;
-      }
-      const savedStartMoney = state.levelStartMoney;
+      const baseStartMoney = (typeof state.levelStartMoney === 'number' && Number.isFinite(state.levelStartMoney))
+        ? state.levelStartMoney
+        : state.money;
+      state.money = baseStartMoney;
       startLevel(state.level, true);
-      if (typeof savedStartMoney === 'number' && Number.isFinite(savedStartMoney)) {
-        state.levelStartMoney = savedStartMoney;
+      if (chargeOvertime) {
+        const fee = getResetOvertimeFee(state.level);
+        const tier = Math.floor((state.level - 1) / 20) + 1;
+        const stage = ((state.level - 1) % 20) + 1;
+        const newStartMoney = baseStartMoney - fee;
+        state.levelStartMoney = newStartMoney;
+        saveProgress();
+        spendMoney(fee, `⏰ 第 ${tier}-${stage} 關員工加班費 ${formatMoney(-fee)}！重玩本關已扣款`);
+      } else {
+        state.levelStartMoney = baseStartMoney;
         saveProgress();
       }
     }
@@ -5862,8 +6436,7 @@
 
       document.getElementById('btn-restart').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.remove('open');
-        resetCurrentLevel();
-        showToast(`🔄 已回復進關前狀態（結餘 ${formatMoney(state.money)}）`);
+        openResetOvertimeModal();
       });
 
       const infoModal = document.getElementById('info-modal');
@@ -5878,30 +6451,118 @@
         });
       }
 
+      const archiveModal = document.getElementById('archive-modal');
+      const btnHudArchive = document.getElementById('btn-hud-archive');
+      const closeArchiveModal = () => archiveModal && archiveModal.classList.remove('open');
+      if (btnHudArchive && archiveModal) {
+        btnHudArchive.addEventListener('click', () => {
+          renderNewsArchiveModal();
+          archiveModal.classList.add('open');
+        });
+        document.getElementById('close-archive')?.addEventListener('click', closeArchiveModal);
+        archiveModal.addEventListener('click', (e) => {
+          if (e.target === archiveModal) closeArchiveModal();
+        });
+      }
+
       const resetModal = document.getElementById('reset-confirm-modal');
+      const resetTitle = document.getElementById('reset-confirm-title');
       const resetDesc = document.getElementById('reset-confirm-desc');
+      const btnConfirmReset = document.getElementById('btn-confirm-reset');
       const btnHudReset = document.getElementById('btn-hud-reset');
-      const closeResetModal = () => resetModal && resetModal.classList.remove('open');
+      let pendingSwitchLevel = null;
+      let pendingChargeOvertime = false;
+
+      const hasCurrentLevelActivity = () => (
+        state.moves > 0
+        || (state.toolUses.undo + state.toolUses.shuffle + state.toolUses.add) > 0
+        || state.mistakes > 0
+        || state.fireOccurred
+      );
+      const isCurrentLevelCleared = () => !!(state.clearedLevels && state.clearedLevels[String(state.level)]);
+      const shouldChargeOvertime = () => hasCurrentLevelActivity() && !state.isLevelWon && !isCurrentLevelCleared();
+
+      const closeResetModal = () => {
+        pendingSwitchLevel = null;
+        pendingChargeOvertime = false;
+        if (resetModal) resetModal.classList.remove('open');
+      };
+      const openResetOvertimeModal = (targetLevel = null) => {
+        if (!resetModal) return;
+        const isSwitch = Number.isInteger(targetLevel) && targetLevel !== state.level;
+        const chargeFee = shouldChargeOvertime();
+        pendingSwitchLevel = isSwitch ? targetLevel : null;
+        pendingChargeOvertime = chargeFee;
+        const tier = Math.floor((state.level - 1) / 20) + 1;
+        const stage = ((state.level - 1) % 20) + 1;
+        const fee = getResetOvertimeFee(state.level);
+
+        if (isSwitch) {
+          const tTier = Math.floor((targetLevel - 1) / 20) + 1;
+          const tStage = ((targetLevel - 1) % 20) + 1;
+          const afterMoney = state.money - fee;
+          if (resetTitle) resetTitle.textContent = '⏰ 中途轉班費通知';
+          if (btnConfirmReset) btnConfirmReset.textContent = '💸 支付轉班費前往';
+          if (resetDesc) {
+            resetDesc.innerHTML =
+              `<strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 尚未通關且已開始分揀，中途轉往 <strong style="color:#93c5fd;">第 ${tTier}-${tStage} 關</strong> 需支付員工轉班加班費 <strong style="color:#fca5a5;">${formatMoney(-fee)}</strong>！<br>` +
+              `本關已產生的開支不會退還，扣費後結餘：<strong style="color:${afterMoney < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(afterMoney)}</strong>`;
+          }
+        } else {
+          const baseMoney = (typeof state.levelStartMoney === 'number' && Number.isFinite(state.levelStartMoney))
+            ? state.levelStartMoney
+            : state.money;
+          if (chargeFee) {
+            const afterMoney = baseMoney - fee;
+            if (resetTitle) resetTitle.textContent = '⏰ 員工加班工錢通知';
+            if (btnConfirmReset) btnConfirmReset.textContent = '💸 支付加班費重玩';
+            if (resetDesc) {
+              resetDesc.innerHTML =
+                `<strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 尚未通關，重新分揀需召回全體員工加班！<br>` +
+                `盤面、道具價格與資金會先回復至進關前結餘（${formatMoney(baseMoney)}），並按本關難度扣除員工加班費 <strong style="color:#fca5a5;">${formatMoney(-fee)}</strong>。<br>` +
+                `扣費後結餘：<strong style="color:${afterMoney < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(afterMoney)}</strong>`;
+            }
+          } else {
+            const freeReason = isCurrentLevelCleared() ? '本關已曾通關，免收加班費' : '本關尚未動手，免收加班費';
+            if (resetTitle) resetTitle.textContent = '🔄 確認重玩本關？';
+            if (btnConfirmReset) btnConfirmReset.textContent = '✅ 免費重玩本關';
+            if (resetDesc) {
+              resetDesc.innerHTML =
+                `確定要重玩 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 嗎？（<strong style="color:#6ee7b7;">${freeReason}</strong>）<br>` +
+                `盤面、道具價格與資金會回復至進關前結餘（${formatMoney(baseMoney)}）。`;
+            }
+          }
+        }
+        resetModal.classList.add('open');
+      };
 
       if (btnHudReset && resetModal) {
-        btnHudReset.addEventListener('click', () => {
-          const tier = Math.floor((state.level - 1) / 20) + 1;
-          const stage = ((state.level - 1) % 20) + 1;
-          if (resetDesc) {
-            resetDesc.textContent = `確定要重置第 ${tier}-${stage} 關（第 ${state.level} 關）嗎？盤面、道具價格與資金皆會回復至進關前狀態（當時結餘 ${formatMoney(state.levelStartMoney)}）。`;
-          }
-          resetModal.classList.add('open');
-        });
-
+        btnHudReset.addEventListener('click', () => openResetOvertimeModal(null));
         document.getElementById('close-reset-confirm').addEventListener('click', closeResetModal);
         document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
         resetModal.addEventListener('click', (e) => {
           if (e.target === resetModal) closeResetModal();
         });
         document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          const targetLvl = pendingSwitchLevel;
+          const chargeFee = pendingChargeOvertime;
           closeResetModal();
-          resetCurrentLevel();
-          showToast(`🔄 已回復進關前狀態（結餘 ${formatMoney(state.money)}）`);
+          if (Number.isInteger(targetLvl) && targetLvl !== state.level) {
+            if (chargeFee) {
+              const fee = getResetOvertimeFee(state.level);
+              const tier = Math.floor((state.level - 1) / 20) + 1;
+              const stage = ((state.level - 1) % 20) + 1;
+              spendMoney(fee, `⏰ 第 ${tier}-${stage} 關中途轉班加班費 ${formatMoney(-fee)}！`);
+            }
+            if (!state.isBankrupt) {
+              startLevel(targetLvl, true);
+            }
+          } else {
+            resetCurrentLevel(chargeFee);
+            if (!chargeFee) {
+              showToast(`🔄 已免費重玩本關（結餘 ${formatMoney(state.money)}）`);
+            }
+          }
         });
       }
 
@@ -5928,7 +6589,19 @@
         }
         document.getElementById('settings-modal').classList.remove('open');
         input.value = '';
-        startLevel(val, true);
+        if (val === state.level) {
+          if (shouldChargeOvertime()) {
+            openResetOvertimeModal(null);
+          } else {
+            resetCurrentLevel(false);
+          }
+          return;
+        }
+        if (shouldChargeOvertime()) {
+          openResetOvertimeModal(val);
+        } else {
+          startLevel(val, true);
+        }
       });
 
       document.getElementById('custom-level-input').addEventListener('input', (e) => {
@@ -5984,8 +6657,7 @@
 
       document.getElementById('btn-new-company').addEventListener('click', () => {
         closeModalAfterBoardReady('bankrupt-modal', () => {
-          resetCurrentLevel();
-          showToast(`🔄 已回復進關前狀態（結餘 ${formatMoney(state.money)}）`);
+          openResetOvertimeModal();
         });
       });
 
@@ -6011,14 +6683,26 @@
 
       document.getElementById('btn-fire-new').addEventListener('click', () => {
         closeModalAfterBoardReady('fire-modal', () => {
-          resetCurrentLevel();
-          showToast(`🔄 已回復進關前狀態（結餘 ${formatMoney(state.money)}）`);
+          openResetOvertimeModal();
         });
       });
 
       document.getElementById('btn-close-milestone').addEventListener('click', () => {
         document.getElementById('milestone-modal').classList.remove('open');
       });
+
+      document.getElementById('btn-close-good-ending')?.addEventListener('click', () => {
+        document.getElementById('good-ending-modal')?.classList.remove('open');
+      });
+
+      const newsPreviewModal = document.getElementById('news-preview-modal');
+      const closeNewsPreview = () => newsPreviewModal && newsPreviewModal.classList.remove('open');
+      document.getElementById('btn-close-news-preview')?.addEventListener('click', closeNewsPreview);
+      if (newsPreviewModal) {
+        newsPreviewModal.addEventListener('click', (e) => {
+          if (e.target === newsPreviewModal) closeNewsPreview();
+        });
+      }
 
       let resizeTimer = null;
       window.addEventListener('resize', () => {
@@ -6070,7 +6754,7 @@
           const tier = Math.floor((state.level - 1) / 20) + 1;
           const stage = ((state.level - 1) % 20) + 1;
           fullResetDesc.innerHTML =
-            `確定要清除目前進度（<strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）並重新開始嗎？<br>公司資金會重設為 <strong style="color:#fca5a5;">-$100M</strong>（負債起步）並由第 1 關出發，此操作無法復原。`;
+            `確定要重設資金並由第 1 關重新出發嗎？（目前 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）<br>公司資金會重設為 <strong style="color:#fca5a5;">-$100M</strong>（負債起步）；<strong style="color:#93c5fd;">各關通關紀錄與報紙圖鑑會繼續保存</strong>。`;
         }
         if (fullResetModal) fullResetModal.classList.add('open');
       };
@@ -6101,13 +6785,12 @@
         state.isBankrupt = false;
         state.milestone1BShown = false;
         state.seenFeatures = [];
-        state.clearedLevels = {};
         pendingFeatureQueue = [];
         startLevel(1, true);
         updateTitleScreenSummary();
         if (titleScreenEl) titleScreenEl.classList.add('hidden');
         setTimeout(() => renderBoard(), 60);
-        showToast('🚀 已重設資金為 -$100M，背負赤字從第 1 關重新開始！');
+        showToast('🚀 已重設資金為 -$100M，從第 1 關重新出發（通關紀錄已保存）！');
       });
 
       setupPwaInstall();
@@ -6243,6 +6926,8 @@
           'full-reset-modal',
           'reset-confirm-modal',
           'feature-intro-modal',
+          'news-preview-modal',
+          'archive-modal',
           'settings-modal',
           'info-modal'
         ];
