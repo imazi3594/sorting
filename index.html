@@ -283,7 +283,7 @@
     }
 
     .feature-intro-icon.danger {
-      background: repeating-linear-gradient(-45deg, #dc2626 0px, #dc2626 9px, #7f1d1d 9px, #7f1d1d 18px);
+      background: repeating-linear-gradient(-45deg, #facc15 0px, #facc15 9px, #18181b 9px, #18181b 18px);
       border-color: #fca5a5;
       box-shadow: 0 8px 22px rgba(239, 68, 68, 0.45);
     }
@@ -778,10 +778,8 @@
     }
 
     .parcels-square .express-badge {
-      font-size: 0.40rem;
-      padding: 0 2px;
-      top: 0;
-      right: 0;
+      font-size: 0.54rem;
+      padding: 0 3px;
     }
 
     /* =========================================
@@ -1136,47 +1134,50 @@
         0 0 6px rgba(255, 255, 255, 0.42);
     }
 
-    .express-badge {
-      position: absolute;
-      top: 1px;
-      right: 1px;
-      z-index: 5;
-      padding: 0 3px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
-      font-size: 0.46rem;
+    /* 急件標示：無底色透明文字，直接以 ⏰+倒數取代國家碼，完整露出紙箱底色 */
+    .express-code {
+      position: relative;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      background: transparent;
+      border: none;
+      color: var(--parcel-text, #ffffff);
+      font-size: calc(var(--code-size) * 1.02);
       font-weight: 900;
-      line-height: 1.2;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.2px;
+      line-height: 1;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
     }
 
-    .express-badge.urgent {
-      background: #ffffff;
-      color: #b91c1c;
-      border-color: #ef4444;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.55);
+    .express-code.urgent {
+      animation: urgentPulse 0.65s ease-in-out infinite;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.75);
     }
 
-    /* 危險包裹（紅色炸彈標示，內嵌居中永不裁切） */
+    /* 危險包裹（高對比黃黑警示斜紋 + 居中炸彈倒數，避免與紅色日本箱撞色） */
     .parcel-box.hazard-parcel {
       background: repeating-linear-gradient(
         -45deg,
-        #dc2626 0px,
-        #dc2626 7px,
-        #7f1d1d 7px,
-        #7f1d1d 14px
+        #facc15 0px,
+        #facc15 7px,
+        #18181b 7px,
+        #18181b 14px
       );
-      border: 1.5px solid #fca5a5;
+      border: 1.5px solid #fef08a;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 0 10px rgba(239, 68, 68, 0.55);
+        0 0 10px rgba(250, 204, 21, 0.52);
       color: #ffffff;
     }
 
     .parcel-box.hazard-parcel.urgent {
-      border-color: #ffffff;
+      border-color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
       animation: urgentPulse 0.65s ease-in-out infinite;
     }
 
@@ -1187,13 +1188,19 @@
       gap: 2px;
       padding: 1px 5px;
       border-radius: 5px;
-      background: rgba(69, 10, 10, 0.78);
-      color: #ffffff;
-      font-size: calc(var(--code-size) * 0.92);
+      background: rgba(9, 9, 11, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.78);
+      color: #fef08a;
+      font-size: calc(var(--code-size) * 0.94);
       font-weight: 900;
       letter-spacing: 0.2px;
       line-height: 1.1;
       white-space: nowrap;
+    }
+
+    .parcel-box.hazard-parcel.urgent .hazard-code {
+      color: #fca5a5;
+      border-color: #ef4444;
     }
 
     .hud-stats-row {
@@ -1630,6 +1637,27 @@
 
     .victory-body {
       text-align: center;
+    }
+
+    .perfect-clear-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #fef08a 100%);
+      color: #451a03;
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      animation: sealPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .perfect-clear-badge.show {
+      display: inline-flex;
     }
 
     .victory-stars {
@@ -2352,7 +2380,7 @@
           <div class="info-item">
             <div class="info-icon" style="background:linear-gradient(180deg,#7c3aed,#3b0764);border:1.5px solid #a78bfa;">20</div>
             <div class="info-text">
-              <strong>大宗長貨櫃（8／12／16／20 格 · 第 2 版起）</strong>
+              <strong>大宗長貨櫃（8／12 格 · 第 2 版起）</strong>
               按容量貫穿 2–5 列，<strong>僅供裝貨、不能卸貨</strong>。初期預裝較多貨，後期逐步變成空大櫃；放錯唔夠數嘅國家會拒收並計失誤 +1。
             </div>
           </div>
@@ -2509,6 +2537,7 @@
     <div class="modal-card">
       <div class="victory-body">
         <div class="victory-stars">📦✨🏆</div>
+        <div class="perfect-clear-badge" id="perfect-clear-badge">👑 完美通關！</div>
         <div class="modal-title" id="victory-title">第 1 關 分揀完成！</div>
         <div class="victory-breakdown" id="victory-breakdown"></div>
         <div class="victory-reward" id="victory-total-reward">💰 總計營運收益：+$2.6M</div>
@@ -2562,7 +2591,7 @@
         <div class="news-photo-caption">▲ 郵件分揀中心冒出滾滾濃煙，消防員接報到場開喉灌救</div>
       </div>
       <div class="news-columns">
-        <div>【本報突發訊】本地郵件分揀中心今日發生猛烈火警。據現場消息指出，一個埋藏於貨櫃深處的紅色危險包裹未能於倒數限時內挖出並棄置進垃圾桶，終在貨櫃區內突然引爆起火。</div>
+        <div>【本報突發訊】本地郵件分揀中心今日發生猛烈火警。據現場消息指出，一個埋藏於貨櫃深處的黃黑危險包裹未能於倒數限時內挖出並棄置進垃圾桶，終在貨櫃區內突然引爆起火。</div>
         <div>火勢迅速波及多個國際貨櫃，幸場內員工及時疏散未有傷亡。政府已下令涉事班次即時終止並封鎖現場調查，坊間正關注中心何時完成善後重開。</div>
       </div>
       <div class="news-deficit-strip" id="fire-level-text">事發班次：第 6-1 關 · 現場已封鎖</div>
@@ -2927,6 +2956,7 @@
       history: [],
       moves: 0,
       mistakes: 0,
+      expressFinesCount: 0,
       toolUses: {
         undo: 0,
         shuffle: 0,
@@ -2977,8 +3007,13 @@
       const totalToolsUsed = state.toolUses.undo + state.toolUses.shuffle + state.toolUses.add;
       const noToolsBonus = totalToolsUsed === 0 ? 1_200_000 + (tier - 1) * 400_000 : 0;
       const noMistakesBonus = state.mistakes === 0 ? 1_000_000 + (tier - 1) * 300_000 : 0;
+      const hasFineMechanic = cfg.expressCount > 0;
+      const noFineBonus = (hasFineMechanic && state.expressFinesCount === 0)
+        ? 1_200_000 + (tier - 1) * 300_000
+        : 0;
+      const isPerfectClear = totalToolsUsed === 0 && state.mistakes === 0 && state.expressFinesCount === 0;
 
-      const total = baseReward + tierBonus + movesBonus + noToolsBonus + noMistakesBonus;
+      const total = baseReward + tierBonus + movesBonus + noToolsBonus + noMistakesBonus + noFineBonus;
 
       return {
         tier,
@@ -2989,6 +3024,9 @@
         movesBonus,
         noToolsBonus,
         noMistakesBonus,
+        hasFineMechanic,
+        noFineBonus,
+        isPerfectClear,
         total
       };
     }
@@ -3250,24 +3288,26 @@
       // 2. 大貨櫃數量：精簡版面設計（第 1 版 0 個；第 2-6 版 1 個；第 7-10 版 1-2 個；第 200 關 2 個）
       let tallTypes = 0;
       if (isFinalBoss) {
-        tallTypes = 2;
+        tallTypes = 1;
       } else if (clampedLvl <= 20) {
         tallTypes = 0;
       } else if (clampedLvl <= 120) {
         tallTypes = 1;
+      } else if (clampedLvl <= 160) {
+        tallTypes = (isMiniBoss || cfgRand() < 0.35) ? 2 : 1;
       } else {
-        tallTypes = (isMiniBoss || cfgRand() < 0.45) ? 2 : 1;
+        tallTypes = 1;
       }
       tallTypes = Math.min(tallTypes, Math.max(0, totalKinds - 2));
       const standardTypes = totalKinds - tallTypes;
 
-      // 3. 污糟包裹機率：第 1-10 關 0% -> 第 11 關 8% 起平滑升至第 200 關 65%
+      // 3. 污漬包裹機率：貨櫃數封頂後以高比例盲盒拉升難度（第 11 關 12% 起平滑升至第 200 關 92%）
       let mysteryRate = 0;
       if (clampedLvl >= 11) {
         const mProg = (clampedLvl - 11) / (MAX_LEVEL - 11);
-        mysteryRate = 0.08 + Math.pow(mProg, 0.88) * 0.54 + (isMiniBoss ? 0.03 : 0);
-        if (isFinalBoss) mysteryRate = 0.65;
-        mysteryRate = Math.min(0.68, mysteryRate);
+        mysteryRate = 0.12 + Math.pow(mProg, 0.85) * 0.78 + (isMiniBoss ? 0.04 : 0);
+        if (isFinalBoss) mysteryRate = 0.92;
+        mysteryRate = Math.min(0.92, mysteryRate);
       }
 
       // 4. 指定國家專用空櫃：第 21 關起登場
@@ -3278,21 +3318,21 @@
       let tallLockChance = 0;
       if (clampedLvl >= 41) {
         const lProg = (clampedLvl - 41) / (MAX_LEVEL - 41);
-        lockedCount = 1 + Math.floor(lProg * 3.6) + (isMiniBoss ? 1 : 0);
-        if (isFinalBoss) lockedCount = 5;
-        lockedCount = Math.min(5, lockedCount);
+        lockedCount = 1 + Math.floor(lProg * 3.2) + (isMiniBoss ? 1 : 0);
+        if (isFinalBoss) lockedCount = 4;
+        lockedCount = Math.min(4, lockedCount);
         tallLockChance = Math.min(0.95, 0.35 + lProg * 0.60 + (isMiniBoss ? 0.15 : 0));
       }
 
-      // 6. 急件倒數包裹：第 61 關起登場，由 1 件按比例升至第 1000 關 6 件，步數時限逐步收緊
+      // 6. 急件倒數包裹：第 61 關起登場，由 1 件按比例升至第 200 關 7 件，步數時限逐步收緊
       let expressCount = 0;
       let expressBaseSteps = 16;
       if (clampedLvl >= 61) {
         const eProg = (clampedLvl - 61) / (MAX_LEVEL - 61);
-        expressCount = 1 + Math.floor(eProg * 4.5) + (isMiniBoss ? 1 : 0);
-        if (isFinalBoss) expressCount = 6;
-        expressCount = Math.min(6, expressCount);
-        expressBaseSteps = Math.max(10, Math.round(16 - eProg * 6));
+        expressCount = 1 + Math.floor(eProg * 5.6) + (isMiniBoss ? 1 : 0);
+        if (isFinalBoss) expressCount = 7;
+        expressCount = Math.min(7, expressCount);
+        expressBaseSteps = Math.max(9, Math.round(16 - eProg * 7));
       }
 
       // 7. 危險包裹：第 6 版（101 關）起登場，隨難度增加數量（1 -> 4 件）並收緊限時步數（14 -> 9 步）
@@ -3496,17 +3536,15 @@
       const tallKindSet = new Set(tallKinds);
       const stdPool = shuffledTypes.filter(k => !tallKindSet.has(k));
 
-      // 為每個大貨櫃依難度分配容量 (8 / 12 / 16 / 20) 與初始貨物量（可多、可少、亦可為 0 空置考驗判斷力）
+      // 為每個大貨櫃依難度分配容量 (8 / 12 格，最多跨 3 行，確保包裹尺寸絕不細過 3×5 版面)
       const tallSpecs = [];
-      const capPool = lvl <= 50 ? [8]
-        : (lvl <= 100 ? [8, 12]
-        : (lvl <= 150 ? [8, 12, 16] : [8, 12, 16, 20]));
+      const capPool = lvl <= 100 ? [8] : (lvl >= 181 ? [8] : [8, 12]);
 
       for (let t = 0; t < tallCount; t++) {
-        // 每關最多 1 個超長大櫃（16/20 格），第 2 個大櫃保持 8 格，令全場貨櫃精簡在約 10-16 個
+        // 第 1 個大櫃可為 8 或 12 格（第 200 關為 12 格），第 2 個大櫃保持 8 格
         let cap;
         if (t === 0) {
-          cap = lvl === MAX_LEVEL ? 20 : capPool[Math.floor(rand() * capPool.length)];
+          cap = lvl === MAX_LEVEL ? 12 : capPool[Math.floor(rand() * capPool.length)];
         } else {
           cap = 8;
         }
@@ -3571,21 +3609,33 @@
         }
       }
 
-      // 防止 mega 大貨櫃導致散落小櫃過多而撐爆手機螢幕（若超過 36 格則適度提高大櫃初始載量）
-      let actualStdTypes = Math.min(cfg.standardTypes, stdPool.length);
-      const calcRemStdLanes = () => tallSpecs.reduce((acc, s) => acc + (s.cap - s.initFill), 0) / 4;
-      while (actualStdTypes + calcRemStdLanes() + 2 + tallCount * 2 > 36) {
-        const expandable = tallSpecs.find(s => s.initFill > 0 && s.initFill + 4 <= s.cap - 4)
-          || tallSpecs.find(s => s.initFill + 4 <= s.cap - 4);
-        if (!expandable) break;
-        expandable.initFill += 4;
-      }
-
       // 若本關有危險包裹，多預留 1 個標準貨櫃容納被頂出的正常包裹（不影響國家總件數）
       const hazardExtraLane = cfg.hazardCount > 0 ? 1 : 0;
 
-      // 不為湊版面硬加多餘空櫃，保持精準難度（第 1 版 2 個自由空櫃；第 2 版起 1 個自由空櫃 + 1 個專用空櫃）
+      // 不為湊版面硬加多餘空櫃，保持精準難度（頭 10 關 3 空櫃；之後 2 空櫃）
       const emptyCount = cfg.extraEmptyCenter || 2;
+
+      // 嚴格鎖定全場總格數 <= 15 格（最多 3 行 × 5 欄），確保手機上每個包裹大細舒適清晰！
+      let actualStdTypes = Math.min(cfg.standardTypes, stdPool.length);
+      const calcRemStdLanes = () => tallSpecs.reduce((acc, s) => acc + (s.cap - s.initFill), 0) / 4;
+      const calcTotalCells = () => {
+        const tallCells = tallSpecs.reduce((acc, s) => acc + Math.max(2, Math.round(s.cap / 4)), 0);
+        return actualStdTypes + calcRemStdLanes() + hazardExtraLane + emptyCount + tallCells;
+      };
+      while (calcTotalCells() > 15) {
+        const expandable = tallSpecs.find(s => s.initFill > 0 && s.initFill + 4 <= s.cap - 4)
+          || tallSpecs.find(s => s.initFill + 4 <= s.cap - 4);
+        if (expandable) {
+          expandable.initFill += 4;
+        } else if (tallSpecs.length > 1) {
+          // 若仍超 15 格，將第 2 個大櫃縮減回普通國家櫃以確保版面不縮細
+          const removed = tallSpecs.pop();
+          stdPool.push(removed.kind);
+          actualStdTypes = Math.min(actualStdTypes + 1, stdPool.length);
+        } else {
+          break;
+        }
+      }
       const remStdLanes = calcRemStdLanes();
 
       const lanes = [];
@@ -3752,7 +3802,7 @@
         const stdOnly = lanes.filter(l => l.type === 'standard' && l.items.length >= 2);
         stdOnly.forEach((lane, idx) => {
           for (let i = 0; i < lane.items.length - 1; i++) {
-            const isMiddleRow = (centerLaneCount >= 12 && idx >= 4 && idx <= 7);
+            const isMiddleRow = (lvl < 81 && centerLaneCount >= 12 && idx >= 4 && idx <= 7);
             const rate = isMiddleRow ? 0 : cfg.mysteryRate;
             if (rand() < rate) {
               lane.items[i].hidden = true;
@@ -3775,7 +3825,7 @@
         lanes.forEach(lane => {
           if (lane.type !== 'standard' || lane.lockRemaining > 0 || lane.items.length === 0) return;
           lane.items.forEach((p, idx) => {
-            if (!p.hidden && idx >= 1 && !lockedTallKinds.has(p.kind)) {
+            if (!p.hidden && !p.isHazard && idx >= 1 && !lockedTallKinds.has(p.kind)) {
               candidates.push(p);
             }
           });
@@ -4244,6 +4294,7 @@
         }
 
         if (expiredExpressCount > 0) {
+          state.expressFinesCount += expiredExpressCount;
           const totalFine = expiredExpressCount * EXPRESS_FINE;
           SoundFX.expressFine();
           triggerDangerFlash(true);
@@ -4307,6 +4358,19 @@
         label: '🎯 零失誤完美獎金',
         val: r.noMistakesBonus > 0 ? formatMoney(r.noMistakesBonus, true) : `失誤 ${state.mistakes} 次`
       });
+
+      if (r.hasFineMechanic) {
+        rows.push({
+          earned: r.noFineBonus > 0,
+          label: '⏰ 零扣款無罰款獎金',
+          val: r.noFineBonus > 0 ? formatMoney(r.noFineBonus, true) : `超時扣款 ${state.expressFinesCount} 次`
+        });
+      }
+
+      const perfectEl = document.getElementById('perfect-clear-badge');
+      if (perfectEl) {
+        perfectEl.classList.toggle('show', r.isPerfectClear);
+      }
 
       const breakdownEl = document.getElementById('victory-breakdown');
       if (breakdownEl) {
@@ -4622,14 +4686,13 @@
 
           box.style.setProperty('--parcel-bg', meta.labelBg);
           box.style.setProperty('--parcel-text', meta.labelText);
-          box.innerHTML = `<span class="parcel-code">${meta.code}</span>`;
 
           if (typeof parcel.expressSteps === 'number' && parcel.expressSteps > 0) {
             box.classList.add('express-parcel');
-            const badge = document.createElement('span');
-            badge.className = 'express-badge' + (parcel.expressSteps <= 4 ? ' urgent' : '');
-            badge.textContent = `⏰${parcel.expressSteps}`;
-            box.appendChild(badge);
+            const urgentCls = parcel.expressSteps <= 4 ? ' urgent' : '';
+            box.innerHTML = `<span class="express-code${urgentCls}">⏰${parcel.expressSteps}</span>`;
+          } else {
+            box.innerHTML = `<span class="parcel-code">${meta.code}</span>`;
           }
         }
 
@@ -4926,7 +4989,7 @@
         icon: '🚛',
         danger: false,
         title: '大宗長櫃貨車（只入不出）',
-        desc: '紫色長櫃貨車可裝 8 至 20 件同國包裹，而且「只入不出」，裝入去就唔可以再拎出嚟！如果係空車，記得先點算清楚邊個國家總數啱晒容量先好裝車，裝錯會計失誤。'
+        desc: '紫色長櫃貨車可裝 8 或 12 件同國包裹，而且「只入不出」，裝入去就唔可以再拎出嚟！如果係空車，記得先點算清楚邊個國家總數啱晒容量先好裝車，裝錯會計失誤。'
       },
       dedicated: {
         badge: '🏳️ 特別貨櫃登場',
@@ -4947,14 +5010,14 @@
         icon: '⏰',
         danger: false,
         title: '限時急件包裹',
-        desc: '右上角貼住白色時鐘標記（⏰）嘅係限時急件！每移動一次會倒數 1 步，必須喺歸零前搬動佢一次解除倒數，否則超時會遭客戶索賠 -$5M！'
+        desc: '紙箱上直接顯示時鐘同倒數步數（⏰）嘅係限時急件，靠紙箱底色辨認國籍！每移動一次會倒數 1 步，必須喺歸零前搬動佢一次解除倒數（超時會遭客戶索賠 -$5M 並變回顯示國家碼）。'
       },
       hazard: {
         badge: '🔥 高危包裹警告',
         icon: '💣',
         danger: true,
-        title: '紅色危險包裹（超時即火警！）',
-        desc: '紅黑斜紋炸彈（💣）埋喺貨櫃入面，必須喺倒數歸零前將上面嘅包裹移走、令佢露喺最頂，佢就會自動棄置進 🗑️ 垃圾桶！如果歸零未清，郵件中心會即時發生火警判輸！'
+        title: '黃黑危險包裹（超時即火警！）',
+        desc: '黃黑警示斜紋炸彈（💣）埋喺貨櫃入面，必須喺倒數歸零前將上面嘅包裹移走、令佢露喺最頂，佢就會自動棄置進 🗑️ 垃圾桶！如果歸零未清，郵件中心會即時發生火警判輸！'
       }
     };
 
@@ -5037,6 +5100,7 @@
       state.history = [];
       state.moves = 0;
       state.mistakes = 0;
+      state.expressFinesCount = 0;
 
       if (resetToolPrices) {
         state.toolUses = { undo: 0, shuffle: 0, add: 0 };
