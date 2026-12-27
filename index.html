@@ -241,7 +241,73 @@
       flex-shrink: 0;
     }
 
-    @media (max-width: 420px) {
+    /* 首次登場特別包裹／貨車提示彈窗 */
+    .feature-intro-card {
+      max-width: 350px;
+      text-align: center;
+      border-color: rgba(52, 211, 153, 0.72);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(16, 185, 129, 0.22);
+    }
+
+    .feature-intro-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+
+    .feature-intro-badge.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fca5a5;
+    }
+
+    .feature-intro-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.15rem;
+      background: linear-gradient(145deg, rgba(6, 95, 70, 0.85) 0%, rgba(59, 7, 100, 0.85) 100%);
+      border: 2px solid rgba(110, 231, 183, 0.65);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .feature-intro-icon.danger {
+      background: repeating-linear-gradient(-45deg, #dc2626 0px, #dc2626 9px, #7f1d1d 9px, #7f1d1d 18px);
+      border-color: #fca5a5;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.45);
+    }
+
+    .feature-intro-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .feature-intro-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.62;
+      margin-bottom: 16px;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+        @media (max-width: 420px) {
       .title-card {
         padding: 22px 16px 20px;
       }
@@ -2340,6 +2406,19 @@
     </div>
   </div>
 
+  <!-- 特別包裹／貨車首次登場提示 Modal -->
+  <div class="modal-backdrop" id="feature-intro-modal" style="z-index: 105;">
+    <div class="modal-card feature-intro-card">
+      <div class="feature-intro-badge" id="feature-intro-badge">✨ 新元素登場</div>
+      <div class="feature-intro-icon" id="feature-intro-icon">🚛</div>
+      <div class="feature-intro-title" id="feature-intro-title">新貨車登場</div>
+      <div class="feature-intro-desc" id="feature-intro-desc"></div>
+      <div class="action-row" style="margin-bottom: 0;">
+        <button class="btn-primary" id="btn-feature-intro-ok">👍 明白！</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 重新開始（重設資金與關卡）確認 Modal -->
   <div class="modal-backdrop" id="full-reset-modal" style="z-index: 150;">
     <div class="modal-card" style="max-width: 350px; border-color: rgba(248, 113, 113, 0.65);">
@@ -2852,7 +2931,8 @@
         undo: 0,
         shuffle: 0,
         add: 0
-      }
+      },
+      seenFeatures: []
     };
 
     let levelMenuPage = 0;
@@ -3044,7 +3124,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           level: state.level,
           money: state.money,
-          milestone1BShown: state.milestone1BShown
+          milestone1BShown: state.milestone1BShown,
+          seenFeatures: state.seenFeatures
         }));
       } catch (e) {
         // 忽略無痕模式或停用 localStorage 的錯誤
@@ -3064,6 +3145,9 @@
           }
           if (parsed && typeof parsed.milestone1BShown === 'boolean') {
             state.milestone1BShown = parsed.milestone1BShown;
+          }
+          if (parsed && Array.isArray(parsed.seenFeatures)) {
+            state.seenFeatures = parsed.seenFeatures.filter(x => typeof x === 'string');
           }
           return;
         }
@@ -4829,7 +4913,123 @@
     /* -------------------------------------------------------------------------
        10. 關卡切換、無限分頁選關與事件綁定
        ------------------------------------------------------------------------- */
-    function startLevel(lvl, resetToolPrices = true) {
+    const FEATURE_INTROS = {
+      hidden: {
+        badge: '✨ 特別包裹登場',
+        icon: '📦',
+        danger: false,
+        title: '塗污面單盲盒紙箱',
+        desc: '呢批原色牛皮紙箱嘅面單被塗污咗，暫時睇唔到目的地！只要移開壓喺上面嘅包裹，露頂就會自動掃描還原國籍。'
+      },
+      tall: {
+        badge: '🚛 特別貨車登場',
+        icon: '🚛',
+        danger: false,
+        title: '大宗長櫃貨車（只入不出）',
+        desc: '紫色長櫃貨車可裝 8 至 20 件同國包裹，而且「只入不出」，裝入去就唔可以再拎出嚟！如果係空車，記得先點算清楚邊個國家總數啱晒容量先好裝車，裝錯會計失誤。'
+      },
+      dedicated: {
+        badge: '🏳️ 特別貨櫃登場',
+        icon: '🏳️',
+        danger: false,
+        title: '指定國家專用空櫃',
+        desc: '帶虛線國籍標記嘅專用空櫃，只接受對應國家嘅包裹，可以幫你鎖定分類位置、唔怕放錯其他國籍。'
+      },
+      locked: {
+        badge: '🔒 特別貨櫃登場',
+        icon: '🔒',
+        danger: false,
+        title: '海關查驗鎖定櫃',
+        desc: '貼上斜紋封條嘅貨櫃正受海關扣查，暫時唔可以進出貨物。只要先完成指定數量嘅其他貨櫃，海關鎖就會自動解除！'
+      },
+      express: {
+        badge: '⏰ 特別包裹登場',
+        icon: '⏰',
+        danger: false,
+        title: '限時急件包裹',
+        desc: '右上角貼住白色時鐘標記（⏰）嘅係限時急件！每移動一次會倒數 1 步，必須喺歸零前搬動佢一次解除倒數，否則超時會遭客戶索賠 -$5M！'
+      },
+      hazard: {
+        badge: '🔥 高危包裹警告',
+        icon: '💣',
+        danger: true,
+        title: '紅色危險包裹（超時即火警！）',
+        desc: '紅黑斜紋炸彈（💣）埋喺貨櫃入面，必須喺倒數歸零前將上面嘅包裹移走、令佢露喺最頂，佢就會自動棄置進 🗑️ 垃圾桶！如果歸零未清，郵件中心會即時發生火警判輸！'
+      }
+    };
+
+    let pendingFeatureQueue = [];
+
+    function detectNewFeaturesInLevel() {
+      const present = [];
+      const hasHidden = state.lanes.some(l => l.items.some(p => p.hidden));
+      const hasTall = state.lanes.some(l => l.type === 'tall');
+      const hasDedicated = state.lanes.some(l => !!l.dedicatedKind);
+      const hasLocked = state.lanes.some(l => l.lockRemaining > 0);
+      const hasExpress = state.lanes.some(l => l.items.some(p => typeof p.expressSteps === 'number' && p.expressSteps > 0));
+      const hasHazard = state.lanes.some(l => l.items.some(p => p.isHazard));
+
+      if (hasHidden) present.push('hidden');
+      if (hasTall) present.push('tall');
+      if (hasDedicated) present.push('dedicated');
+      if (hasLocked) present.push('locked');
+      if (hasExpress) present.push('express');
+      if (hasHazard) present.push('hazard');
+
+      const unseen = present.filter(key => !state.seenFeatures.includes(key));
+      if (unseen.length === 0) return;
+
+      unseen.forEach(key => {
+        if (!pendingFeatureQueue.includes(key)) pendingFeatureQueue.push(key);
+      });
+
+      const titleEl = document.getElementById('title-screen');
+      const isTitleVisible = titleEl && !titleEl.classList.contains('hidden');
+      if (!isTitleVisible) {
+        showNextFeatureIntro();
+      }
+    }
+
+    function showNextFeatureIntro() {
+      const modal = document.getElementById('feature-intro-modal');
+      if (!modal || modal.classList.contains('open')) return;
+      if (pendingFeatureQueue.length === 0) return;
+
+      const key = pendingFeatureQueue.shift();
+      const meta = FEATURE_INTROS[key];
+      if (!meta) return;
+
+      if (!state.seenFeatures.includes(key)) {
+        state.seenFeatures.push(key);
+        saveProgress();
+      }
+
+      const badgeEl = document.getElementById('feature-intro-badge');
+      const iconEl = document.getElementById('feature-intro-icon');
+      const titleEl = document.getElementById('feature-intro-title');
+      const descEl = document.getElementById('feature-intro-desc');
+      const okBtn = document.getElementById('btn-feature-intro-ok');
+
+      if (badgeEl) {
+        badgeEl.textContent = meta.badge;
+        badgeEl.classList.toggle('danger', !!meta.danger);
+      }
+      if (iconEl) {
+        iconEl.textContent = meta.icon;
+        iconEl.classList.toggle('danger', !!meta.danger);
+      }
+      if (titleEl) titleEl.textContent = meta.title;
+      if (descEl) descEl.textContent = meta.desc;
+      if (okBtn) {
+        okBtn.textContent = pendingFeatureQueue.length > 0
+          ? `👍 明白，睇下一個（剩 ${pendingFeatureQueue.length} 項）`
+          : '👍 明白，開始處理！';
+      }
+
+      modal.classList.add('open');
+    }
+
+        function startLevel(lvl, resetToolPrices = true) {
       state.level = Math.max(1, Math.min(MAX_LEVEL, Math.floor(lvl)));
       state.lanes = generateLevel(state.level);
       state.selectedIdx = null;
@@ -4857,6 +5057,7 @@
       } else if (state.level === 6) {
         showToast('📦 第 6 關起出現「塗污面單」紙箱，移開上方包裹即可掃描還原！');
       }
+      detectNewFeaturesInLevel();
     }
 
     function renderLevelGrid() {
@@ -5105,9 +5306,25 @@
         btnStartGame.addEventListener('click', () => {
           SoundFX.unlockAudio();
           titleScreenEl.classList.add('hidden');
-          setTimeout(() => renderBoard(), 60);
+          setTimeout(() => {
+            renderBoard();
+            showNextFeatureIntro();
+          }, 60);
         });
       }
+
+      const featureIntroModal = document.getElementById('feature-intro-modal');
+      const closeFeatureIntro = () => {
+        if (!featureIntroModal) return;
+        featureIntroModal.classList.remove('open');
+        if (pendingFeatureQueue.length > 0) {
+          setTimeout(showNextFeatureIntro, 180);
+        }
+      };
+      document.getElementById('btn-feature-intro-ok')?.addEventListener('click', closeFeatureIntro);
+      featureIntroModal?.addEventListener('click', (e) => {
+        if (e.target === featureIntroModal) closeFeatureIntro();
+      });
 
       if (btnBackTitle && titleScreenEl) {
         btnBackTitle.addEventListener('click', () => {
@@ -5155,6 +5372,8 @@
         state.money = INITIAL_FUNDS;
         state.isBankrupt = false;
         state.milestone1BShown = false;
+        state.seenFeatures = [];
+        pendingFeatureQueue = [];
         startLevel(1, true);
         updateTitleScreenSummary();
         if (titleScreenEl) titleScreenEl.classList.add('hidden');
