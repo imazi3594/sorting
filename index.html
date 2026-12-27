@@ -1,0 +1,3291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>物流分揀中心 - 包裹分類小遊戲</title>
+  <style>
+    /* =========================================
+       全域基礎變數與重置樣式
+       ========================================= */
+    :root {
+      --bg-deep: #0b1312;
+      --bg-mid: #161029;
+      --belt-bg: #0f1b18;
+      --postal-green: #007a53;
+      --postal-green-bright: #10b981;
+      --postal-purple: #5b21b6;
+      --postal-purple-bright: #8b5cf6;
+      --text-dark: #022c22;
+      --b-width: 50px;
+      --t-width: 50px;
+      --b-height: 130px;
+      --t-height: 250px;
+      --parcel-h: 28px;
+      --flag-size: 0.78rem;
+      --code-size: 0.5rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* =========================================
+       分揀中心工業廠房背景裝飾 (紫綠郵政主調)
+       ========================================= */
+    #warehouse-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 16%, rgba(139, 92, 246, 0.22) 0%, transparent 56%),
+        radial-gradient(circle at 50% 86%, rgba(16, 185, 129, 0.16) 0%, transparent 54%),
+        linear-gradient(180deg, #120d26 0%, #0d1f1b 54%, #091214 100%);
+    }
+
+    .floor-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(167, 243, 208, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(196, 181, 253, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.85) 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.85) 35%, transparent 90%);
+    }
+
+    .ceiling-lights {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 180px;
+      background:
+        radial-gradient(ellipse at 25% 0%, rgba(167, 139, 250, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse at 75% 0%, rgba(52, 211, 153, 0.16) 0%, transparent 65%);
+    }
+
+    .hazard-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      opacity: 0.88;
+      background: repeating-linear-gradient(
+        -45deg,
+        #059669,
+        #059669 12px,
+        #6d28d9 12px,
+        #6d28d9 24px
+      );
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .hazard-bar.top { top: 0; }
+    .hazard-bar.bottom { bottom: 0; }
+
+    /* =========================================
+       主畫面容器 (手機窄身直向比例優先，桌面置中)
+       ========================================= */
+    #app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 8px) + 4px) 6px calc(env(safe-area-inset-bottom, 8px) + 6px);
+    }
+
+    #app.danger-shake {
+      animation: appDangerShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes appDangerShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @media (min-width: 430px) {
+      #app {
+        border-left: 1px solid rgba(139, 92, 246, 0.24);
+        border-right: 1px solid rgba(16, 185, 129, 0.24);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    /* =========================================
+       頂部 HUD 狀態列
+       ========================================= */
+    .hud {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .hud-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .coin-pill {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%);
+      border: 2px solid #10b981;
+      border-radius: 999px;
+      padding: 3px 14px 3px 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+      gap: 7px;
+      min-width: 118px;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.15s ease;
+    }
+
+    .coin-pill.low-funds {
+      background: linear-gradient(180deg, #fef2f2 0%, #fecaca 100%);
+      border-color: #ef4444;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.55), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .coin-pill.low-funds .coin-icon {
+      background: radial-gradient(circle at 35% 30%, #fca5a5, #ef4444 65%, #991b1b 100%);
+      border-color: #fecaca;
+    }
+
+    .coin-pill.low-funds .coin-count {
+      color: #991b1b;
+    }
+
+    .coin-pill.in-debt {
+      animation: debtPillPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes debtPillPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.55), 0 4px 12px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.95), 0 4px 12px rgba(0, 0, 0, 0.45); }
+    }
+
+    .coin-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #6ee7b7, #10b981 65%, #047857 100%);
+      border: 2px solid #a7f3d0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.55);
+      flex-shrink: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .coin-count {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #064e3b;
+      letter-spacing: 0.3px;
+    }
+
+    .settings-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2.5px solid #34d399;
+      background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 60%, #3b0764 100%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .settings-btn:active {
+      transform: scale(0.92);
+    }
+
+    .settings-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: #f8fafc;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+    }
+
+    .level-badge {
+      background: linear-gradient(180deg, #5b21b6 0%, #2e1065 100%);
+      border: 2.5px solid #10b981;
+      border-radius: 14px;
+      padding: 5px 22px;
+      font-size: 1.06rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #ecfdf5;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.3), 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 3px rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-badge:active {
+      transform: scale(0.95);
+    }
+
+    .led-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: ledPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .hud-stats {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #c4b5fd;
+      letter-spacing: 0.4px;
+      line-height: 1;
+      margin-top: -2px;
+    }
+
+    /* =========================================
+       遊戲主盤面 (左右 8 格大貨櫃 + 中央 4 格貨櫃陣列)
+       ========================================= */
+    .board-wrapper {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 2px;
+      position: relative;
+    }
+
+    .side-column {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      height: 100%;
+    }
+
+    .center-grid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .lane-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* =========================================
+       貨櫃本體樣式 (瓦楞鋼板貨櫃框架)
+       ========================================= */
+    .lane-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      padding-top: 14px;
+    }
+
+    .lane-slot.selected {
+      transform: translateY(-9px);
+      z-index: 10;
+    }
+
+    .lane-slot.selected .conveyor-track {
+      border-color: #fde047;
+      box-shadow:
+        0 0 18px rgba(253, 224, 71, 0.55),
+        inset 0 0 12px rgba(253, 224, 71, 0.18);
+    }
+
+    .lane-slot.receiving .conveyor-track {
+      border-color: #34d399;
+      box-shadow:
+        0 0 18px rgba(52, 211, 153, 0.65),
+        inset 0 0 14px rgba(52, 211, 153, 0.22);
+    }
+
+    .lane-slot.shake {
+      animation: laneShake 0.34s ease;
+    }
+
+    @keyframes laneShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+      88% { transform: translateX(3px); }
+    }
+
+    /* 貨櫃頂樑與角件鎖扣 (標準翡翠綠貨櫃 / 左右皇家紫高櫃) */
+    .conveyor-gate {
+      width: calc(var(--b-width) + 4px);
+      height: 8px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, #10b981 0%, #047857 65%, #064e3b 100%);
+      border: 1.5px solid #6ee7b7;
+      border-bottom: none;
+      position: relative;
+      box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+
+    .conveyor-gate::before,
+    .conveyor-gate::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: #d1fae5;
+      border: 1px solid #065f46;
+    }
+    .conveyor-gate::before { left: 2px; }
+    .conveyor-gate::after { right: 2px; }
+
+    .lane-slot.tall .conveyor-gate {
+      width: calc(var(--t-width) + 4px);
+      background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 70%, #4c1d95 100%);
+      border-color: #ddd6fe;
+    }
+
+    /* 貨櫃箱體與垂直瓦楞鋼板紋理 (深翠綠鋼板) */
+    .conveyor-track {
+      position: relative;
+      width: var(--b-width);
+      height: var(--b-height);
+      border-radius: 0 0 6px 6px;
+      border: 2px solid #059669;
+      border-top: 2px solid #047857;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(52, 211, 153, 0.09) 0px,
+          rgba(52, 211, 153, 0.09) 4px,
+          rgba(2, 44, 34, 0.34) 4px,
+          rgba(2, 44, 34, 0.34) 8px
+        ),
+        linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.65),
+        0 6px 14px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 5px 3px 6px;
+      gap: 2px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* 左右 8 格皇家紫高櫃 */
+    .lane-slot.tall .conveyor-track {
+      width: var(--t-width);
+      height: var(--t-height);
+      border-color: #8b5cf6;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(167, 139, 250, 0.12) 0px,
+          rgba(167, 139, 250, 0.12) 4px,
+          rgba(30, 10, 60, 0.38) 4px,
+          rgba(30, 10, 60, 0.38) 8px
+        ),
+        linear-gradient(180deg, #3b0764 0%, #1e0a3c 100%);
+    }
+
+    /* 貨櫃內壁高光遮罩 */
+    .rail-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.09) 0%,
+        transparent 18%,
+        transparent 84%,
+        rgba(0, 0, 0, 0.28) 100%
+      );
+      z-index: 4;
+    }
+
+    /* 左右 8 格大貨櫃底部底盤與計數器 */
+    .dock-bumper {
+      width: calc(var(--t-width) + 6px);
+      height: 22px;
+      margin-top: -1px;
+      border-radius: 3px 3px 7px 7px;
+      background: linear-gradient(180deg, #4c1d95 0%, #2e1065 55%, #1e0a3c 100%);
+      border: 1.5px solid #a78bfa;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .lane-counter {
+      font-size: 0.66rem;
+      font-weight: 900;
+      color: #ede9fe;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    /* =========================================
+       完成封櫃狀態 (✓ 已完成)
+       ========================================= */
+    .dispatch-seal {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border: 1.5px solid #a7f3d0;
+      color: #ffffff;
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.55);
+      z-index: 8;
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .lane-slot.sealed .dispatch-seal {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .lane-slot.sealed .conveyor-track {
+      border-color: #10b981;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.4), inset 0 0 10px rgba(16, 185, 129, 0.16);
+    }
+
+    .lane-slot.sealed .conveyor-gate {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border-color: #6ee7b7;
+    }
+
+    .lane-slot.just-sealed {
+      animation: sealPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes sealPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    /* =========================================
+       進階機制：指定國家專用空櫃 & 海關鎖定貨櫃
+       ========================================= */
+    .lane-slot.dedicated:not(.sealed) .conveyor-track {
+      border-color: var(--ded-color, #f59e0b);
+      border-style: dashed;
+    }
+
+    .dedicated-chip {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--ded-color, #f59e0b);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      color: #ffffff;
+      font-size: 0.54rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      z-index: 6;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    .lane-slot.sealed .dedicated-chip {
+      display: none;
+    }
+
+    .dedicated-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      opacity: 0.62;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .dedicated-watermark-flag {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .dedicated-watermark-tag {
+      font-size: 0.52rem;
+      font-weight: 900;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .lane-slot.locked .conveyor-track {
+      border-color: #f59e0b;
+      filter: saturate(0.6);
+    }
+
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(15, 23, 42, 0.72),
+          rgba(15, 23, 42, 0.72) 7px,
+          rgba(245, 158, 11, 0.24) 7px,
+          rgba(245, 158, 11, 0.24) 14px
+        );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      backdrop-filter: blur(1px);
+    }
+
+    .lock-icon {
+      font-size: 1.15rem;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+    }
+
+    .lock-text {
+      font-size: 0.56rem;
+      font-weight: 900;
+      color: #fef08a;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #f59e0b;
+      border-radius: 999px;
+      padding: 1px 5px;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       仿真瓦楞紙皮箱包裹 (全盤面統一尺寸)
+       ========================================= */
+    .parcel-box {
+      position: relative;
+      width: 100%;
+      height: var(--parcel-h);
+      flex-shrink: 0;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #deb47c 0%, #c69153 58%, #ab763b 100%);
+      border: 1px solid #8a5a26;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 241, 214, 0.65),
+        inset 0 -2px 3px rgba(92, 54, 16, 0.38),
+        0 1px 3px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    /* 紙箱中央封箱膠帶 */
+    .parcel-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 7px;
+      transform: translateX(-50%);
+      background: rgba(254, 243, 199, 0.28);
+      border-left: 1px solid rgba(146, 64, 14, 0.18);
+      border-right: 1px solid rgba(146, 64, 14, 0.18);
+      pointer-events: none;
+    }
+
+    /* 紙箱上蓋摺痕 */
+    .parcel-box::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 2px;
+      right: 2px;
+      height: 1px;
+      background: rgba(120, 53, 15, 0.25);
+      pointer-events: none;
+    }
+
+    .parcel-box.just-landed {
+      animation: parcelLand 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes parcelLand {
+      0% { transform: scale(1.06, 0.84); }
+      55% { transform: scale(0.96, 1.05); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .parcel-box.just-revealed {
+      animation: scanFlash 0.42s ease;
+    }
+
+    @keyframes scanFlash {
+      0% { filter: brightness(2); transform: scale(1.06); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+
+    /* 國際空運國家分類貼紙 */
+    .shipping-label {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 1px 4px;
+      min-width: 78%;
+      max-width: 92%;
+      height: 76%;
+      border-radius: 3px;
+      background: var(--label-bg, #2563eb);
+      color: var(--label-text, #ffffff);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      line-height: 1;
+    }
+
+    .parcel-flag {
+      font-size: var(--flag-size);
+      line-height: 1;
+    }
+
+    .parcel-code {
+      font-size: var(--code-size);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1;
+    }
+
+    /* 塗污面單紙箱 */
+    .parcel-box.hidden-parcel {
+      background: linear-gradient(180deg, #b58d5d 0%, #8f693e 60%, #73502b 100%);
+      border-color: #5c3d1e;
+    }
+
+    .smudge-label {
+      position: relative;
+      z-index: 2;
+      width: 82%;
+      height: 76%;
+      border-radius: 3px;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .smudge-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 急件倒數紙箱 */
+    .parcel-box.express-parcel {
+      box-shadow:
+        inset 0 0 0 1.5px #ef4444,
+        0 0 6px rgba(239, 68, 68, 0.55);
+    }
+
+    .express-badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      z-index: 5;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: #dc2626;
+      border: 1px solid #fecaca;
+      color: #ffffff;
+      font-size: 0.46rem;
+      font-weight: 900;
+      line-height: 1.2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .express-badge.urgent {
+      animation: urgentPulse 0.65s ease-in-out infinite;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); background: #dc2626; }
+      50% { transform: scale(1.12); background: #ef4444; }
+    }
+
+    /* =========================================
+       底部道具操作列 (三層垂直排版，價錢牌絕不遮字)
+       ========================================= */
+    .dock {
+      flex-shrink: 0;
+      width: 100%;
+      padding: 4px 4px 2px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .dock-panel {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, rgba(46, 16, 101, 0.94) 0%, rgba(15, 28, 25, 0.98) 100%);
+      border: 2px solid #10b981;
+      border-radius: 18px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.16);
+    }
+
+    .powerup-btn {
+      position: relative;
+      border: 2px solid #34d399;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #6d28d9 0%, #4c1d95 58%, #2e1065 100%);
+      padding: 6px 4px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #f8fafc;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.22);
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+    }
+
+    .powerup-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .powerup-btn:disabled {
+      opacity: 0.42;
+      filter: grayscale(0.7);
+      cursor: not-allowed;
+    }
+
+    .powerup-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: #a7f3d0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+    }
+
+    .powerup-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #f8fafc;
+      line-height: 1.1;
+      letter-spacing: 0.4px;
+    }
+
+    .powerup-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 1px solid #fecaca;
+      color: #ffffff;
+      font-size: 0.66rem;
+      font-weight: 900;
+      line-height: 1.25;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    /* =========================================
+       特效層、紅光警報與 Toast 提示
+       ========================================= */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .flying-parcel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #deb47c 0%, #c69153 58%, #ab763b 100%);
+      border: 1px solid #8a5a26;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .sparkle-particle {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkleFly 0.65s ease-out forwards;
+    }
+
+    @keyframes sparkleFly {
+      0% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+    }
+
+    #danger-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.18) 20%, rgba(220, 38, 38, 0.72) 100%);
+    }
+
+    #danger-flash.flash-warn {
+      animation: redFlashWarn 0.45s ease-out;
+    }
+
+    #danger-flash.flash-severe {
+      animation: redFlashSevere 0.7s ease-out;
+    }
+
+    @keyframes redFlashWarn {
+      0% { opacity: 0.75; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes redFlashSevere {
+      0% { opacity: 0.92; }
+      35% { opacity: 0.25; }
+      60% { opacity: 0.88; }
+      100% { opacity: 0; }
+    }
+
+    #toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 60;
+      max-width: 360px;
+      width: max-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(46, 16, 101, 0.95);
+      border: 1.5px solid #34d399;
+      color: #ecfdf5;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       彈窗 Modal 樣式 (郵政紫綠主題)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #2e1065 0%, #0b1f1a 100%);
+      border: 2.5px solid #10b981;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7);
+      transform: scale(0.95);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #a7f3d0;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1.5px solid #8b5cf6;
+      background: #4c1d95;
+      color: #f8fafc;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(167, 139, 250, 0.22);
+    }
+
+    .modal-section h3 {
+      font-size: 0.86rem;
+      color: #c4b5fd;
+      margin-bottom: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      flex: 1;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border: 2px solid #a7f3d0;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #5b21b6 0%, #3b0764 100%);
+      border: 1.5px solid #a78bfa;
+      color: #f5f3ff;
+    }
+
+    .level-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pager-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid #8b5cf6;
+      background: #3b0764;
+      color: #ede9fe;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pager-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .pager-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      text-align: center;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .lvl-btn {
+      padding: 7px 0;
+      border-radius: 9px;
+      border: 1.5px solid #5b21b6;
+      background: #1e1038;
+      color: #e9d5ff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lvl-btn.active {
+      background: #10b981;
+      border-color: #a7f3d0;
+      color: #022c22;
+    }
+
+    .lvl-btn.highlight-17 {
+      border-color: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+    }
+
+    .level-jump-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .level-jump-input {
+      flex: 1;
+      min-width: 0;
+      border-radius: 10px;
+      border: 1.5px solid #5b21b6;
+      background: #120a24;
+      color: #f8fafc;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .level-jump-input:focus {
+      border-color: #10b981;
+    }
+
+    .howto-list {
+      padding-left: 16px;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #d1fae5;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .victory-body {
+      text-align: center;
+    }
+
+    .victory-stars {
+      font-size: 2.1rem;
+      margin-bottom: 6px;
+    }
+
+    .victory-reward {
+      display: inline-block;
+      margin: 12px 0 14px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1.5px solid #34d399;
+      color: #6ee7b7;
+      font-weight: 900;
+      font-size: 0.96rem;
+    }
+
+    .victory-breakdown {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      font-size: 0.8rem;
+    }
+
+    .vb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vb-row.earned .vb-label {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    .vb-row.earned .vb-val {
+      color: #4ade80;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .vb-row.missed .vb-label {
+      color: #64748b;
+    }
+
+    .vb-row.missed .vb-val {
+      color: #64748b;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       報紙頭條破產結算樣式 (號外風格)
+       ========================================= */
+    .newspaper-card {
+      width: 100%;
+      max-width: 376px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 90, 50, 0.03) 0px,
+          rgba(120, 90, 50, 0.03) 2px,
+          transparent 2px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, #f6f0e1 0%, #ebe1c9 100%);
+      color: #1c1917;
+      border: 3px solid #292524;
+      border-radius: 8px;
+      padding: 14px 14px 16px;
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.8),
+        inset 0 0 24px rgba(120, 90, 45, 0.22);
+      font-family: 'Noto Serif TC', 'PMingLiU', 'Songti TC', Georgia, serif;
+      transform: scale(0.92) rotate(-1.2deg);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .modal-backdrop.open .newspaper-card {
+      transform: scale(1) rotate(-0.8deg);
+    }
+
+    .news-masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 3px double #1c1917;
+      border-bottom: 2px solid #1c1917;
+      padding: 4px 2px;
+      margin-bottom: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #44403c;
+    }
+
+    .news-paper-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #1c1917;
+    }
+
+    .news-extra-tag {
+      background: #b91c1c;
+      color: #fef2f2;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .news-headline {
+      font-size: 1.42rem;
+      line-height: 1.22;
+      font-weight: 900;
+      color: #111827;
+      text-align: center;
+      margin: 6px 0 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .news-subhead {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #b91c1c;
+      text-align: center;
+      border-bottom: 1px solid #a8a29e;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .news-photo-box {
+      position: relative;
+      background: linear-gradient(135deg, #d6d3d1 0%, #a8a29e 100%);
+      border: 2px solid #292524;
+      border-radius: 3px;
+      padding: 12px 10px;
+      text-align: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .news-photo-icons {
+      font-size: 2.1rem;
+      letter-spacing: 6px;
+      filter: grayscale(0.55) contrast(1.15);
+    }
+
+    .news-photo-caption {
+      font-size: 0.68rem;
+      color: #292524;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .news-stamp {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      border: 2px solid #b91c1c;
+      color: #b91c1c;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      transform: rotate(10deg);
+      opacity: 0.88;
+      letter-spacing: 1px;
+      background: rgba(254, 242, 242, 0.72);
+    }
+
+    .news-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: #292524;
+      text-align: justify;
+      border-bottom: 2px double #1c1917;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .news-deficit-strip {
+      background: #1c1917;
+      color: #fecaca;
+      text-align: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.86rem;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .newspaper-card .action-row {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif;
+      margin-bottom: 0;
+    }
+
+    /* =========================================
+       破億「商業奇才」恭喜彈窗樣式
+       ========================================= */
+    #milestone-modal {
+      z-index: 95;
+    }
+
+    .milestone-card {
+      border: 2.5px solid #facc15;
+      background: linear-gradient(180deg, #3b0764 0%, #064e3b 55%, #022c22 100%);
+      box-shadow:
+        0 0 36px rgba(250, 204, 21, 0.4),
+        0 20px 44px rgba(0, 0, 0, 0.78);
+    }
+
+    .milestone-ribbon {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #fde047 50%, #f59e0b 100%);
+      color: #422006;
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      box-shadow: 0 3px 10px rgba(250, 204, 21, 0.4);
+    }
+
+    .milestone-quote {
+      margin: 10px 0 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      color: #fef9c3;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    @media (max-height: 700px) {
+      .hud { gap: 4px; padding-top: 2px; }
+      .level-badge { padding: 4px 18px; font-size: 0.96rem; }
+      .dock-panel { padding: 6px 8px; }
+      .powerup-btn { padding: 5px 4px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 分揀中心工業廠房背景 -->
+  <div id="warehouse-bg">
+    <div class="floor-grid"></div>
+    <div class="ceiling-lights"></div>
+    <div class="hazard-bar top"></div>
+    <div class="hazard-bar bottom"></div>
+  </div>
+
+  <!-- 主遊戲畫面容器 -->
+  <div id="app">
+    <!-- 頂部狀態列 -->
+    <header class="hud">
+      <div class="hud-top-row">
+        <div class="coin-pill" id="money-pill" title="公司營運資金">
+          <div class="coin-icon">$</div>
+          <span class="coin-count" id="coin-display">$10M</span>
+        </div>
+
+        <button class="settings-btn" id="btn-settings" aria-label="設定與選關">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="level-badge" id="level-badge" title="點擊切換關卡">
+        <span class="led-dot"></span>
+        <span id="level-text">第 1 版 · 第 1 關</span>
+      </div>
+      <div class="hud-stats" id="hud-stats">步數 0 · 失誤 0</div>
+    </header>
+
+    <!-- 遊戲主盤面 -->
+    <main class="board-wrapper" id="board-wrapper">
+      <div class="side-column" id="left-lane-col"></div>
+      <div class="center-grid" id="center-grid"></div>
+      <div class="side-column" id="right-lane-col"></div>
+    </main>
+
+    <!-- 底部道具列 -->
+    <footer class="dock">
+      <div class="dock-panel">
+        <button class="powerup-btn" id="btn-undo" title="撤銷上一步（價錢按使用次數遞增，過關重置）">
+          <svg viewBox="0 0 24 24">
+            <path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>
+          </svg>
+          <span class="powerup-label">撤銷</span>
+          <span class="powerup-badge" id="badge-undo">-$0.5M</span>
+        </button>
+
+        <button class="powerup-btn" id="btn-shuffle" title="重新分撥打亂中央未完成貨櫃的包裹（價錢按使用次數遞增，過關重置）">
+          <svg viewBox="0 0 24 24">
+            <path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
+          </svg>
+          <span class="powerup-label">洗牌</span>
+          <span class="powerup-badge" id="badge-shuffle">-$1.5M</span>
+        </button>
+
+        <button class="powerup-btn" id="btn-add-lane" title="加開一個空貨櫃（價錢按使用次數遞增，過關重置）">
+          <svg viewBox="0 0 24 24">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+          </svg>
+          <span class="powerup-label">加貨櫃</span>
+          <span class="powerup-badge" id="badge-add">-$2.5M</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 動畫特效層與提示訊息 -->
+  <div id="fx-layer"></div>
+  <div id="danger-flash"></div>
+  <div id="toast"></div>
+
+  <!-- 設定與選關 Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ 分揀中心控制台</div>
+        <button class="close-btn" id="close-settings">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <h3>🎛️ 快捷控制</h3>
+        <div class="action-row">
+          <button class="btn-secondary" id="btn-toggle-sound">🔊 音效：開啟</button>
+          <button class="btn-secondary" id="btn-restart">🔄 重置本關貨量</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-secondary" id="btn-jump-21">🏳️ 第 2 版：專用櫃 (21關)</button>
+          <button class="btn-secondary" id="btn-jump-41">🔒 第 3 版：海關鎖 (41關)</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-primary" id="btn-jump-61">🔥 第 4 版：全機制急件 (61關)</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>📋 選擇班次關卡（每版 20 關 · 無限關數）</h3>
+        <div class="level-pager">
+          <button class="pager-btn" id="btn-page-prev">◀ 上頁</button>
+          <span class="pager-label" id="pager-label">第 1 版 (1 - 20 關)</span>
+          <button class="pager-btn" id="btn-page-next">下頁 ▶</button>
+        </div>
+        <div class="level-grid" id="level-grid"></div>
+        <div class="level-jump-row">
+          <input type="number" class="level-jump-input" id="custom-level-input" min="1" max="999999" placeholder="輸入任意關數（如 100）" />
+          <button class="btn-secondary" id="btn-jump-custom" style="flex:0 0 auto; min-width:74px; padding:8px 12px;">前往</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>📖 分揀作業規則</h3>
+        <ul class="howto-list">
+          <li>點擊貨櫃選取最頂端包裹，再點擊目標貨櫃搬入同國籍包裹或空貨櫃。</li>
+          <li>左右 8 格大貨櫃預設已載有 4 件大宗貨，僅供進貨、不能卸貨至其他貨櫃。</li>
+          <li>貨櫃裝滿同國籍包裹即自動標示「✓ 已完成」並鎖定。</li>
+          <li>底部道具可無限次使用，但價錢會按使用次數遞增（過關後重置）；虧蝕超過一億（-$100M）將立即破產結業！</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 過關收益結算 Modal -->
+  <div class="modal-backdrop" id="victory-modal">
+    <div class="modal-card">
+      <div class="victory-body">
+        <div class="victory-stars">📦✨🏆</div>
+        <div class="modal-title" id="victory-title">第 1 關 分揀完成！</div>
+        <div class="victory-breakdown" id="victory-breakdown"></div>
+        <div class="victory-reward" id="victory-total-reward">💰 總計營運收益：+$2.6M</div>
+        <div class="action-row">
+          <button class="btn-primary" id="btn-next-level">我要加班 ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 公司破產輸掉 Modal (報紙號外風格) -->
+  <div class="modal-backdrop" id="bankrupt-modal">
+    <div class="newspaper-card">
+      <div class="news-masthead">
+        <span class="news-extra-tag">突發號外</span>
+        <span class="news-paper-name">都市財經快報</span>
+        <span>特刊 · 免費派發</span>
+      </div>
+      <div class="news-headline">郵政局倒閉了！<br>虧蝕超過一億</div>
+      <div class="news-subhead">分揀中心狂買道具救市無效　董事會宣布即時清盤</div>
+      <div class="news-photo-box">
+        <div class="news-stamp">已清盤</div>
+        <div class="news-photo-icons">📮📉💸</div>
+        <div class="news-photo-caption">▲ 分揀中心大門緊閉，大批國際包裹滯留貨櫃區</div>
+      </div>
+      <div class="news-columns">
+        <div>【本報訊】本地郵政分揀中心今日驚傳正式倒閉。據內部核數報告指出，管理層於分揀期間過度依賴付費外援道具，加上多批急件超時遭客戶巨額索賠，終令財政黑洞失控。</div>
+        <div>業界人士搖頭嘆息，指該局原本手握千萬啟動資金，未料竟在短短數個班次內錄得逾億元驚人赤字。員工已陸續撤離，坊間正觀望是否會有白武士注資重整。</div>
+      </div>
+      <div class="news-deficit-strip" id="bankrupt-balance-text">核數結餘：-$100M</div>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-bailout">💼 注資重整 ($10M 重玩本關)</button>
+        <button class="btn-secondary" id="btn-new-company">🔄 從第 1 關重新創業</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 資金破億「商業奇才」恭喜 Modal -->
+  <div class="modal-backdrop" id="milestone-modal">
+    <div class="modal-card milestone-card">
+      <div class="victory-body">
+        <div class="victory-stars">🏆👑💼</div>
+        <div class="milestone-ribbon">🎉 資產突破一億大關 🎉</div>
+        <div class="modal-title" style="color:#fde047; font-size:1.18rem;">商業奇才！你在這裡太屈就了！</div>
+        <div class="milestone-quote">
+          別人經營郵政分揀中心蝕到清盤，你竟然能扭虧為盈賺破一億！<br>
+          以你的神級營運頭腦，留在這裡分揀包裹實在太大材小用、太屈就你了！
+        </div>
+        <div class="victory-reward" id="milestone-balance-text" style="background:rgba(250,204,21,0.18); border-color:#facc15; color:#fef08a;">
+          目前公司資金：$100M
+        </div>
+        <div class="action-row">
+          <button class="btn-primary" id="btn-close-milestone">😎 謙虛收下，繼續大展鴻圖</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 物流分揀中心 - 包裹分類小遊戲 (Parcel Sort Center)
+     * 單檔零依賴，支援 GitHub Pages 直接部署
+     * =========================================================================
+     */
+
+    /* -------------------------------------------------------------------------
+       1. 國際包裹國家分類定義 (12 個國家：高對比貼紙底色 + 國旗 + 國際代碼)
+       ------------------------------------------------------------------------- */
+    const PARCEL_TYPES = {
+      jp: { name: '日本',   code: 'JP', flag: '🇯🇵', labelBg: '#dc2626', labelText: '#ffffff', hex: '#ef4444' },
+      de: { name: '德國',   code: 'DE', flag: '🇩🇪', labelBg: '#eab308', labelText: '#422006', hex: '#facc15' },
+      uk: { name: '英國',   code: 'UK', flag: '🇬🇧', labelBg: '#2563eb', labelText: '#ffffff', hex: '#3b82f6' },
+      us: { name: '美國',   code: 'US', flag: '🇺🇸', labelBg: '#4f46e5', labelText: '#ffffff', hex: '#6366f1' },
+      fr: { name: '法國',   code: 'FR', flag: '🇫🇷', labelBg: '#db2777', labelText: '#ffffff', hex: '#ec4899' },
+      kr: { name: '韓國',   code: 'KR', flag: '🇰🇷', labelBg: '#0284c7', labelText: '#ffffff', hex: '#0ea5e9' },
+      au: { name: '澳洲',   code: 'AU', flag: '🇦🇺', labelBg: '#16a34a', labelText: '#ffffff', hex: '#22c55e' },
+      ca: { name: '加拿大', code: 'CA', flag: '🇨🇦', labelBg: '#ea580c', labelText: '#ffffff', hex: '#f97316' },
+      tw: { name: '台灣',   code: 'TW', flag: '🇹🇼', labelBg: '#0d9488', labelText: '#ffffff', hex: '#14b8a6' },
+      sg: { name: '新加坡', code: 'SG', flag: '🇸🇬', labelBg: '#9333ea', labelText: '#ffffff', hex: '#a855f7' },
+      th: { name: '泰國',   code: 'TH', flag: '🇹🇭', labelBg: '#65a30d', labelText: '#ffffff', hex: '#84cc16' },
+      it: { name: '意大利', code: 'IT', flag: '🇮🇹', labelBg: '#c026d3', labelText: '#ffffff', hex: '#d946ef' }
+    };
+
+    const PARCEL_KEYS = Object.keys(PARCEL_TYPES);
+
+    /* -------------------------------------------------------------------------
+       2. Web Audio API 物流分揀合成音效 (零外部音檔)
+       ------------------------------------------------------------------------- */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, gainVal = 0.14, delay = 0, freqEnd = null) {
+        if (!enabled) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (freqEnd) {
+          osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.select();
+          return enabled;
+        },
+        select() {
+          playTone(360, 'triangle', 0.08, 0.14, 0, 520);
+        },
+        deselect() {
+          playTone(320, 'triangle', 0.07, 0.1, 0, 220);
+        },
+        error() {
+          playTone(170, 'sawtooth', 0.14, 0.1, 0, 130);
+        },
+        transfer(count = 1) {
+          for (let i = 0; i < Math.min(count, 4); i++) {
+            const base = 240 + i * 55;
+            playTone(base, 'triangle', 0.09, 0.13, i * 0.055, base * 1.32);
+          }
+        },
+        scanReveal() {
+          playTone(1680, 'sine', 0.09, 0.11, 0);
+          playTone(2100, 'sine', 0.11, 0.09, 0.07);
+        },
+        laneSealed() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            playTone(f, 'triangle', 0.22, 0.12, idx * 0.05);
+          });
+        },
+        victory() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.1, 0.2, 0.32, 0.46, 0.58];
+          notes.forEach((n, i) => playTone(n, 'triangle', 0.28, 0.15, times[i]));
+        },
+        bankrupt() {
+          const notes = [349.23, 311.13, 277.18, 220.0];
+          const times = [0, 0.15, 0.3, 0.46];
+          notes.forEach((n, i) => playTone(n, 'sawtooth', 0.26, 0.11, times[i], n * 0.92));
+        },
+        dangerAlarm(severe = false) {
+          if (severe) {
+            playTone(540, 'sawtooth', 0.11, 0.12, 0, 420);
+            playTone(480, 'sawtooth', 0.14, 0.13, 0.13, 340);
+          } else {
+            playTone(440, 'triangle', 0.11, 0.1, 0, 330);
+          }
+        },
+        unlock() {
+          playTone(587.33, 'triangle', 0.12, 0.13, 0, 880);
+          playTone(880, 'triangle', 0.18, 0.13, 0.1, 1174.66);
+        },
+        expressFine() {
+          playTone(620, 'sawtooth', 0.14, 0.14, 0, 320);
+          playTone(460, 'sawtooth', 0.22, 0.14, 0.15, 180);
+        }
+      };
+    })();
+
+    /* -------------------------------------------------------------------------
+       3. 遊戲狀態、公司營運資金與持久化設定 (單位：美元，顯示為 M / B)
+       ------------------------------------------------------------------------- */
+    const STORAGE_KEY = 'parcel_sort_center_v3';
+    const LEGACY_STORAGE_KEY = 'parcel_sort_center_v2';
+    const INITIAL_FUNDS = 10_000_000;        // $10M（一千萬）
+    const BASE_LEVEL_REWARD = 2_600_000;     // $2.6M
+    const LEVEL_REWARD_STEP = 200_000;       // +$0.2M / 關
+    const EXPRESS_FINE = 5_000_000;          // -$5M 急件超時索賠
+    const LOW_FUNDS_THRESHOLD = 2_000_000;   // $2M 低資金警示
+    const BANKRUPT_LIMIT = -100_000_000;     // -$100M（蝕超過一億倒閉）
+    const MILESTONE_100M = 100_000_000;      // $100M（資金破億商業奇才門檻）
+    const TOOL_CONFIG = {
+      undo:    { base: 500_000,   step: 500_000 },
+      shuffle: { base: 1_500_000, step: 1_000_000 },
+      add:     { base: 2_500_000, step: 1_500_000 }
+    };
+
+    let state = {
+      level: 1,
+      money: INITIAL_FUNDS,
+      lanes: [],
+      selectedIdx: null,
+      isAnimating: false,
+      isBankrupt: false,
+      milestone100MShown: false,
+      history: [],
+      moves: 0,
+      mistakes: 0,
+      toolUses: {
+        undo: 0,
+        shuffle: 0,
+        add: 0
+      }
+    };
+
+    let levelMenuPage = 0;
+
+    function getParMoves(cfg) {
+      return cfg.standardTypes * 3 + cfg.tallTypes * 4 + cfg.lockedCount * 2 + 4;
+    }
+
+    function updateStatsUI() {
+      const el = document.getElementById('hud-stats');
+      if (!el) return;
+      const cfg = getLevelConfig(state.level);
+      const parMoves = getParMoves(cfg);
+      el.textContent = `步數 ${state.moves}/${parMoves} · 失誤 ${state.mistakes}`;
+    }
+
+    function calculateLevelReward() {
+      const cfg = getLevelConfig(state.level);
+      const tier = Math.floor((state.level - 1) / 20) + 1;
+      const parMoves = getParMoves(cfg);
+
+      const baseReward = BASE_LEVEL_REWARD + (state.level - 1) * LEVEL_REWARD_STEP;
+      const tierBonus = (tier - 1) * 800_000;
+      const movesSaved = Math.max(0, parMoves - state.moves);
+      const movesBonus = state.moves <= parMoves
+        ? 1_000_000 + Math.min(1_200_000, movesSaved * 100_000)
+        : 0;
+
+      const totalToolsUsed = state.toolUses.undo + state.toolUses.shuffle + state.toolUses.add;
+      const noToolsBonus = totalToolsUsed === 0 ? 1_200_000 + (tier - 1) * 400_000 : 0;
+      const noMistakesBonus = state.mistakes === 0 ? 1_000_000 + (tier - 1) * 300_000 : 0;
+
+      const total = baseReward + tierBonus + movesBonus + noToolsBonus + noMistakesBonus;
+
+      return {
+        tier,
+        parMoves,
+        totalToolsUsed,
+        baseReward,
+        tierBonus,
+        movesBonus,
+        noToolsBonus,
+        noMistakesBonus,
+        total
+      };
+    }
+
+    function getToolCost(toolKey) {
+      const cfg = TOOL_CONFIG[toolKey];
+      return cfg.base + state.toolUses[toolKey] * cfg.step;
+    }
+
+    function formatMoney(amount, showPlus = false) {
+      const abs = Math.abs(amount);
+      const sign = amount < 0 ? '-' : (showPlus && amount > 0 ? '+' : '');
+      if (abs === 0) return '$0';
+      if (abs >= 1_000_000_000) {
+        const val = parseFloat((abs / 1_000_000_000).toFixed(2));
+        return `${sign}$${val}B`;
+      }
+      const val = parseFloat((abs / 1_000_000).toFixed(2));
+      return `${sign}$${val}M`;
+    }
+
+    function updateMoneyUI() {
+      const pill = document.getElementById('money-pill');
+      const display = document.getElementById('coin-display');
+      if (!pill || !display) return;
+      display.textContent = formatMoney(state.money);
+      pill.classList.toggle('low-funds', state.money <= LOW_FUNDS_THRESHOLD);
+      pill.classList.toggle('in-debt', state.money < 0);
+    }
+
+    function triggerDangerFlash(severe = false) {
+      const overlay = document.getElementById('danger-flash');
+      const appEl = document.getElementById('app');
+      if (overlay) {
+        overlay.classList.remove('flash-warn', 'flash-severe');
+        void overlay.offsetWidth;
+        overlay.classList.add(severe ? 'flash-severe' : 'flash-warn');
+      }
+      if (severe && appEl) {
+        appEl.classList.remove('danger-shake');
+        void appEl.offsetWidth;
+        appEl.classList.add('danger-shake');
+      }
+    }
+
+    function spendMoney(cost, reasonText) {
+      state.money -= cost;
+      updateMoneyUI();
+      saveProgress();
+
+      if (state.money < BANKRUPT_LIMIT) {
+        state.isBankrupt = true;
+        SoundFX.bankrupt();
+        triggerDangerFlash(true);
+        const balEl = document.getElementById('bankrupt-balance-text');
+        if (balEl) balEl.textContent = `核數結餘：${formatMoney(state.money)}`;
+        document.getElementById('bankrupt-modal').classList.add('open');
+        updatePowerupUI();
+        return;
+      }
+
+      if (state.money < 0) {
+        SoundFX.dangerAlarm(true);
+        triggerDangerFlash(true);
+        const bufferLeft = state.money - BANKRUPT_LIMIT;
+        showToast(`${reasonText} (${formatMoney(-cost)})｜⚠️ 負債中！距蝕滿一億剩 ${formatMoney(bufferLeft)}`);
+      } else if (state.money <= LOW_FUNDS_THRESHOLD) {
+        SoundFX.dangerAlarm(false);
+        triggerDangerFlash(false);
+        showToast(`${reasonText} (${formatMoney(-cost)})｜⚠️ 資金見底警示！`);
+      } else {
+        showToast(`${reasonText} (${formatMoney(-cost)})`);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          level: state.level,
+          money: state.money,
+          milestone100MShown: state.milestone100MShown
+        }));
+      } catch (e) {
+        // 忽略無痕模式或停用 localStorage 的錯誤
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Number.isInteger(parsed.level) && parsed.level >= 1) {
+            state.level = parsed.level;
+          }
+          if (parsed && typeof parsed.money === 'number' && Number.isFinite(parsed.money)) {
+            state.money = parsed.money < BANKRUPT_LIMIT ? INITIAL_FUNDS : parsed.money;
+          }
+          if (parsed && typeof parsed.milestone100MShown === 'boolean') {
+            state.milestone100MShown = parsed.milestone100MShown;
+          }
+          return;
+        }
+        // 自動將舊版存檔換算為 M/B 企業規模，保留玩家關卡進度
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const parsed = JSON.parse(legacyRaw);
+          if (parsed && Number.isInteger(parsed.level) && parsed.level >= 1) {
+            state.level = parsed.level;
+          }
+          if (parsed && typeof parsed.money === 'number' && Number.isFinite(parsed.money)) {
+            const migrated = parsed.money * 10_000;
+            state.money = migrated < BANKRUPT_LIMIT ? INITIAL_FUNDS : migrated;
+          }
+        }
+      } catch (e) {
+        // 忽略解析錯誤，維持預設值
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       4. 偽隨機數與每 20 關一版的漸進關卡生成器
+       ------------------------------------------------------------------------- */
+    function seededRandom(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getTierInfo(lvl) {
+      const tier = Math.floor((lvl - 1) / 20) + 1;
+      if (tier === 1) {
+        return {
+          tier: 1,
+          name: '基礎與塗污',
+          unlockMsg: '📦 第 1 版（1-20 關）：基礎分揀訓練，第 6 關起加入塗污面單！'
+        };
+      }
+      if (tier === 2) {
+        return {
+          tier: 2,
+          name: '指定專用櫃',
+          unlockMsg: '🏳️ 進入第 2 版（21-40 關）：解鎖「指定國家專用空櫃」！'
+        };
+      }
+      if (tier === 3) {
+        return {
+          tier: 3,
+          name: '海關鎖定櫃',
+          unlockMsg: '🔒 進入第 3 版（41-60 關）：解鎖「海關鎖定貨櫃」！'
+        };
+      }
+      if (tier === 4) {
+        return {
+          tier: 4,
+          name: '急件倒數罰款',
+          unlockMsg: '🔥 進入第 4 版（61-80 關）：解鎖「急件倒數罰款」，超時將索賠 -$5M！'
+        };
+      }
+      return {
+        tier,
+        name: '全機制高峰',
+        unlockMsg: `⚡ 進入第 ${tier} 版：全機制高壓加班模式啟動！`
+      };
+    }
+
+    function getLevelConfig(lvl) {
+      const tier = Math.floor((lvl - 1) / 20) + 1;
+      const stageInTier = ((lvl - 1) % 20) + 1;
+      const isMiniBoss = (stageInTier === 10 || stageInTier === 20);
+
+      if (tier === 1) {
+        if (stageInTier <= 5) {
+          return {
+            standardTypes: stageInTier <= 2 ? 2 : (stageInTier <= 4 ? 3 : 4),
+            tallTypes: 2,
+            extraEmptyCenter: 1,
+            mysteryRate: 0,
+            dedicatedCount: 0,
+            lockedCount: 0,
+            expressCount: 0,
+            expressBaseSteps: 14
+          };
+        }
+        return {
+          standardTypes: stageInTier <= 10 ? 5 : (stageInTier <= 15 ? 6 : 7),
+          tallTypes: 2,
+          extraEmptyCenter: 1,
+          mysteryRate: stageInTier <= 10 ? 0.14 : (stageInTier <= 15 ? 0.18 : 0.22),
+          dedicatedCount: 0,
+          lockedCount: 0,
+          expressCount: 0,
+          expressBaseSteps: 14
+        };
+      }
+
+      if (tier === 2) {
+        return {
+          standardTypes: stageInTier <= 10 ? 7 : 8,
+          tallTypes: 2,
+          extraEmptyCenter: 1,
+          mysteryRate: isMiniBoss ? 0.28 : (stageInTier <= 10 ? 0.20 : 0.24),
+          dedicatedCount: 1,
+          lockedCount: 0,
+          expressCount: 0,
+          expressBaseSteps: 14
+        };
+      }
+
+      if (tier === 3) {
+        return {
+          standardTypes: stageInTier <= 10 ? 8 : 9,
+          tallTypes: 2,
+          extraEmptyCenter: 1,
+          mysteryRate: isMiniBoss ? 0.34 : (stageInTier <= 10 ? 0.26 : 0.30),
+          dedicatedCount: 1,
+          lockedCount: isMiniBoss ? 2 : 1,
+          expressCount: 0,
+          expressBaseSteps: 14
+        };
+      }
+
+      if (tier === 4) {
+        return {
+          standardTypes: 9,
+          tallTypes: 2,
+          extraEmptyCenter: 1,
+          mysteryRate: isMiniBoss ? 0.38 : (stageInTier <= 10 ? 0.30 : 0.34),
+          dedicatedCount: 1,
+          lockedCount: isMiniBoss ? 2 : 1,
+          expressCount: isMiniBoss ? 2 : 1,
+          expressBaseSteps: stageInTier <= 10 ? 14 : 12
+        };
+      }
+
+      const extraTier = tier - 5;
+      const baseMystery = Math.min(0.48, 0.36 + extraTier * 0.03 + (stageInTier > 10 ? 0.03 : 0));
+      return {
+        standardTypes: 9,
+        tallTypes: 2,
+        extraEmptyCenter: 1,
+        mysteryRate: isMiniBoss ? Math.min(0.55, baseMystery + 0.06) : baseMystery,
+        dedicatedCount: 1,
+        lockedCount: (isMiniBoss || extraTier >= 1) ? 2 : 1,
+        expressCount: isMiniBoss ? Math.min(3, 2 + (extraTier >= 1 ? 1 : 0)) : 2,
+        expressBaseSteps: Math.max(9, 12 - extraTier)
+      };
+    }
+
+    function generateLevel(lvl) {
+      const rand = seededRandom(lvl * 7919 + 1337);
+      const cfg = getLevelConfig(lvl);
+
+      const shuffledTypes = [...PARCEL_KEYS].sort(() => rand() - 0.5);
+      const leftTallKind = lvl >= 21 ? shuffledTypes[0] : 'de';
+      const rightTallKind = lvl >= 21 ? shuffledTypes[1] : 'uk';
+      const stdPool = shuffledTypes.filter(k => k !== leftTallKind && k !== rightTallKind);
+
+      const lanes = [];
+      let idCounter = 0;
+
+      // 左側 8 格高速主貨櫃
+      lanes.push({
+        id: idCounter++,
+        type: 'tall',
+        side: 'left',
+        capacity: 8,
+        sealed: false,
+        lockRemaining: 0,
+        dedicatedKind: null,
+        items: []
+      });
+
+      // 右側 8 格高速主貨櫃
+      lanes.push({
+        id: idCounter++,
+        type: 'tall',
+        side: 'right',
+        capacity: 8,
+        sealed: false,
+        lockRemaining: 0,
+        dedicatedKind: null,
+        items: []
+      });
+
+      const centerLaneCount = cfg.standardTypes + cfg.tallTypes + cfg.extraEmptyCenter;
+      const centerParcelUnits = [];
+
+      for (let i = 0; i < cfg.standardTypes; i++) {
+        const kind = stdPool[i];
+        for (let u = 0; u < 4; u++) centerParcelUnits.push(kind);
+      }
+
+      if (cfg.tallTypes === 2) {
+        for (let u = 0; u < 4; u++) {
+          lanes[0].items.push({ kind: leftTallKind, hidden: false, expressSteps: null });
+          lanes[1].items.push({ kind: rightTallKind, hidden: false, expressSteps: null });
+          centerParcelUnits.push(leftTallKind);
+          centerParcelUnits.push(rightTallKind);
+        }
+      }
+
+      const filledCenterCount = Math.floor(centerParcelUnits.length / 4);
+      for (let attempt = 0; attempt < 30; attempt++) {
+        for (let i = centerParcelUnits.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [centerParcelUnits[i], centerParcelUnits[j]] = [centerParcelUnits[j], centerParcelUnits[i]];
+        }
+        let hasSolved = false;
+        let hasTallTopMove = (cfg.tallTypes === 0 || cfg.extraEmptyCenter > 0);
+        for (let b = 0; b < filledCenterCount; b++) {
+          const slice = centerParcelUnits.slice(b * 4, b * 4 + 4);
+          if (slice.every(k => k === slice[0])) {
+            hasSolved = true;
+            break;
+          }
+          if (slice[3] === leftTallKind || slice[3] === rightTallKind) {
+            hasTallTopMove = true;
+          }
+        }
+        if (!hasSolved && hasTallTopMove) break;
+      }
+
+      for (let b = 0; b < centerLaneCount; b++) {
+        const items = [];
+        if (b < filledCenterCount) {
+          for (let u = 0; u < 4; u++) {
+            items.push({ kind: centerParcelUnits[b * 4 + u], hidden: false, expressSteps: null });
+          }
+        }
+        lanes.push({
+          id: idCounter++,
+          type: 'standard',
+          capacity: 4,
+          sealed: false,
+          lockRemaining: 0,
+          dedicatedKind: null,
+          items
+        });
+      }
+
+      // 機制 1：指定國家專用空櫃
+      if (cfg.dedicatedCount > 0) {
+        const emptyCenterLanes = lanes.filter(l => l.type === 'standard' && l.items.length === 0);
+        for (let d = 0; d < Math.min(cfg.dedicatedCount, emptyCenterLanes.length); d++) {
+          const chosenKind = stdPool[d % cfg.standardTypes];
+          emptyCenterLanes[d].dedicatedKind = chosenKind;
+        }
+      }
+
+      // 機制 2：海關鎖定貨櫃 (防死局：先將大貨櫃專屬國籍移出鎖定貨櫃)
+      if (cfg.lockedCount > 0) {
+        const filledCenterLanes = lanes.filter(l => l.type === 'standard' && l.items.length > 0);
+        const lockCount = Math.min(cfg.lockedCount, Math.max(0, filledCenterLanes.length - 3));
+        const unlockedPool = filledCenterLanes.slice(0, filledCenterLanes.length - lockCount);
+        const toLockLanes = filledCenterLanes.slice(filledCenterLanes.length - lockCount);
+
+        toLockLanes.forEach(lockLane => {
+          lockLane.items.forEach(item => {
+            if (item.kind === leftTallKind || item.kind === rightTallKind) {
+              for (const other of unlockedPool) {
+                const swapTarget = other.items.find(p => p.kind !== leftTallKind && p.kind !== rightTallKind);
+                if (swapTarget) {
+                  const tmp = item.kind;
+                  item.kind = swapTarget.kind;
+                  swapTarget.kind = tmp;
+                  break;
+                }
+              }
+            }
+          });
+        });
+
+        toLockLanes.forEach((lockLane, idx) => {
+          lockLane.lockRemaining = idx === 0 ? 1 : 2;
+        });
+      }
+
+      // 塗污面單包裹
+      if (cfg.mysteryRate > 0) {
+        lanes.forEach((lane, idx) => {
+          if (lane.type !== 'standard' || lane.items.length < 2) return;
+          for (let i = 0; i < lane.items.length - 1; i++) {
+            const isMiddleRow = (centerLaneCount >= 12 && idx >= 6 && idx <= 9);
+            const rate = isMiddleRow ? 0 : cfg.mysteryRate;
+            if (rand() < rate) {
+              lane.items[i].hidden = true;
+            }
+          }
+        });
+
+        if (lvl === 6) {
+          let qCount = lanes.reduce((acc, l) => acc + l.items.filter(p => p.hidden).length, 0);
+          if (qCount < 2) {
+            if (lanes[2] && lanes[2].items[1]) lanes[2].items[1].hidden = true;
+            if (lanes[3] && lanes[3].items[0]) lanes[3].items[0].hidden = true;
+          }
+        }
+      }
+
+      // 機制 3：急件倒數紙箱
+      if (cfg.expressCount > 0) {
+        const candidates = [];
+        lanes.forEach(lane => {
+          if (lane.type !== 'standard' || lane.lockRemaining > 0 || lane.items.length === 0) return;
+          lane.items.forEach((p, idx) => {
+            if (!p.hidden && idx >= 1) {
+              candidates.push(p);
+            }
+          });
+        });
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+        const usedKinds = new Set();
+        let placed = 0;
+        const baseSteps = cfg.expressBaseSteps || 12;
+        for (const p of candidates) {
+          if (placed >= cfg.expressCount) break;
+          if (usedKinds.has(p.kind)) continue;
+          usedKinds.add(p.kind);
+          p.expressSteps = baseSteps + placed * 4;
+          placed++;
+        }
+      }
+
+      return lanes;
+    }
+
+    /* -------------------------------------------------------------------------
+       5. 核心分類與滿櫃自動打包鎖定邏輯
+       ------------------------------------------------------------------------- */
+    function getTopVisibleSegment(lane) {
+      if (lane.items.length === 0) return { kind: null, count: 0 };
+      const topKind = lane.items[lane.items.length - 1].kind;
+      let count = 0;
+      for (let i = lane.items.length - 1; i >= 0; i--) {
+        if (lane.items[i].kind === topKind && !lane.items[i].hidden) {
+          count++;
+        } else {
+          break;
+        }
+      }
+      return { kind: topKind, count };
+    }
+
+    function canTransfer(src, dst) {
+      if (src.id === dst.id) return false;
+      if (src.type === 'tall') return false;
+      if (src.sealed || dst.sealed) return false;
+      if (src.lockRemaining > 0 || dst.lockRemaining > 0) return false;
+      if (src.items.length === 0) return false;
+      if (dst.items.length >= dst.capacity) return false;
+
+      const srcTop = getTopVisibleSegment(src);
+      if (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) return false;
+      if (dst.items.length === 0) return true;
+
+      const dstTopKind = dst.items[dst.items.length - 1].kind;
+      return srcTop.kind === dstTopKind;
+    }
+
+    function isLanePure(lane) {
+      if (lane.items.length === 0) return true;
+      const first = lane.items[0].kind;
+      return lane.items.every(p => p.kind === first && !p.hidden);
+    }
+
+    function getTotalCountOfKind(kind) {
+      let total = 0;
+      for (const lane of state.lanes) {
+        for (const p of lane.items) {
+          if (p.kind === kind) total++;
+        }
+      }
+      return total;
+    }
+
+    function shouldSealLane(lane) {
+      if (lane.items.length !== lane.capacity) return false;
+      if (!isLanePure(lane)) return false;
+      const kind = lane.items[0].kind;
+      return lane.capacity === getTotalCountOfKind(kind);
+    }
+
+    function checkWin() {
+      let sealedCount = 0;
+      for (const lane of state.lanes) {
+        if (lane.items.length === 0) continue;
+        if (!lane.sealed) return false;
+        sealedCount++;
+      }
+      return sealedCount > 0;
+    }
+
+    /* -------------------------------------------------------------------------
+       6. 互動點擊與包裹調撥動畫
+       ------------------------------------------------------------------------- */
+    function handleLaneClick(index) {
+      if (state.isAnimating || state.isBankrupt) return;
+
+      const clicked = state.lanes[index];
+
+      if (clicked.sealed) {
+        SoundFX.error();
+        const el = document.querySelector(`[data-lane-idx="${index}"]`);
+        if (el) {
+          el.classList.remove('shake');
+          void el.offsetWidth;
+          el.classList.add('shake');
+        }
+        return;
+      }
+
+      if (clicked.lockRemaining > 0) {
+        state.mistakes++;
+        updateStatsUI();
+        SoundFX.error();
+        const el = document.querySelector(`[data-lane-idx="${index}"]`);
+        if (el) {
+          el.classList.remove('shake');
+          void el.offsetWidth;
+          el.classList.add('shake');
+        }
+        showToast(`🔒 海關查驗鎖定中！再完成 ${clicked.lockRemaining} 個貨櫃即可解鎖`);
+        return;
+      }
+
+      if (state.selectedIdx === null) {
+        if (clicked.items.length === 0) return;
+        if (clicked.type === 'tall') {
+          state.mistakes++;
+          updateStatsUI();
+          SoundFX.error();
+          const el = document.querySelector(`[data-lane-idx="${index}"]`);
+          if (el) {
+            el.classList.remove('shake');
+            void el.offsetWidth;
+            el.classList.add('shake');
+          }
+          showToast('⚠️ 大貨櫃僅供裝貨，不能卸貨至其他貨櫃');
+          return;
+        }
+        state.selectedIdx = index;
+        SoundFX.select();
+        renderBoard();
+        return;
+      }
+
+      if (state.selectedIdx === index) {
+        state.selectedIdx = null;
+        SoundFX.deselect();
+        renderBoard();
+        return;
+      }
+
+      const src = state.lanes[state.selectedIdx];
+      const dst = clicked;
+
+      if (canTransfer(src, dst)) {
+        executeTransfer(state.selectedIdx, index);
+      } else {
+        state.mistakes++;
+        updateStatsUI();
+        SoundFX.error();
+        const srcTop = getTopVisibleSegment(src);
+        if (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) {
+          const meta = PARCEL_TYPES[dst.dedicatedKind];
+          showToast(`🏳️ 此為 ${meta.flag} ${meta.name}專用貨櫃，僅限放入該國包裹！`);
+        }
+        const el = document.querySelector(`[data-lane-idx="${index}"]`);
+        if (el) {
+          el.classList.remove('shake');
+          void el.offsetWidth;
+          el.classList.add('shake');
+        }
+        state.selectedIdx = null;
+        renderBoard();
+      }
+    }
+
+    function executeTransfer(srcIdx, dstIdx) {
+      state.isAnimating = true;
+      state.moves++;
+      updateStatsUI();
+      const src = state.lanes[srcIdx];
+      const dst = state.lanes[dstIdx];
+      const { kind, count } = getTopVisibleSegment(src);
+      const availableSpace = dst.capacity - dst.items.length;
+      const moveCount = Math.min(count, availableSpace);
+      const dstInitialLen = dst.items.length;
+
+      const historyEntry = {
+        srcIdx,
+        dstIdx,
+        kind,
+        count: moveCount,
+        movedItems: [],
+        revealedIndex: null,
+        sealedDst: false,
+        unlockedLanes: [],
+        expressChanges: []
+      };
+
+      const srcEl = document.querySelector(`[data-lane-idx="${srcIdx}"]`);
+      const dstEl = document.querySelector(`[data-lane-idx="${dstIdx}"]`);
+
+      const srcBoxes = srcEl ? Array.from(srcEl.querySelectorAll('.parcel-box')) : [];
+      const startRects = [];
+      for (let i = 0; i < moveCount; i++) {
+        const boxEl = srcBoxes[srcBoxes.length - 1 - i];
+        if (boxEl) {
+          startRects.push(boxEl.getBoundingClientRect());
+          boxEl.style.opacity = '0';
+          boxEl.style.transform = 'scale(0.85)';
+        }
+      }
+
+      const dstTrack = dstEl ? dstEl.querySelector('.conveyor-track') : null;
+      const dstTrackRect = dstTrack ? dstTrack.getBoundingClientRect() : null;
+      const parcelH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--parcel-h')) || 28;
+      const parcelW = startRects[0] ? startRects[0].width : (dstTrackRect ? dstTrackRect.width - 10 : 44);
+      const staggerMs = 55;
+      const flightDuration = 320;
+
+      if (dstEl) dstEl.classList.add('receiving');
+
+      for (let i = 0; i < moveCount; i++) {
+        const startRect = startRects[i] || (srcEl ? srcEl.getBoundingClientRect() : null);
+        if (startRect && dstTrackRect) {
+          const targetSlotIdx = dstInitialLen + i;
+          const endCenterX = dstTrackRect.left + dstTrackRect.width / 2;
+          const endCenterY = dstTrackRect.bottom - 6 - targetSlotIdx * (parcelH + 2) - parcelH / 2;
+          const gateCenterY = dstTrackRect.top - 10;
+
+          setTimeout(() => {
+            spawnFlyingParcel(
+              {
+                x: startRect.left + startRect.width / 2,
+                y: startRect.top + startRect.height / 2,
+                w: parcelW,
+                h: parcelH
+              },
+              {
+                x: endCenterX,
+                y: endCenterY,
+                gateY: gateCenterY
+              },
+              PARCEL_TYPES[kind],
+              flightDuration
+            );
+          }, i * staggerMs);
+        }
+      }
+
+      SoundFX.transfer(moveCount);
+
+      for (let i = 0; i < moveCount; i++) {
+        const moved = src.items.pop();
+        historyEntry.movedItems.push({ ...moved });
+        dst.items.push(moved);
+      }
+
+      let revealedNow = false;
+      if (src.items.length > 0) {
+        const newTop = src.items[src.items.length - 1];
+        if (newTop.hidden) {
+          newTop.hidden = false;
+          historyEntry.revealedIndex = src.items.length - 1;
+          revealedNow = true;
+        }
+      }
+
+      let sealedNow = false;
+      let bulkInShortLane = false;
+      const newlyUnlockedIdx = [];
+      if (shouldSealLane(dst)) {
+        dst.sealed = true;
+        historyEntry.sealedDst = true;
+        sealedNow = true;
+
+        dst.items.forEach((p, itemIdx) => {
+          if (p.expressSteps !== null) {
+            historyEntry.expressChanges.push({ laneIdx: dstIdx, itemIdx, prevSteps: p.expressSteps });
+            p.expressSteps = null;
+          }
+        });
+
+        state.lanes.forEach((l, lIdx) => {
+          if (l.lockRemaining > 0) {
+            historyEntry.unlockedLanes.push(lIdx);
+            l.lockRemaining--;
+            if (l.lockRemaining === 0) {
+              newlyUnlockedIdx.push(lIdx);
+            }
+          }
+        });
+      } else if (dst.items.length === dst.capacity && isLanePure(dst) && getTotalCountOfKind(kind) > dst.capacity) {
+        bulkInShortLane = true;
+      }
+
+      let expiredExpressCount = 0;
+      state.lanes.forEach((lane, lIdx) => {
+        if (lane.sealed) return;
+        lane.items.forEach((p, itemIdx) => {
+          if (typeof p.expressSteps === 'number' && p.expressSteps > 0) {
+            historyEntry.expressChanges.push({ laneIdx: lIdx, itemIdx, prevSteps: p.expressSteps });
+            p.expressSteps--;
+            if (p.expressSteps <= 0) {
+              p.expressSteps = null;
+              expiredExpressCount++;
+            }
+          }
+        });
+      });
+
+      state.history.push(historyEntry);
+      state.selectedIdx = null;
+
+      const totalAnimTime = (moveCount - 1) * staggerMs + flightDuration + 15;
+      setTimeout(() => {
+        if (dstEl) dstEl.classList.remove('receiving');
+
+        renderBoard({
+          revealedLane: revealedNow ? srcIdx : null,
+          sealedLane: sealedNow ? dstIdx : null,
+          landedLane: dstIdx,
+          landedCount: moveCount
+        });
+
+        const freshSrcEl = document.querySelector(`[data-lane-idx="${srcIdx}"]`);
+        const freshDstEl = document.querySelector(`[data-lane-idx="${dstIdx}"]`);
+
+        if (revealedNow) {
+          SoundFX.scanReveal();
+          spawnSparkles(freshSrcEl, '#38bdf8', 10);
+        }
+
+        if (sealedNow) {
+          SoundFX.laneSealed();
+          spawnSparkles(freshDstEl, '#10b981', 18);
+          showToast(`✅ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}貨櫃已完成！`);
+        } else if (bulkInShortLane) {
+          showToast(`ℹ️ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}大宗貨共 8 件，請集中至 8 格大貨櫃裝載`);
+        }
+
+        if (newlyUnlockedIdx.length > 0) {
+          setTimeout(() => {
+            SoundFX.unlock();
+            newlyUnlockedIdx.forEach(uIdx => {
+              const uEl = document.querySelector(`[data-lane-idx="${uIdx}"]`);
+              spawnSparkles(uEl, '#facc15', 16);
+            });
+            showToast('🔓 海關鎖定貨櫃已自動解鎖！');
+          }, 220);
+        }
+
+        if (expiredExpressCount > 0) {
+          state.mistakes += expiredExpressCount;
+          updateStatsUI();
+          const totalFine = expiredExpressCount * EXPRESS_FINE;
+          SoundFX.expressFine();
+          triggerDangerFlash(true);
+          spendMoney(totalFine, '🔥 急件超時違約！客戶索賠');
+        }
+
+        state.isAnimating = false;
+        updatePowerupUI();
+
+        if (!state.isBankrupt && checkWin()) {
+          setTimeout(onLevelWin, 480);
+        }
+      }, totalAnimTime);
+    }
+
+    function onLevelWin() {
+      SoundFX.victory();
+      const r = calculateLevelReward();
+      state.money += r.total;
+      saveProgress();
+      updateMoneyUI();
+
+      document.getElementById('victory-title').textContent = `第 ${state.level} 關 分揀完成！`;
+
+      const rows = [
+        {
+          earned: true,
+          label: `📦 基礎班次收益 (第 ${state.level} 關)`,
+          val: formatMoney(r.baseReward, true)
+        }
+      ];
+
+      if (r.tierBonus > 0) {
+        rows.push({
+          earned: true,
+          label: `📈 難度版次加成 (第 ${r.tier} 版)`,
+          val: formatMoney(r.tierBonus, true)
+        });
+      }
+
+      rows.push({
+        earned: r.movesBonus > 0,
+        label: `⚡ 步數精簡獎金 (${state.moves}/${r.parMoves} 步)`,
+        val: r.movesBonus > 0 ? formatMoney(r.movesBonus, true) : '超過標準步數'
+      });
+
+      rows.push({
+        earned: r.noToolsBonus > 0,
+        label: '🛠️ 零道具純手操獎金',
+        val: r.noToolsBonus > 0 ? formatMoney(r.noToolsBonus, true) : `使用道具 ${r.totalToolsUsed} 次`
+      });
+
+      rows.push({
+        earned: r.noMistakesBonus > 0,
+        label: '🎯 零失誤完美獎金',
+        val: r.noMistakesBonus > 0 ? formatMoney(r.noMistakesBonus, true) : `失誤 ${state.mistakes} 次`
+      });
+
+      const breakdownEl = document.getElementById('victory-breakdown');
+      if (breakdownEl) {
+        breakdownEl.innerHTML = rows.map(row => `
+          <div class="vb-row ${row.earned ? 'earned' : 'missed'}">
+            <span class="vb-label">${row.label}</span>
+            <span class="vb-val">${row.val}</span>
+          </div>
+        `).join('');
+      }
+
+      const totalEl = document.getElementById('victory-total-reward');
+      if (totalEl) {
+        totalEl.textContent = `💰 總計營運收益：${formatMoney(r.total, true)}`;
+      }
+
+      document.getElementById('victory-modal').classList.add('open');
+
+      const board = document.getElementById('board-wrapper');
+      ['#a855f7', '#10b981', '#34d399', '#c084fc'].forEach((c, idx) => {
+        setTimeout(() => spawnSparkles(board, c, 18), idx * 140);
+      });
+
+      // 首次突破一億資金：彈出「商業奇才」恭喜視窗
+      if (!state.milestone100MShown && state.money >= MILESTONE_100M) {
+        state.milestone100MShown = true;
+        saveProgress();
+        const mBalEl = document.getElementById('milestone-balance-text');
+        if (mBalEl) mBalEl.textContent = `目前公司資金：${formatMoney(state.money)}`;
+        setTimeout(() => {
+          SoundFX.victory();
+          document.getElementById('milestone-modal').classList.add('open');
+          ['#facc15', '#fde047', '#34d399', '#a855f7'].forEach((c, idx) => {
+            setTimeout(() => spawnSparkles(board, c, 20), idx * 120);
+          });
+        }, 380);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       7. 道具功能 (無限使用，價錢按使用次數遞增，過關後重置，蝕超過一億結業)
+       ------------------------------------------------------------------------- */
+    function useUndo() {
+      if (state.isAnimating || state.isBankrupt) return;
+      if (state.history.length === 0) {
+        showToast('目前沒有可撤銷的調撥步驟');
+        return;
+      }
+
+      const cost = getToolCost('undo');
+      const last = state.history.pop();
+      const src = state.lanes[last.srcIdx];
+      const dst = state.lanes[last.dstIdx];
+
+      if (last.expressChanges && last.expressChanges.length > 0) {
+        last.expressChanges.forEach(ch => {
+          const targetLane = state.lanes[ch.laneIdx];
+          if (targetLane && targetLane.items[ch.itemIdx]) {
+            targetLane.items[ch.itemIdx].expressSteps = ch.prevSteps;
+          }
+        });
+      }
+
+      if (last.unlockedLanes && last.unlockedLanes.length > 0) {
+        last.unlockedLanes.forEach(uIdx => {
+          if (state.lanes[uIdx]) state.lanes[uIdx].lockRemaining++;
+        });
+      }
+
+      if (last.revealedIndex !== null && src.items[last.revealedIndex]) {
+        src.items[last.revealedIndex].hidden = true;
+      }
+      if (last.sealedDst) {
+        dst.sealed = false;
+      }
+
+      for (let i = last.count - 1; i >= 0; i--) {
+        dst.items.pop();
+        const restored = last.movedItems && last.movedItems[i]
+          ? { ...last.movedItems[i] }
+          : { kind: last.kind, hidden: false, expressSteps: null };
+        src.items.push(restored);
+      }
+
+      state.toolUses.undo++;
+      state.selectedIdx = null;
+      SoundFX.deselect();
+      renderBoard();
+      updatePowerupUI();
+      spendMoney(cost, '↩️ 已撤銷上一步');
+    }
+
+    function useShuffle() {
+      if (state.isAnimating || state.isBankrupt) return;
+
+      const targetLanes = state.lanes.filter(
+        l => l.type === 'standard' && l.items.length > 0 && !l.sealed && l.lockRemaining === 0 && !l.dedicatedKind
+      );
+      if (targetLanes.length < 2) {
+        showToast('中央可調度貨櫃不足，無需洗牌！');
+        return;
+      }
+
+      const cost = getToolCost('shuffle');
+      const pool = [];
+      targetLanes.forEach(l => {
+        l.items.forEach(p => pool.push(p.kind));
+      });
+
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      let cursor = 0;
+      targetLanes.forEach(l => {
+        for (let i = 0; i < l.items.length; i++) {
+          l.items[i].kind = pool[cursor++];
+        }
+      });
+
+      state.toolUses.shuffle++;
+      state.selectedIdx = null;
+      state.history = [];
+      SoundFX.scanReveal();
+      renderBoard();
+      updatePowerupUI();
+      spendMoney(cost, '🔀 已重新打亂中央未完成貨櫃包裹');
+    }
+
+    function useAddLane() {
+      if (state.isAnimating || state.isBankrupt) return;
+
+      const cost = getToolCost('add');
+      const newId = state.lanes.length > 0 ? Math.max(...state.lanes.map(l => l.id)) + 1 : 0;
+      state.lanes.push({
+        id: newId,
+        type: 'standard',
+        capacity: 4,
+        sealed: false,
+        lockRemaining: 0,
+        dedicatedKind: null,
+        items: []
+      });
+
+      state.toolUses.add++;
+      state.selectedIdx = null;
+      SoundFX.laneSealed();
+      renderBoard();
+      updatePowerupUI();
+      spendMoney(cost, '➕ 已加開一個空貨櫃');
+    }
+
+    /* -------------------------------------------------------------------------
+       8. 特效繪製 (包裹拋物線跳進貨櫃、粒子、Toast)
+       ------------------------------------------------------------------------- */
+    function spawnFlyingParcel(start, end, parcelMeta, duration = 320) {
+      const fx = document.getElementById('fx-layer');
+      const box = document.createElement('div');
+      box.className = 'flying-parcel';
+      box.style.width = `${start.w}px`;
+      box.style.height = `${start.h}px`;
+      box.innerHTML = `
+        <span class="shipping-label" style="--label-bg:${parcelMeta.labelBg}; --label-text:${parcelMeta.labelText};">
+          <span class="parcel-flag">${parcelMeta.flag}</span>
+          <span class="parcel-code">${parcelMeta.code}</span>
+        </span>
+      `;
+      fx.appendChild(box);
+
+      const dir = end.x >= start.x ? 1 : -1;
+      const peakX = start.x + (end.x - start.x) * 0.56;
+      const peakY = Math.min(start.y, end.gateY) - 46;
+      const entryX = end.x;
+      const entryY = end.gateY;
+
+      const makeTransform = (x, y, rot, sx, sy) =>
+        `translate3d(${x - start.w / 2}px, ${y - start.h / 2}px, 0) rotate(${rot}deg) scale(${sx}, ${sy})`;
+
+      if (box.animate) {
+        box.animate([
+          { transform: makeTransform(start.x, start.y, 0, 1.02, 0.96), offset: 0 },
+          { transform: makeTransform(start.x + dir * 6, start.y - 26, dir * -8, 1.08, 1.06), offset: 0.2 },
+          { transform: makeTransform(peakX, peakY, dir * 10, 1.12, 1.12), offset: 0.52 },
+          { transform: makeTransform(entryX, entryY, dir * 3, 0.95, 1.06), offset: 0.78 },
+          { transform: makeTransform(end.x, end.y, 0, 1.04, 0.92), offset: 0.94 },
+          { transform: makeTransform(end.x, end.y, 0, 1, 1), offset: 1 }
+        ], {
+          duration,
+          easing: 'cubic-bezier(0.25, 0.8, 0.35, 1)',
+          fill: 'forwards'
+        });
+      } else {
+        box.style.transform = makeTransform(end.x, end.y, 0, 1, 1);
+      }
+
+      setTimeout(() => box.remove(), duration + 25);
+    }
+
+    function spawnSparkles(targetEl, color, count = 12) {
+      if (!targetEl) return;
+      const fx = document.getElementById('fx-layer');
+      const rect = targetEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'sparkle-particle';
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 28 + Math.random() * 48;
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        p.style.background = i % 2 === 0 ? '#fef08a' : color;
+        p.style.boxShadow = `0 0 8px ${color}`;
+        p.style.setProperty('--dx', `${Math.cos(angle) * speed}px`);
+        p.style.setProperty('--dy', `${Math.sin(angle) * speed}px`);
+        fx.appendChild(p);
+        setTimeout(() => p.remove(), 680);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2400);
+    }
+
+    /* -------------------------------------------------------------------------
+       9. 盤面渲染與手機窄身自適應尺寸計算
+       ------------------------------------------------------------------------- */
+    function createSmudgeSvg() {
+      return `
+        <div class="smudge-label" aria-label="塗污面單">
+          <svg class="smudge-svg" viewBox="0 0 60 30" preserveAspectRatio="none">
+            <rect x="4" y="4" width="18" height="3" rx="1.5" fill="#64748b" opacity="0.55" />
+            <rect x="4" y="10" width="26" height="2.5" rx="1" fill="#64748b" opacity="0.45" />
+            <rect x="4" y="16" width="14" height="2.5" rx="1" fill="#64748b" opacity="0.4" />
+            <rect x="4" y="21" width="32" height="4" rx="1" fill="#475569" opacity="0.35" />
+            <ellipse cx="32" cy="14" rx="17" ry="10" fill="#1e293b" opacity="0.88" transform="rotate(-11 32 14)" />
+            <ellipse cx="22" cy="18" rx="11" ry="7" fill="#0f172a" opacity="0.82" transform="rotate(14 22 18)" />
+            <circle cx="44" cy="19" r="6" fill="#0f172a" opacity="0.78" />
+            <circle cx="15" cy="9" r="3.2" fill="#1e293b" opacity="0.65" />
+          </svg>
+        </div>
+      `;
+    }
+
+    function createLaneElement(lane, idx, opts = {}) {
+      const slot = document.createElement('div');
+      slot.className = 'lane-slot';
+      slot.dataset.laneIdx = idx;
+
+      if (lane.type === 'tall') slot.classList.add('tall');
+      if (state.selectedIdx === idx) slot.classList.add('selected');
+      if (lane.sealed) slot.classList.add('sealed');
+      if (opts.sealedLane === idx) slot.classList.add('just-sealed');
+      if (lane.lockRemaining > 0) slot.classList.add('locked');
+
+      if (lane.dedicatedKind) {
+        const dedMeta = PARCEL_TYPES[lane.dedicatedKind];
+        slot.classList.add('dedicated');
+        slot.style.setProperty('--ded-color', dedMeta.labelBg);
+      }
+
+      const seal = document.createElement('div');
+      seal.className = 'dispatch-seal';
+      seal.textContent = '✓ 已完成';
+      slot.appendChild(seal);
+
+      if (lane.dedicatedKind) {
+        const dedMeta = PARCEL_TYPES[lane.dedicatedKind];
+        const chip = document.createElement('div');
+        chip.className = 'dedicated-chip';
+        chip.textContent = `${dedMeta.flag} ${dedMeta.code} 專用`;
+        slot.appendChild(chip);
+      }
+
+      const gate = document.createElement('div');
+      gate.className = 'conveyor-gate';
+      slot.appendChild(gate);
+
+      const track = document.createElement('div');
+      track.className = 'conveyor-track';
+
+      if (lane.dedicatedKind && lane.items.length === 0) {
+        const dedMeta = PARCEL_TYPES[lane.dedicatedKind];
+        const wm = document.createElement('div');
+        wm.className = 'dedicated-watermark';
+        wm.innerHTML = `
+          <span class="dedicated-watermark-flag">${dedMeta.flag}</span>
+          <span class="dedicated-watermark-tag">${dedMeta.code} 專用</span>
+        `;
+        track.appendChild(wm);
+      }
+
+      lane.items.forEach((parcel, pIdx) => {
+        const box = document.createElement('div');
+        box.className = 'parcel-box';
+
+        const isTop = pIdx === lane.items.length - 1;
+        if (parcel.hidden) {
+          box.classList.add('hidden-parcel');
+          box.innerHTML = createSmudgeSvg();
+        } else {
+          const meta = PARCEL_TYPES[parcel.kind];
+          if (isTop) box.classList.add('top-exposed');
+          if (opts.revealedLane === idx && isTop) {
+            box.classList.add('just-revealed');
+          }
+          if (opts.landedLane === idx && pIdx >= lane.items.length - (opts.landedCount || 0)) {
+            box.classList.add('just-landed');
+          }
+
+          box.innerHTML = `
+            <span class="shipping-label" style="--label-bg:${meta.labelBg}; --label-text:${meta.labelText};">
+              <span class="parcel-flag">${meta.flag}</span>
+              <span class="parcel-code">${meta.code}</span>
+            </span>
+          `;
+
+          if (typeof parcel.expressSteps === 'number' && parcel.expressSteps > 0) {
+            box.classList.add('express-parcel');
+            const badge = document.createElement('span');
+            badge.className = 'express-badge' + (parcel.expressSteps <= 4 ? ' urgent' : '');
+            badge.textContent = `🔥${parcel.expressSteps}`;
+            box.appendChild(badge);
+          }
+        }
+
+        track.appendChild(box);
+      });
+
+      const overlay = document.createElement('div');
+      overlay.className = 'rail-overlay';
+      track.appendChild(overlay);
+
+      if (lane.lockRemaining > 0) {
+        const lockOv = document.createElement('div');
+        lockOv.className = 'lock-overlay';
+        lockOv.innerHTML = `
+          <span class="lock-icon">🔒</span>
+          <span class="lock-text">完${lane.lockRemaining}櫃開</span>
+        `;
+        track.appendChild(lockOv);
+      }
+
+      slot.appendChild(track);
+
+      if (lane.type === 'tall') {
+        const bumper = document.createElement('div');
+        bumper.className = 'dock-bumper';
+        bumper.innerHTML = `<span class="lane-counter">${lane.items.length}/${lane.capacity}</span>`;
+        slot.appendChild(bumper);
+      }
+
+      slot.addEventListener('click', () => handleLaneClick(idx));
+      return slot;
+    }
+
+    function updateLayoutMetrics(rowCount, maxColsInRow) {
+      const board = document.getElementById('board-wrapper');
+      if (!board) return;
+
+      const rect = board.getBoundingClientRect();
+      const boardW = Math.max(280, rect.width - 6);
+      const boardH = Math.max(260, rect.height - 12);
+
+      const totalCols = maxColsInRow + 2;
+      const horizontalGaps = 10 + Math.max(0, maxColsInRow - 1) * 6 + 6;
+      const slotW = Math.max(40, Math.min(58, Math.floor((boardW - horizontalGaps) / totalCols)));
+
+      const maxHFromTall = Math.floor((boardH - 72) / 8);
+      const maxHFromCenter = Math.floor((boardH - rowCount * 40 - Math.max(0, rowCount - 1) * 10) / (rowCount * 4));
+      const parcelH = Math.max(17, Math.min(34, maxHFromTall, maxHFromCenter, Math.floor(slotW * 0.62)));
+
+      const stdHeight = parcelH * 4 + 18;
+      const tallHeight = parcelH * 8 + 26;
+
+      const flagSize = Math.max(0.62, Math.min(0.86, parcelH * 0.028, slotW * 0.017));
+      const codeSize = Math.max(0.42, Math.min(0.56, parcelH * 0.019, slotW * 0.011));
+
+      const root = document.documentElement;
+      root.style.setProperty('--b-width', `${slotW}px`);
+      root.style.setProperty('--t-width', `${slotW}px`);
+      root.style.setProperty('--b-height', `${stdHeight}px`);
+      root.style.setProperty('--t-height', `${tallHeight}px`);
+      root.style.setProperty('--parcel-h', `${parcelH}px`);
+      root.style.setProperty('--flag-size', `${flagSize.toFixed(2)}rem`);
+      root.style.setProperty('--code-size', `${codeSize.toFixed(2)}rem`);
+    }
+
+    function renderBoard(opts = {}) {
+      const leftCol = document.getElementById('left-lane-col');
+      const rightCol = document.getElementById('right-lane-col');
+      const centerGrid = document.getElementById('center-grid');
+      if (!leftCol || !rightCol || !centerGrid) return;
+
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+      centerGrid.innerHTML = '';
+
+      const centerEntries = [];
+      state.lanes.forEach((lane, idx) => {
+        if (lane.type === 'tall' && lane.side === 'left') {
+          leftCol.appendChild(createLaneElement(lane, idx, opts));
+        } else if (lane.type === 'tall' && lane.side === 'right') {
+          rightCol.appendChild(createLaneElement(lane, idx, opts));
+        } else {
+          centerEntries.push({ lane, idx });
+        }
+      });
+
+      const totalCenter = centerEntries.length;
+      const rowCount = totalCenter <= 4 ? 1 : (totalCenter <= 8 ? 2 : Math.ceil(totalCenter / 4));
+      const perRow = Math.ceil(totalCenter / rowCount);
+      let maxColsInRow = 1;
+
+      for (let r = 0; r < rowCount; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'lane-row';
+        const slice = centerEntries.slice(r * perRow, (r + 1) * perRow);
+        if (slice.length > maxColsInRow) maxColsInRow = slice.length;
+        slice.forEach(({ lane, idx }) => {
+          rowEl.appendChild(createLaneElement(lane, idx, opts));
+        });
+        centerGrid.appendChild(rowEl);
+      }
+
+      updateLayoutMetrics(rowCount, Math.max(3, maxColsInRow));
+    }
+
+    function updatePowerupUI() {
+      const btnUndo = document.getElementById('btn-undo');
+      const btnShuffle = document.getElementById('btn-shuffle');
+      const btnAdd = document.getElementById('btn-add-lane');
+
+      document.getElementById('badge-undo').textContent = formatMoney(-getToolCost('undo'));
+      document.getElementById('badge-shuffle').textContent = formatMoney(-getToolCost('shuffle'));
+      document.getElementById('badge-add').textContent = formatMoney(-getToolCost('add'));
+
+      btnUndo.disabled = state.isBankrupt || state.history.length === 0;
+      btnShuffle.disabled = state.isBankrupt;
+      btnAdd.disabled = state.isBankrupt;
+    }
+
+    /* -------------------------------------------------------------------------
+       10. 關卡切換、無限分頁選關與事件綁定
+       ------------------------------------------------------------------------- */
+    function startLevel(lvl, resetToolPrices = true) {
+      state.level = Math.max(1, Math.floor(lvl));
+      state.lanes = generateLevel(state.level);
+      state.selectedIdx = null;
+      state.isAnimating = false;
+      state.history = [];
+      state.moves = 0;
+      state.mistakes = 0;
+
+      if (resetToolPrices) {
+        state.toolUses = { undo: 0, shuffle: 0, add: 0 };
+      }
+
+      const tierInfo = getTierInfo(state.level);
+      document.getElementById('level-text').textContent = `第 ${tierInfo.tier} 版 · 第 ${state.level} 關`;
+      updateMoneyUI();
+      updateStatsUI();
+      updatePowerupUI();
+      renderBoard();
+      saveProgress();
+
+      const stageInTier = ((state.level - 1) % 20) + 1;
+      if (stageInTier === 1 && state.level > 1) {
+        showToast(tierInfo.unlockMsg);
+      } else if (state.level === 6) {
+        showToast('📦 第 6 關起出現「塗污面單」紙箱，移開上方包裹即可掃描還原！');
+      }
+    }
+
+    function renderLevelGrid() {
+      const grid = document.getElementById('level-grid');
+      const label = document.getElementById('pager-label');
+      const prevBtn = document.getElementById('btn-page-prev');
+      if (!grid || !label || !prevBtn) return;
+
+      const startLvl = levelMenuPage * 20 + 1;
+      const endLvl = startLvl + 19;
+      const tierInfo = getTierInfo(startLvl);
+
+      label.textContent = `第 ${tierInfo.tier} 版 · ${tierInfo.name} (${startLvl}-${endLvl})`;
+      prevBtn.disabled = levelMenuPage <= 0;
+
+      grid.innerHTML = '';
+      for (let i = startLvl; i <= endLvl; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'lvl-btn';
+        if (i === state.level) btn.classList.add('active');
+        if (i === 21 || i === 41 || i === 61) btn.classList.add('highlight-17');
+        btn.textContent = i;
+        btn.addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.remove('open');
+          startLevel(i, true);
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function openSettingsModal() {
+      levelMenuPage = Math.floor((state.level - 1) / 20);
+      renderLevelGrid();
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function bindEvents() {
+      document.getElementById('btn-undo').addEventListener('click', useUndo);
+      document.getElementById('btn-shuffle').addEventListener('click', useShuffle);
+      document.getElementById('btn-add-lane').addEventListener('click', useAddLane);
+
+      document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('level-badge').addEventListener('click', openSettingsModal);
+
+      document.getElementById('close-settings').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.remove('open');
+      });
+
+      document.getElementById('settings-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'settings-modal') {
+          e.target.classList.remove('open');
+        }
+      });
+
+      document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
+        const on = SoundFX.toggle();
+        e.currentTarget.textContent = on ? '🔊 音效：開啟' : '🔇 音效：靜音';
+      });
+
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.remove('open');
+        startLevel(state.level, false);
+        showToast('🔄 已重置本關貨量（道具加價保留至過關）');
+      });
+
+      document.getElementById('btn-jump-21').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.remove('open');
+        startLevel(21, true);
+      });
+
+      document.getElementById('btn-jump-41').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.remove('open');
+        startLevel(41, true);
+      });
+
+      document.getElementById('btn-jump-61').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.remove('open');
+        startLevel(61, true);
+      });
+
+      document.getElementById('btn-page-prev').addEventListener('click', () => {
+        if (levelMenuPage > 0) {
+          levelMenuPage--;
+          renderLevelGrid();
+        }
+      });
+
+      document.getElementById('btn-page-next').addEventListener('click', () => {
+        levelMenuPage++;
+        renderLevelGrid();
+      });
+
+      document.getElementById('btn-jump-custom').addEventListener('click', () => {
+        const input = document.getElementById('custom-level-input');
+        const val = parseInt(input.value, 10);
+        if (!Number.isInteger(val) || val < 1) {
+          showToast('請輸入大於或等於 1 的關數');
+          return;
+        }
+        document.getElementById('settings-modal').classList.remove('open');
+        input.value = '';
+        startLevel(val, true);
+      });
+
+      document.getElementById('custom-level-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          document.getElementById('btn-jump-custom').click();
+        }
+      });
+
+      document.getElementById('btn-next-level').addEventListener('click', () => {
+        document.getElementById('victory-modal').classList.remove('open');
+        startLevel(state.level + 1, true);
+      });
+
+      document.getElementById('btn-bailout').addEventListener('click', () => {
+        document.getElementById('bankrupt-modal').classList.remove('open');
+        state.money = INITIAL_FUNDS;
+        state.isBankrupt = false;
+        startLevel(state.level, true);
+        showToast('💼 資金重整完成！獲得 $10M 重新挑戰本關');
+      });
+
+      document.getElementById('btn-new-company').addEventListener('click', () => {
+        document.getElementById('bankrupt-modal').classList.remove('open');
+        state.money = INITIAL_FUNDS;
+        state.isBankrupt = false;
+        state.milestone100MShown = false;
+        startLevel(1, true);
+        showToast('🚀 重新創業！帶著 $10M 從第 1 關出發');
+      });
+
+      document.getElementById('btn-close-milestone').addEventListener('click', () => {
+        document.getElementById('milestone-modal').classList.remove('open');
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => renderBoard(), 80);
+      });
+    }
+
+    function initGame() {
+      loadProgress();
+      bindEvents();
+      startLevel(state.level, true);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGame);
+    } else {
+      initGame();
+    }
+  </script>
+</body>
+</html>
