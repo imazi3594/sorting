@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1312" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="物流分揀中心" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>物流分揀中心 - 包裹分類小遊戲</title>
   <style>
     /* =========================================
@@ -22,8 +29,7 @@
       --b-height: 130px;
       --t-height: 250px;
       --parcel-h: 28px;
-      --flag-size: 0.78rem;
-      --code-size: 0.5rem;
+      --code-size: 0.78rem;
     }
 
     * {
@@ -145,7 +151,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 4px;
       padding-top: 4px;
       flex-shrink: 0;
     }
@@ -155,7 +161,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 0 4px;
+    }
+
+    .hud-left-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
     }
 
     .coin-pill {
@@ -164,10 +178,11 @@
       background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%);
       border: 2px solid #10b981;
       border-radius: 999px;
-      padding: 3px 14px 3px 4px;
+      padding: 3px 11px 3px 4px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.9);
-      gap: 7px;
-      min-width: 118px;
+      gap: 6px;
+      min-width: 96px;
+      height: 38px;
       transition: border-color 0.25s ease, background 0.25s ease, transform 0.15s ease;
     }
 
@@ -219,6 +234,13 @@
       letter-spacing: 0.3px;
     }
 
+    .hud-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .settings-btn {
       width: 44px;
       height: 44px;
@@ -246,20 +268,23 @@
 
     .level-badge {
       background: linear-gradient(180deg, #5b21b6 0%, #2e1065 100%);
-      border: 2.5px solid #10b981;
-      border-radius: 14px;
-      padding: 5px 22px;
-      font-size: 1.06rem;
+      border: 2px solid #10b981;
+      border-radius: 999px;
+      padding: 4px 12px;
+      height: 38px;
+      font-size: 0.94rem;
       font-weight: 900;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.5px;
       color: #ecfdf5;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.3), 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 3px rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28), 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 3px rgba(255, 255, 255, 0.22);
       cursor: pointer;
       transition: transform 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .level-badge:active {
@@ -290,7 +315,7 @@
     }
 
     /* =========================================
-       遊戲主盤面 (左右 8 格大貨櫃 + 中央 4 格貨櫃陣列)
+       遊戲主盤面 (整齊矩陣 Grid：大貨櫃佔 2 行高、左右上下完全對齊)
        ========================================= */
     .board-wrapper {
       flex: 1;
@@ -299,34 +324,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 6px 2px;
+      padding: 4px 2px;
       position: relative;
+      overflow: hidden;
     }
 
-    .side-column {
-      display: flex;
-      align-items: center;
+    .board-grid {
+      display: grid;
       justify-content: center;
-      flex-shrink: 0;
-      height: 100%;
-    }
-
-    .center-grid {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .lane-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 6px;
+      align-content: center;
+      align-items: stretch;
+      justify-items: center;
+      column-gap: var(--grid-gap-x, 6px);
+      row-gap: var(--grid-gap-y, 8px);
     }
 
     /* =========================================
@@ -430,7 +440,7 @@
       flex-direction: column-reverse;
       align-items: center;
       justify-content: flex-start;
-      padding: 5px 3px 6px;
+      padding: 4px 2px 4px;
       gap: 2px;
       overflow: hidden;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -467,10 +477,10 @@
       z-index: 4;
     }
 
-    /* 左右 8 格大貨櫃底部底盤與計數器 */
+    /* 8 格大貨櫃底部底盤與計數器 */
     .dock-bumper {
-      width: calc(var(--t-width) + 6px);
-      height: 22px;
+      width: calc(var(--t-width) + 4px);
+      height: 20px;
       margin-top: -1px;
       border-radius: 3px 3px 7px 7px;
       background: linear-gradient(180deg, #4c1d95 0%, #2e1065 55%, #1e0a3c 100%);
@@ -483,11 +493,61 @@
     }
 
     .lane-counter {
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       font-weight: 900;
       color: #ede9fe;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .parcels-narrow .lane-counter {
+      font-size: 0.50rem;
+    }
+
+    .parcels-narrow .dedicated-chip {
+      font-size: 0.48rem;
+      padding: 1px 3px;
+    }
+
+    .parcels-narrow .lock-text {
+      font-size: 0.46rem;
+    }
+
+    .parcels-narrow .dispatch-seal {
+      font-size: 0.50rem;
+      padding: 1px 4px;
+    }
+
+    .parcels-square .conveyor-gate {
+      width: calc(var(--b-width) + 2px);
+      height: 6px;
+    }
+
+    .parcels-square .lane-slot.tall .conveyor-gate {
+      width: calc(var(--t-width) + 2px);
+    }
+
+    .parcels-square .conveyor-gate::before,
+    .parcels-square .conveyor-gate::after {
+      width: 3px;
+      height: 3px;
+    }
+
+    .parcels-square .dock-bumper {
+      width: calc(var(--t-width) + 2px);
+      height: 17px;
+    }
+
+    .parcels-square .parcel-box,
+    .parcels-square .flying-parcel {
+      border-radius: 4px;
+    }
+
+    .parcels-square .express-badge {
+      font-size: 0.40rem;
+      padding: 0 2px;
+      top: 0;
+      right: 0;
     }
 
     /* =========================================
@@ -638,53 +698,29 @@
     }
 
     /* =========================================
-       仿真瓦楞紙皮箱包裹 (全盤面統一尺寸)
+       純色國家代碼包裹方塊 (全盤面自適應縮放)
        ========================================= */
     .parcel-box {
       position: relative;
       width: 100%;
-      height: var(--parcel-h);
+      height: var(--lane-parcel-h, var(--parcel-h));
       flex-shrink: 0;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #deb47c 0%, #c69153 58%, #ab763b 100%);
-      border: 1px solid #8a5a26;
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.2) 100%),
+        var(--parcel-bg, #2563eb);
+      color: var(--parcel-text, #ffffff);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow:
-        inset 0 1px 0 rgba(255, 241, 214, 0.65),
-        inset 0 -2px 3px rgba(92, 54, 16, 0.38),
-        0 1px 3px rgba(0, 0, 0, 0.45);
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.28),
+        0 1px 2px rgba(0, 0, 0, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       z-index: 2;
       transition: transform 0.16s ease, opacity 0.16s ease;
-    }
-
-    /* 紙箱中央封箱膠帶 */
-    .parcel-box::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 7px;
-      transform: translateX(-50%);
-      background: rgba(254, 243, 199, 0.28);
-      border-left: 1px solid rgba(146, 64, 14, 0.18);
-      border-right: 1px solid rgba(146, 64, 14, 0.18);
-      pointer-events: none;
-    }
-
-    /* 紙箱上蓋摺痕 */
-    .parcel-box::after {
-      content: '';
-      position: absolute;
-      top: 3px;
-      left: 2px;
-      right: 2px;
-      height: 1px;
-      background: rgba(120, 53, 15, 0.25);
-      pointer-events: none;
     }
 
     .parcel-box.just-landed {
@@ -706,42 +742,59 @@
       100% { filter: brightness(1); transform: scale(1); }
     }
 
-    /* 國際空運國家分類貼紙 */
-    .shipping-label {
+    .parcel-code {
       position: relative;
       z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 1px 4px;
-      min-width: 78%;
-      max-width: 92%;
-      height: 76%;
-      border-radius: 3px;
-      background: var(--label-bg, #2563eb);
-      color: var(--label-text, #ffffff);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-      line-height: 1;
-    }
-
-    .parcel-flag {
-      font-size: var(--flag-size);
-      line-height: 1;
-    }
-
-    .parcel-code {
       font-size: var(--code-size);
       font-weight: 900;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
       line-height: 1;
+      color: var(--parcel-text, #ffffff);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.24);
+      pointer-events: none;
     }
 
-    /* 塗污面單紙箱 */
+    /* 貨櫃較多、尺寸縮至極小時：隱藏區號文字，保留純色方塊 */
+    .parcels-compact .parcel-box,
+    .parcels-compact .flying-parcel {
+      border-radius: 3px;
+    }
+
+    .parcels-compact .parcel-code,
+    .lane-slot.tall-dense .parcel-code {
+      display: none;
+    }
+
+    .lane-slot.tall-dense .parcel-box {
+      border-radius: 2px;
+      border-width: 0.5px;
+    }
+
+    .tall-empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2px;
+      pointer-events: none;
+      color: rgba(221, 214, 254, 0.72);
+      font-size: 0.54rem;
+      font-weight: 900;
+      line-height: 1.25;
+      z-index: 1;
+    }
+
+    .parcels-narrow .tall-empty-hint {
+      font-size: 0.46rem;
+    }
+
+    /* 塗污未知包裹 */
     .parcel-box.hidden-parcel {
-      background: linear-gradient(180deg, #b58d5d 0%, #8f693e 60%, #73502b 100%);
-      border-color: #5c3d1e;
+      background: linear-gradient(180deg, #64748b 0%, #475569 60%, #334155 100%);
+      border-color: rgba(203, 213, 225, 0.42);
     }
 
     .smudge-label {
@@ -890,9 +943,12 @@
       position: fixed;
       top: 0;
       left: 0;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #deb47c 0%, #c69153 58%, #ab763b 100%);
-      border: 1px solid #8a5a26;
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.2) 100%),
+        var(--parcel-bg, #2563eb);
+      color: var(--parcel-text, #ffffff);
+      border: 1px solid rgba(255, 255, 255, 0.42);
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
@@ -1067,6 +1123,14 @@
     .btn-primary:active,
     .btn-secondary:active {
       transform: scale(0.96);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+      transform: none;
     }
 
     .btn-primary {
@@ -1391,7 +1455,7 @@
     }
 
     /* =========================================
-       破億「商業奇才」恭喜彈窗樣式
+       破十億（$1B）「商業奇才」恭喜彈窗樣式
        ========================================= */
     #milestone-modal {
       z-index: 95;
@@ -1431,10 +1495,218 @@
     }
 
     @media (max-height: 700px) {
-      .hud { gap: 4px; padding-top: 2px; }
-      .level-badge { padding: 4px 18px; font-size: 0.96rem; }
+      .hud { gap: 3px; padding-top: 2px; }
+      .level-badge { padding: 3px 10px; font-size: 0.88rem; height: 34px; }
+      .coin-pill { height: 34px; }
       .dock-panel { padding: 6px 8px; }
       .powerup-btn { padding: 5px 4px 4px; }
+    }
+
+    /* =========================================
+       主題畫面（Title Screen）與 PWA 安裝按鈕
+       ========================================= */
+    #title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(16, 185, 129, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 80% 82%, rgba(139, 92, 246, 0.26) 0%, transparent 50%),
+        linear-gradient(160deg, #071412 0%, #140e27 52%, #071915 100%);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
+    }
+
+    #title-screen.hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .title-card {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 28px 22px 24px;
+      border-radius: 26px;
+      background: rgba(11, 20, 22, 0.82);
+      border: 2px solid rgba(16, 185, 129, 0.45);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 36px rgba(16, 185, 129, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .title-emblem {
+      width: 92px;
+      height: 92px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #065f46 0%, #3b0764 100%);
+      border: 2.5px solid #34d399;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.55),
+        0 0 26px rgba(16, 185, 129, 0.32),
+        inset 0 2px 6px rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      animation: titleFloat 3.2s ease-in-out infinite;
+    }
+
+    .title-emblem svg {
+      width: 54px;
+      height: 54px;
+      fill: #ecfdf5;
+      filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.45));
+    }
+
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .title-emblem-bar {
+      height: 18px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .title-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #6ee7b7;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .title-heading {
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      background: linear-gradient(180deg, #ffffff 0%, #a7f3d0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .title-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .title-progress-pill {
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(139, 92, 246, 0.45);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .title-progress-pill strong {
+      color: #6ee7b7;
+    }
+
+    .title-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-title-start {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #022c22;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #047857,
+        0 12px 24px rgba(16, 185, 129, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-title-start:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-title-start:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #047857, 0 6px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-pwa-install {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(139, 92, 246, 0.65);
+      background: linear-gradient(180deg, rgba(91, 33, 182, 0.55) 0%, rgba(59, 7, 100, 0.72) 100%);
+      color: #f3e8ff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-pwa-install:hover {
+      background: linear-gradient(180deg, rgba(109, 40, 217, 0.72) 0%, rgba(76, 29, 149, 0.85) 100%);
+    }
+
+    .btn-pwa-install:active {
+      transform: scale(0.98);
+    }
+
+    .btn-pwa-install.installed {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(6, 78, 59, 0.45);
+      color: #a7f3d0;
+      cursor: default;
+    }
+
+    .title-footer-hint {
+      margin-top: 14px;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -1447,35 +1719,66 @@
     <div class="hazard-bar bottom"></div>
   </div>
 
+  <!-- 主題開始畫面 -->
+  <div id="title-screen" role="dialog" aria-label="遊戲主題畫面">
+    <div class="title-card">
+      <div class="title-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+        </svg>
+      </div>
+      <div class="title-kicker">PARCEL SORTING HUB</div>
+      <h1 class="title-heading">物流分揀中心</h1>
+      <p class="title-sub">18 國包裹分揀 · 大宗貨櫃推算 · 200 關挑戰</p>
+      <div class="title-progress-pill" id="title-progress-pill">
+        <span>目前進度：<strong>1-1</strong></span>
+        <span>·</span>
+        <span>資金：<strong>$10M</strong></span>
+      </div>
+      <div class="title-actions">
+        <button class="btn-title-start" id="btn-start-game">▶ 開始遊戲</button>
+        <button class="btn-pwa-install" id="btn-install-pwa-title">📲 安裝到桌面 (PWA)</button>
+      </div>
+      <div class="title-footer-hint">切勿虧蝕至十億！</div>
+    </div>
+  </div>
+
   <!-- 主遊戲畫面容器 -->
   <div id="app">
     <!-- 頂部狀態列 -->
     <header class="hud">
       <div class="hud-top-row">
-        <div class="coin-pill" id="money-pill" title="公司營運資金">
-          <div class="coin-icon">$</div>
-          <span class="coin-count" id="coin-display">$10M</span>
+        <div class="hud-left-group">
+          <div class="coin-pill" id="money-pill" title="公司營運資金">
+            <div class="coin-icon">$</div>
+            <span class="coin-count" id="coin-display">$10M</span>
+          </div>
+
+          <div class="level-badge" id="level-badge" title="點擊切換關卡">
+            <span class="led-dot"></span>
+            <span id="level-text">1-1</span>
+          </div>
         </div>
 
-        <button class="settings-btn" id="btn-settings" aria-label="設定與選關">
-          <svg viewBox="0 0 24 24">
-            <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="level-badge" id="level-badge" title="點擊切換關卡">
-        <span class="led-dot"></span>
-        <span id="level-text">第 1 版 · 第 1 關</span>
+        <div class="hud-right-group">
+          <button class="settings-btn" id="btn-hud-reset" aria-label="重置本關" title="重置本關">
+            <svg viewBox="0 0 24 24">
+              <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+          </button>
+          <button class="settings-btn" id="btn-settings" aria-label="設定與選關" title="設定與選關">
+            <svg viewBox="0 0 24 24">
+              <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="hud-stats" id="hud-stats">步數 0 · 失誤 0</div>
     </header>
 
     <!-- 遊戲主盤面 -->
     <main class="board-wrapper" id="board-wrapper">
-      <div class="side-column" id="left-lane-col"></div>
-      <div class="center-grid" id="center-grid"></div>
-      <div class="side-column" id="right-lane-col"></div>
+      <div class="board-grid" id="board-grid"></div>
     </main>
 
     <!-- 底部道具列 -->
@@ -1497,11 +1800,11 @@
           <span class="powerup-badge" id="badge-shuffle">-$1.5M</span>
         </button>
 
-        <button class="powerup-btn" id="btn-add-lane" title="加開一個空貨櫃（價錢按使用次數遞增，過關重置）">
+        <button class="powerup-btn" id="btn-add-lane" title="加開一個空貨櫃（每局上限 3 次，價錢按使用次數遞增，過關重置）">
           <svg viewBox="0 0 24 24">
             <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
           </svg>
-          <span class="powerup-label">加貨櫃</span>
+          <span class="powerup-label" id="label-add">加貨櫃 (0/3)</span>
           <span class="powerup-badge" id="badge-add">-$2.5M</span>
         </button>
       </div>
@@ -1512,6 +1815,23 @@
   <div id="fx-layer"></div>
   <div id="danger-flash"></div>
   <div id="toast"></div>
+
+  <!-- 重置本關確認 Modal -->
+  <div class="modal-backdrop" id="reset-confirm-modal">
+    <div class="modal-card" style="max-width: 340px;">
+      <div class="modal-header">
+        <div class="modal-title">🔄 確認重置本關？</div>
+        <button class="close-btn" id="close-reset-confirm" aria-label="關閉">✕</button>
+      </div>
+      <p id="reset-confirm-desc" style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 16px;">
+        確定要重新開始目前關卡嗎？包裹會重置回開局狀態（已使用的道具加價會保留至過關）。
+      </p>
+      <div class="action-row" style="margin-bottom: 0;">
+        <button class="btn-secondary" id="btn-cancel-reset">取消</button>
+        <button class="btn-primary" id="btn-confirm-reset">✅ 確認重置</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 設定與選關 Modal -->
   <div class="modal-backdrop" id="settings-modal">
@@ -1525,14 +1845,19 @@
         <h3>🎛️ 快捷控制</h3>
         <div class="action-row">
           <button class="btn-secondary" id="btn-toggle-sound">🔊 音效：開啟</button>
+          <button class="btn-secondary" id="btn-toggle-bgm">🎵 音樂：開啟</button>
+        </div>
+        <div class="action-row">
           <button class="btn-secondary" id="btn-restart">🔄 重置本關貨量</button>
+          <button class="btn-secondary" id="btn-back-title">🏠 主題畫面</button>
         </div>
         <div class="action-row">
           <button class="btn-secondary" id="btn-jump-21">🏳️ 第 2 版：專用櫃 (21關)</button>
           <button class="btn-secondary" id="btn-jump-41">🔒 第 3 版：海關鎖 (41關)</button>
         </div>
         <div class="action-row">
-          <button class="btn-primary" id="btn-jump-61">🔥 第 4 版：全機制急件 (61關)</button>
+          <button class="btn-primary" id="btn-jump-61">⏰ 第 4 版：全機制急件 (61關)</button>
+          <button class="btn-secondary" id="btn-install-pwa-settings">📲 安裝到桌面</button>
         </div>
       </div>
 
@@ -1545,7 +1870,7 @@
         </div>
         <div class="level-grid" id="level-grid"></div>
         <div class="level-jump-row">
-          <input type="number" class="level-jump-input" id="custom-level-input" min="1" max="999999" placeholder="輸入任意關數（如 100）" />
+          <input type="number" class="level-jump-input" id="custom-level-input" min="1" max="200" placeholder="輸入關數（1 - 200）" />
           <button class="btn-secondary" id="btn-jump-custom" style="flex:0 0 auto; min-width:74px; padding:8px 12px;">前往</button>
         </div>
       </div>
@@ -1554,9 +1879,9 @@
         <h3>📖 分揀作業規則</h3>
         <ul class="howto-list">
           <li>點擊貨櫃選取最頂端包裹，再點擊目標貨櫃搬入同國籍包裹或空貨櫃。</li>
-          <li>左右 8 格大貨櫃預設已載有 4 件大宗貨，僅供進貨、不能卸貨至其他貨櫃。</li>
+          <li>大貨櫃容量可為 8／12／16／20 格，開局可能已有部分貨物或完全空置（需自行判斷哪一國大宗貨應入大櫃），僅供進貨、不能卸貨，高難度亦可能受海關鎖定。</li>
           <li>貨櫃裝滿同國籍包裹即自動標示「✓ 已完成」並鎖定。</li>
-          <li>底部道具可無限次使用，但價錢會按使用次數遞增（過關後重置）；虧蝕超過一億（-$100M）將立即破產結業！</li>
+          <li>底部撤銷與洗牌可無限次使用，加貨櫃每局上限 3 次，價錢均按使用次數遞增（過關後重置）；虧蝕達十億（-$1B）將立即破產結業！</li>
         </ul>
       </div>
     </div>
@@ -1585,8 +1910,8 @@
         <span class="news-paper-name">都市財經快報</span>
         <span>特刊 · 免費派發</span>
       </div>
-      <div class="news-headline">郵政局倒閉了！<br>虧蝕超過一億</div>
-      <div class="news-subhead">分揀中心狂買道具救市無效　董事會宣布即時清盤</div>
+      <div class="news-headline">郵政局倒閉了！<br>虧蝕高達十億</div>
+      <div class="news-subhead">分揀中心狂買道具救市無效　政府宣布即時清盤</div>
       <div class="news-photo-box">
         <div class="news-stamp">已清盤</div>
         <div class="news-photo-icons">📮📉💸</div>
@@ -1594,29 +1919,29 @@
       </div>
       <div class="news-columns">
         <div>【本報訊】本地郵政分揀中心今日驚傳正式倒閉。據內部核數報告指出，管理層於分揀期間過度依賴付費外援道具，加上多批急件超時遭客戶巨額索賠，終令財政黑洞失控。</div>
-        <div>業界人士搖頭嘆息，指該局原本手握千萬啟動資金，未料竟在短短數個班次內錄得逾億元驚人赤字。員工已陸續撤離，坊間正觀望是否會有白武士注資重整。</div>
+        <div>業界人士搖頭嘆息，指該局原本手握千萬啟動資金，未料竟在短短數個班次內錄得十億元驚人赤字。員工已陸續撤離，坊間正觀望當局是否會解僱高層救亡。</div>
       </div>
-      <div class="news-deficit-strip" id="bankrupt-balance-text">核數結餘：-$100M</div>
+      <div class="news-deficit-strip" id="bankrupt-balance-text">核數結餘：-$1B</div>
       <div class="action-row">
-        <button class="btn-primary" id="btn-bailout">💼 注資重整 ($10M 重玩本關)</button>
+        <button class="btn-primary" id="btn-bailout">💼 解僱高層救亡 ($10M 重玩本關)</button>
         <button class="btn-secondary" id="btn-new-company">🔄 從第 1 關重新創業</button>
       </div>
     </div>
   </div>
 
-  <!-- 資金破億「商業奇才」恭喜 Modal -->
+  <!-- 資金破十億（$1B）「商業奇才」恭喜 Modal -->
   <div class="modal-backdrop" id="milestone-modal">
     <div class="modal-card milestone-card">
       <div class="victory-body">
         <div class="victory-stars">🏆👑💼</div>
-        <div class="milestone-ribbon">🎉 資產突破一億大關 🎉</div>
+        <div class="milestone-ribbon">🎉 資產突破十億（$1B）大關 🎉</div>
         <div class="modal-title" style="color:#fde047; font-size:1.18rem;">商業奇才！你在這裡太屈就了！</div>
         <div class="milestone-quote">
-          別人經營郵政分揀中心蝕到清盤，你竟然能扭虧為盈賺破一億！<br>
+          別人經營郵政分揀中心蝕到清盤，你竟然能扭虧為盈賺破十億！<br>
           以你的神級營運頭腦，留在這裡分揀包裹實在太大材小用、太屈就你了！
         </div>
         <div class="victory-reward" id="milestone-balance-text" style="background:rgba(250,204,21,0.18); border-color:#facc15; color:#fef08a;">
-          目前公司資金：$100M
+          目前公司資金：$1B
         </div>
         <div class="action-row">
           <button class="btn-primary" id="btn-close-milestone">😎 謙虛收下，繼續大展鴻圖</button>
@@ -1648,7 +1973,13 @@
       tw: { name: '台灣',   code: 'TW', flag: '🇹🇼', labelBg: '#0d9488', labelText: '#ffffff', hex: '#14b8a6' },
       sg: { name: '新加坡', code: 'SG', flag: '🇸🇬', labelBg: '#9333ea', labelText: '#ffffff', hex: '#a855f7' },
       th: { name: '泰國',   code: 'TH', flag: '🇹🇭', labelBg: '#65a30d', labelText: '#ffffff', hex: '#84cc16' },
-      it: { name: '意大利', code: 'IT', flag: '🇮🇹', labelBg: '#c026d3', labelText: '#ffffff', hex: '#d946ef' }
+      it: { name: '意大利', code: 'IT', flag: '🇮🇹', labelBg: '#c026d3', labelText: '#ffffff', hex: '#d946ef' },
+      hk: { name: '香港',   code: 'HK', flag: '🇭🇰', labelBg: '#e11d48', labelText: '#ffffff', hex: '#f43f5e' },
+      ch: { name: '瑞士',   code: 'CH', flag: '🇨🇭', labelBg: '#f8fafc', labelText: '#0f172a', hex: '#ffffff' },
+      nl: { name: '荷蘭',   code: 'NL', flag: '🇳🇱', labelBg: '#f59e0b', labelText: '#451a03', hex: '#fbbf24' },
+      se: { name: '瑞典',   code: 'SE', flag: '🇸🇪', labelBg: '#06b6d4', labelText: '#083344', hex: '#22d3ee' },
+      br: { name: '巴西',   code: 'BR', flag: '🇧🇷', labelBg: '#15803d', labelText: '#ffffff', hex: '#22c55e' },
+      mx: { name: '墨西哥', code: 'MX', flag: '🇲🇽', labelBg: '#92400e', labelText: '#ffffff', hex: '#b45309' }
     };
 
     const PARCEL_KEYS = Object.keys(PARCEL_TYPES);
@@ -1657,16 +1988,50 @@
        2. Web Audio API 物流分揀合成音效 (零外部音檔)
        ------------------------------------------------------------------------- */
     const SoundFX = (() => {
+      const AUDIO_PREF_KEY = 'parcel_sort_audio_prefs_v1';
       let ctx = null;
       let enabled = true;
+      let bgmEnabled = true;
+
+      // 輕鬆背景音樂狀態 (Web Audio 柔和電鋼琴 + 馬林巴)
+      let bgmMasterGain = null;
+      let bgmFilter = null;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let bgmRunning = false;
+
+      // 載入已儲存的音效與音樂設定
+      try {
+        const saved = JSON.parse(localStorage.getItem(AUDIO_PREF_KEY) || '{}');
+        if (typeof saved.sfx === 'boolean') enabled = saved.sfx;
+        if (typeof saved.bgm === 'boolean') bgmEnabled = saved.bgm;
+      } catch (_) {}
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify({ sfx: enabled, bgm: bgmEnabled }));
+        } catch (_) {}
+      }
 
       function init() {
         if (!ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
+          if (AudioCtx) {
+            ctx = new AudioCtx();
+            bgmFilter = ctx.createBiquadFilter();
+            bgmFilter.type = 'lowpass';
+            bgmFilter.frequency.value = 1150;
+            bgmFilter.Q.value = 0.6;
+
+            bgmMasterGain = ctx.createGain();
+            bgmMasterGain.gain.value = bgmEnabled ? 0.2 : 0.0001;
+
+            bgmFilter.connect(bgmMasterGain);
+            bgmMasterGain.connect(ctx.destination);
+          }
         }
         if (ctx && ctx.state === 'suspended') {
-          ctx.resume();
+          ctx.resume().catch(() => {});
         }
       }
 
@@ -1691,12 +2056,135 @@
         osc.stop(now + duration + 0.02);
       }
 
+      // 柔和電鋼琴 / 馬林巴音符（送入 bgmFilter 保持輕柔不刺耳）
+      function playBgmNote(freq, duration, peakGain, wave = 'sine', attack = 0.04, delay = 0) {
+        if (!ctx || !bgmFilter || !bgmEnabled) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(bgmFilter);
+        osc.start(now);
+        osc.stop(now + duration + 0.04);
+      }
+
+      // 8 小節（64 個八分音符）輕鬆 Lo-Fi 進行：Fmaj7 -> Em7 -> Dm7 -> Cmaj7 -> Am7 -> Dm7 -> G9sus4 -> Cmaj7
+      const BGM_CHORDS = [
+        { bass: 174.61, pad: [261.63, 329.63, 440.00] }, // Fmaj7
+        { bass: 164.81, pad: [246.94, 293.66, 392.00] }, // Em7
+        { bass: 146.83, pad: [261.63, 349.23, 440.00] }, // Dm7
+        { bass: 130.81, pad: [246.94, 329.63, 392.00] }, // Cmaj7
+        { bass: 110.00, pad: [261.63, 329.63, 392.00] }, // Am7
+        { bass: 146.83, pad: [261.63, 349.23, 440.00] }, // Dm7
+        { bass: 196.00, pad: [261.63, 329.63, 392.00] }, // G9sus4
+        { bass: 130.81, pad: [261.63, 329.63, 493.88] }  // Cmaj7
+      ];
+
+      // 輕盈五聲音階主旋律（每小節 8 步，null 為休止留白）
+      const BGM_MELODY = [
+        523.25, null, 659.25, null, 587.33, null, 523.25, 440.00,
+        392.00, null, null,   493.88, 523.25, null, 440.00, null,
+        349.23, null, 440.00, null, 523.25, null, 587.33, 523.25,
+        392.00, null, 329.63, null, null,   null, 440.00, null,
+        523.25, null, 659.25, 783.99, 659.25, null, 523.25, null,
+        587.33, null, 523.25, null, 440.00, null, 392.00, null,
+        440.00, null, 523.25, null, 587.33, null, 493.88, null,
+        523.25, null, null,   392.00, 329.63, null, null,   null
+      ];
+
+      function tickBgm() {
+        if (!bgmEnabled || !bgmRunning || document.hidden) return;
+        init();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const step = bgmStep % 64;
+        const bar = Math.floor(step / 8);
+        const beatInBar = step % 8;
+        const chord = BGM_CHORDS[bar];
+
+        // 每小節第 1 拍彈暖和和弦與低音
+        if (beatInBar === 0) {
+          playBgmNote(chord.bass, 2.6, 0.22, 'sine', 0.08);
+          chord.pad.forEach((f, idx) => {
+            playBgmNote(f, 2.5, 0.095, 'triangle', 0.12, idx * 0.035);
+          });
+        } else if (beatInBar === 4) {
+          // 第 3 拍輕輕補一粒柔和伴奏音
+          playBgmNote(chord.pad[1], 1.2, 0.065, 'sine', 0.05);
+        }
+
+        // 主旋律馬林巴輕點
+        const mel = BGM_MELODY[step];
+        if (mel) {
+          playBgmNote(mel, 0.62, 0.12, 'sine', 0.015);
+          playBgmNote(mel * 2, 0.22, 0.025, 'sine', 0.01);
+        }
+
+        bgmStep = (bgmStep + 1) % 64;
+      }
+
+      function startBgm() {
+        if (!bgmEnabled) return;
+        init();
+        if (bgmMasterGain && ctx) {
+          bgmMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+          bgmMasterGain.gain.setTargetAtTime(0.2, ctx.currentTime, 0.08);
+        }
+        if (bgmRunning) return;
+        bgmRunning = true;
+        tickBgm();
+        bgmTimer = setInterval(tickBgm, 350); // 約 86 BPM 八分音符
+      }
+
+      function stopBgm() {
+        bgmRunning = false;
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+        if (bgmMasterGain && ctx) {
+          bgmMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+          bgmMasterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06);
+        }
+      }
+
+      // 分頁切到背景時暫停音樂，回來時恢復
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+        } else if (bgmEnabled && bgmRunning) {
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        }
+      });
+
       return {
         isEnabled: () => enabled,
+        isBgmEnabled: () => bgmEnabled,
         toggle() {
           enabled = !enabled;
+          savePrefs();
           if (enabled) this.select();
           return enabled;
+        },
+        toggleBgm() {
+          bgmEnabled = !bgmEnabled;
+          savePrefs();
+          if (bgmEnabled) {
+            startBgm();
+          } else {
+            stopBgm();
+          }
+          return bgmEnabled;
+        },
+        startBgm,
+        stopBgm,
+        click() {
+          playTone(540, 'triangle', 0.045, 0.095, 0, 720);
         },
         select() {
           playTone(360, 'triangle', 0.08, 0.14, 0, 520);
@@ -1741,8 +2229,14 @@
           }
         },
         unlock() {
+          init();
+          if (bgmEnabled) startBgm();
           playTone(587.33, 'triangle', 0.12, 0.13, 0, 880);
           playTone(880, 'triangle', 0.18, 0.13, 0.1, 1174.66);
+        },
+        unlockAudio() {
+          init();
+          if (bgmEnabled) startBgm();
         },
         expressFine() {
           playTone(620, 'sawtooth', 0.14, 0.14, 0, 320);
@@ -1754,6 +2248,8 @@
     /* -------------------------------------------------------------------------
        3. 遊戲狀態、公司營運資金與持久化設定 (單位：美元，顯示為 M / B)
        ------------------------------------------------------------------------- */
+    const MAX_LEVEL = 200;
+    const MAX_LEVEL_PAGE = Math.ceil(MAX_LEVEL / 20) - 1;
     const STORAGE_KEY = 'parcel_sort_center_v3';
     const LEGACY_STORAGE_KEY = 'parcel_sort_center_v2';
     const INITIAL_FUNDS = 10_000_000;        // $10M（一千萬）
@@ -1761,8 +2257,9 @@
     const LEVEL_REWARD_STEP = 200_000;       // +$0.2M / 關
     const EXPRESS_FINE = 5_000_000;          // -$5M 急件超時索賠
     const LOW_FUNDS_THRESHOLD = 2_000_000;   // $2M 低資金警示
-    const BANKRUPT_LIMIT = -100_000_000;     // -$100M（蝕超過一億倒閉）
-    const MILESTONE_100M = 100_000_000;      // $100M（資金破億商業奇才門檻）
+    const BANKRUPT_LIMIT = -1_000_000_000;   // -$1B（蝕達十億倒閉）
+    const MILESTONE_1B = 1_000_000_000;      // $1B（資金破十億商業奇才門檻）
+    const MAX_EXTRA_LANES = 3;
     const TOOL_CONFIG = {
       undo:    { base: 500_000,   step: 500_000 },
       shuffle: { base: 1_500_000, step: 1_000_000 },
@@ -1776,7 +2273,7 @@
       selectedIdx: null,
       isAnimating: false,
       isBankrupt: false,
-      milestone100MShown: false,
+      milestone1BShown: false,
       history: [],
       moves: 0,
       mistakes: 0,
@@ -1858,6 +2355,41 @@
       pill.classList.toggle('in-debt', state.money < 0);
     }
 
+    const modalLockTimers = {};
+    function lockModalButtons(modalId, seconds = 5) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      const buttons = Array.from(modal.querySelectorAll('button'));
+      if (modalLockTimers[modalId]) {
+        clearInterval(modalLockTimers[modalId]);
+        delete modalLockTimers[modalId];
+      }
+      buttons.forEach(btn => {
+        if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+        btn.disabled = true;
+      });
+      let remaining = seconds;
+      const renderCountdown = () => {
+        buttons.forEach(btn => {
+          btn.textContent = `${btn.dataset.origText} (${remaining}s)`;
+        });
+      };
+      renderCountdown();
+      modalLockTimers[modalId] = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(modalLockTimers[modalId]);
+          delete modalLockTimers[modalId];
+          buttons.forEach(btn => {
+            btn.textContent = btn.dataset.origText;
+            btn.disabled = false;
+          });
+        } else {
+          renderCountdown();
+        }
+      }, 1000);
+    }
+
     function triggerDangerFlash(severe = false) {
       const overlay = document.getElementById('danger-flash');
       const appEl = document.getElementById('app');
@@ -1878,13 +2410,14 @@
       updateMoneyUI();
       saveProgress();
 
-      if (state.money < BANKRUPT_LIMIT) {
+      if (state.money <= BANKRUPT_LIMIT) {
         state.isBankrupt = true;
         SoundFX.bankrupt();
         triggerDangerFlash(true);
         const balEl = document.getElementById('bankrupt-balance-text');
         if (balEl) balEl.textContent = `核數結餘：${formatMoney(state.money)}`;
         document.getElementById('bankrupt-modal').classList.add('open');
+        lockModalButtons('bankrupt-modal', 5);
         updatePowerupUI();
         return;
       }
@@ -1893,7 +2426,7 @@
         SoundFX.dangerAlarm(true);
         triggerDangerFlash(true);
         const bufferLeft = state.money - BANKRUPT_LIMIT;
-        showToast(`${reasonText} (${formatMoney(-cost)})｜⚠️ 負債中！距蝕滿一億剩 ${formatMoney(bufferLeft)}`);
+        showToast(`${reasonText} (${formatMoney(-cost)})｜⚠️ 負債中！距蝕滿十億剩 ${formatMoney(bufferLeft)}`);
       } else if (state.money <= LOW_FUNDS_THRESHOLD) {
         SoundFX.dangerAlarm(false);
         triggerDangerFlash(false);
@@ -1908,7 +2441,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           level: state.level,
           money: state.money,
-          milestone100MShown: state.milestone100MShown
+          milestone1BShown: state.milestone1BShown
         }));
       } catch (e) {
         // 忽略無痕模式或停用 localStorage 的錯誤
@@ -1921,13 +2454,13 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Number.isInteger(parsed.level) && parsed.level >= 1) {
-            state.level = parsed.level;
+            state.level = Math.min(MAX_LEVEL, parsed.level);
           }
           if (parsed && typeof parsed.money === 'number' && Number.isFinite(parsed.money)) {
-            state.money = parsed.money < BANKRUPT_LIMIT ? INITIAL_FUNDS : parsed.money;
+            state.money = parsed.money <= BANKRUPT_LIMIT ? INITIAL_FUNDS : parsed.money;
           }
-          if (parsed && typeof parsed.milestone100MShown === 'boolean') {
-            state.milestone100MShown = parsed.milestone100MShown;
+          if (parsed && typeof parsed.milestone1BShown === 'boolean') {
+            state.milestone1BShown = parsed.milestone1BShown;
           }
           return;
         }
@@ -1936,11 +2469,11 @@
         if (legacyRaw) {
           const parsed = JSON.parse(legacyRaw);
           if (parsed && Number.isInteger(parsed.level) && parsed.level >= 1) {
-            state.level = parsed.level;
+            state.level = Math.min(MAX_LEVEL, parsed.level);
           }
           if (parsed && typeof parsed.money === 'number' && Number.isFinite(parsed.money)) {
             const migrated = parsed.money * 10_000;
-            state.money = migrated < BANKRUPT_LIMIT ? INITIAL_FUNDS : migrated;
+            state.money = migrated <= BANKRUPT_LIMIT ? INITIAL_FUNDS : migrated;
           }
         }
       } catch (e) {
@@ -1988,96 +2521,122 @@
         return {
           tier: 4,
           name: '急件倒數罰款',
-          unlockMsg: '🔥 進入第 4 版（61-80 關）：解鎖「急件倒數罰款」，超時將索賠 -$5M！'
+          unlockMsg: '⏰ 進入第 4 版（61-80 關）：解鎖「急件倒數罰款」，超時將索賠 -$5M！'
+        };
+      }
+      if (lvl >= MAX_LEVEL) {
+        return {
+          tier,
+          name: '終極 200 關大決戰',
+          unlockMsg: '🏆 抵達最終第 200 關：全 18 國齊集終極考驗！'
         };
       }
       return {
         tier,
         name: '全機制高峰',
-        unlockMsg: `⚡ 進入第 ${tier} 版：全機制高壓加班模式啟動！`
+        unlockMsg: `⚡ 進入第 ${tier} 版：難度再升級，更多國家、污糟件、海關鎖與急件來襲！`
       };
     }
 
     function getLevelConfig(lvl) {
-      const tier = Math.floor((lvl - 1) / 20) + 1;
-      const stageInTier = ((lvl - 1) % 20) + 1;
+      const clampedLvl = Math.max(1, Math.min(MAX_LEVEL, Math.floor(lvl)));
+      const stageInTier = ((clampedLvl - 1) % 20) + 1;
       const isMiniBoss = (stageInTier === 10 || stageInTier === 20);
+      const isFinalBoss = (clampedLvl === MAX_LEVEL);
+      const cfgRand = seededRandom(clampedLvl * 3571 + 97);
 
-      if (tier === 1) {
-        if (stageInTier <= 5) {
-          return {
-            standardTypes: stageInTier <= 2 ? 2 : (stageInTier <= 4 ? 3 : 4),
-            tallTypes: 2,
-            extraEmptyCenter: 1,
-            mysteryRate: 0,
-            dedicatedCount: 0,
-            lockedCount: 0,
-            expressCount: 0,
-            expressBaseSteps: 14
-          };
+      // 以 1 -> 200 關為完整進度曲線，按比例平滑提升國家數、大貨櫃、污糟包裹、海關鎖與急件
+      const progress = (clampedLvl - 1) / (MAX_LEVEL - 1);
+      const maxKinds = PARCEL_KEYS.length; // 18 種國家
+
+      // 1. 總國家/顏色數：嚴格逐隻加色（開頭每 5 關 +1，其後愈加愈慢，直至第 10 版 181-200 關達全 18 種色）
+      const COLOR_THRESHOLDS = [
+        [5, 2],    // Lv 1-5:   2 色
+        [10, 3],   // Lv 6-10:  3 色
+        [15, 4],   // Lv 11-15: 4 色
+        [20, 5],   // Lv 16-20: 5 色（第 1 版結束）
+        [26, 6],   // Lv 21-26: 6 色
+        [33, 7],   // Lv 27-33: 7 色
+        [41, 8],   // Lv 34-41: 8 色
+        [50, 9],   // Lv 42-50: 9 色
+        [60, 10],  // Lv 51-60: 10 色（起轉方形模式）
+        [72, 11],  // Lv 61-72: 11 色
+        [85, 12],  // Lv 73-85: 12 色
+        [100, 13], // Lv 86-100: 13 色
+        [116, 14], // Lv 101-116: 14 色
+        [135, 15], // Lv 117-135: 15 色
+        [157, 16], // Lv 136-157: 16 色
+        [180, 17], // Lv 158-180: 17 色
+        [200, 18]  // Lv 181-200 (第 10 版): 18 色
+      ];
+      let totalKinds = maxKinds;
+      for (const [maxLvlForKinds, kindsVal] of COLOR_THRESHOLDS) {
+        if (clampedLvl <= maxLvlForKinds) {
+          totalKinds = Math.min(maxKinds, kindsVal);
+          break;
         }
-        return {
-          standardTypes: stageInTier <= 10 ? 5 : (stageInTier <= 15 ? 6 : 7),
-          tallTypes: 2,
-          extraEmptyCenter: 1,
-          mysteryRate: stageInTier <= 10 ? 0.14 : (stageInTier <= 15 ? 0.18 : 0.22),
-          dedicatedCount: 0,
-          lockedCount: 0,
-          expressCount: 0,
-          expressBaseSteps: 14
-        };
       }
 
-      if (tier === 2) {
-        return {
-          standardTypes: stageInTier <= 10 ? 7 : 8,
-          tallTypes: 2,
-          extraEmptyCenter: 1,
-          mysteryRate: isMiniBoss ? 0.28 : (stageInTier <= 10 ? 0.20 : 0.24),
-          dedicatedCount: 1,
-          lockedCount: 0,
-          expressCount: 0,
-          expressBaseSteps: 14
-        };
+      // 2. 大貨櫃數量：第 1 版（1-20 關）完全無大貨櫃，第 21 關起登場並逐步增至第 200 關 4 個
+      let tallTypes = 0;
+      if (isFinalBoss) {
+        tallTypes = 4;
+      } else if (clampedLvl <= 20) {
+        tallTypes = 0;
+      } else {
+        const minTall = clampedLvl < 45 ? 1 : (clampedLvl < 95 ? 1 : (clampedLvl < 145 ? 2 : 3));
+        const maxTall = clampedLvl < 41 ? 1 : (clampedLvl < 85 ? 2 : (clampedLvl < 140 ? 3 : 4));
+        const span = Math.max(0, maxTall - minTall);
+        tallTypes = minTall + (span > 0 ? Math.floor(cfgRand() * (span + 1)) : 0);
+        if (isMiniBoss) tallTypes = Math.min(maxTall, tallTypes + 1);
+      }
+      tallTypes = Math.min(tallTypes, Math.max(0, totalKinds - 2));
+      const standardTypes = totalKinds - tallTypes;
+
+      // 3. 污糟包裹機率：第 1-10 關 0% -> 第 11 關 8% 起平滑升至第 200 關 65%
+      let mysteryRate = 0;
+      if (clampedLvl >= 11) {
+        const mProg = (clampedLvl - 11) / (MAX_LEVEL - 11);
+        mysteryRate = 0.08 + Math.pow(mProg, 0.88) * 0.54 + (isMiniBoss ? 0.03 : 0);
+        if (isFinalBoss) mysteryRate = 0.65;
+        mysteryRate = Math.min(0.68, mysteryRate);
       }
 
-      if (tier === 3) {
-        return {
-          standardTypes: stageInTier <= 10 ? 8 : 9,
-          tallTypes: 2,
-          extraEmptyCenter: 1,
-          mysteryRate: isMiniBoss ? 0.34 : (stageInTier <= 10 ? 0.26 : 0.30),
-          dedicatedCount: 1,
-          lockedCount: isMiniBoss ? 2 : 1,
-          expressCount: 0,
-          expressBaseSteps: 14
-        };
+      // 4. 指定國家專用空櫃：第 21 關起登場
+      const dedicatedCount = clampedLvl >= 21 ? 1 : 0;
+
+      // 5. 海關扣關櫃數量：第 41 關起登場，隨進度由 1 個逐步升至第 1000 關 5 個
+      let lockedCount = 0;
+      let tallLockChance = 0;
+      if (clampedLvl >= 41) {
+        const lProg = (clampedLvl - 41) / (MAX_LEVEL - 41);
+        lockedCount = 1 + Math.floor(lProg * 3.6) + (isMiniBoss ? 1 : 0);
+        if (isFinalBoss) lockedCount = 5;
+        lockedCount = Math.min(5, lockedCount);
+        tallLockChance = Math.min(0.95, 0.35 + lProg * 0.60 + (isMiniBoss ? 0.15 : 0));
       }
 
-      if (tier === 4) {
-        return {
-          standardTypes: 9,
-          tallTypes: 2,
-          extraEmptyCenter: 1,
-          mysteryRate: isMiniBoss ? 0.38 : (stageInTier <= 10 ? 0.30 : 0.34),
-          dedicatedCount: 1,
-          lockedCount: isMiniBoss ? 2 : 1,
-          expressCount: isMiniBoss ? 2 : 1,
-          expressBaseSteps: stageInTier <= 10 ? 14 : 12
-        };
+      // 6. 急件倒數包裹：第 61 關起登場，由 1 件按比例升至第 1000 關 6 件，步數時限逐步收緊
+      let expressCount = 0;
+      let expressBaseSteps = 16;
+      if (clampedLvl >= 61) {
+        const eProg = (clampedLvl - 61) / (MAX_LEVEL - 61);
+        expressCount = 1 + Math.floor(eProg * 4.5) + (isMiniBoss ? 1 : 0);
+        if (isFinalBoss) expressCount = 6;
+        expressCount = Math.min(6, expressCount);
+        expressBaseSteps = Math.max(10, Math.round(16 - eProg * 6));
       }
 
-      const extraTier = tier - 5;
-      const baseMystery = Math.min(0.48, 0.36 + extraTier * 0.03 + (stageInTier > 10 ? 0.03 : 0));
       return {
-        standardTypes: 9,
-        tallTypes: 2,
-        extraEmptyCenter: 1,
-        mysteryRate: isMiniBoss ? Math.min(0.55, baseMystery + 0.06) : baseMystery,
-        dedicatedCount: 1,
-        lockedCount: (isMiniBoss || extraTier >= 1) ? 2 : 1,
-        expressCount: isMiniBoss ? Math.min(3, 2 + (extraTier >= 1 ? 1 : 0)) : 2,
-        expressBaseSteps: Math.max(9, 12 - extraTier)
+        standardTypes,
+        tallTypes,
+        tallLockChance,
+        extraEmptyCenter: (clampedLvl <= 20 || isFinalBoss) ? 2 : 1,
+        mysteryRate,
+        dedicatedCount,
+        lockedCount,
+        expressCount,
+        expressBaseSteps
       };
     }
 
@@ -2086,52 +2645,136 @@
       const cfg = getLevelConfig(lvl);
 
       const shuffledTypes = [...PARCEL_KEYS].sort(() => rand() - 0.5);
-      const leftTallKind = lvl >= 21 ? shuffledTypes[0] : 'de';
-      const rightTallKind = lvl >= 21 ? shuffledTypes[1] : 'uk';
-      const stdPool = shuffledTypes.filter(k => k !== leftTallKind && k !== rightTallKind);
+      const tallCount = cfg.tallTypes;
+      const tallKinds = shuffledTypes.slice(0, tallCount);
+      const tallKindSet = new Set(tallKinds);
+      const stdPool = shuffledTypes.filter(k => !tallKindSet.has(k));
+
+      // 為每個大貨櫃依難度分配容量 (8 / 12 / 16 / 20) 與初始貨物量（可多、可少、亦可為 0 空置考驗判斷力）
+      const tallSpecs = [];
+      const capPool = lvl <= 30 ? [8]
+        : (lvl <= 75 ? [8, 12]
+        : (lvl <= 135 ? [8, 12, 16] : [8, 12, 16, 20]));
+
+      for (let t = 0; t < tallCount; t++) {
+        let cap = capPool[Math.floor(rand() * capPool.length)];
+        if (lvl === MAX_LEVEL && t === 0) cap = 20;
+        else if (lvl === MAX_LEVEL && t === 1) cap = 16;
+
+        // 大貨櫃初始貨量隨難度遞減：初期先有充足預裝貨 -> 中期漸減 -> 後期逐步轉為空大櫃
+        const maxAllowed = cap - 4;
+        let initFill;
+        if (lvl <= 60) {
+          // 第 21-60 關：必定有較多預裝貨（約 50%–65% 容量），完全不出空大櫃
+          const minF = Math.min(maxAllowed, Math.max(4, Math.floor(cap * 0.5)));
+          const maxF = Math.min(maxAllowed, Math.max(minF, Math.ceil(cap * 0.65)));
+          initFill = minF + Math.floor(rand() * (maxF - minF + 1));
+        } else if (lvl <= 90) {
+          // 第 61-90 關：貨物明顯減少（約 25%–45% 容量），仍必定有貨提示國籍
+          const minF = Math.min(maxAllowed, Math.max(2, Math.floor(cap * 0.25)));
+          const maxF = Math.min(maxAllowed, Math.max(minF, Math.floor(cap * 0.45)));
+          initFill = minF + Math.floor(rand() * (maxF - minF + 1));
+        } else if (lvl <= 125) {
+          // 第 91-125 關：極少貨物（1-3 件），並開始有約 25% 機率出現空大櫃
+          if (rand() < 0.25) {
+            initFill = 0;
+          } else {
+            const maxF = Math.min(maxAllowed, 3);
+            initFill = 1 + Math.floor(rand() * maxF);
+          }
+        } else if (lvl <= 160) {
+          // 第 126-160 關：約 55% 機率為空大櫃，有貨亦僅 1-2 件
+          if (rand() < 0.55) {
+            initFill = 0;
+          } else {
+            const maxF = Math.min(maxAllowed, 2);
+            initFill = 1 + Math.floor(rand() * maxF);
+          }
+        } else {
+          // 第 161-200 關：以空大櫃為主（80%–100% 空置，第 185 關起全空置考驗全盤判斷）
+          const emptyProb = lvl >= 185 ? 1.0 : 0.80;
+          if (rand() < emptyProb) {
+            initFill = 0;
+          } else {
+            initFill = 1;
+          }
+        }
+        tallSpecs.push({ kind: tallKinds[t], cap, initFill });
+      }
+
+      // 令所有大貨櫃散落至小貨櫃的總包裹數必為 4 的倍數（確保每個有貨小貨櫃開局皆齊整 4 件）
+      let initSumMod = tallSpecs.reduce((acc, s) => acc + s.initFill, 0) % 4;
+      if (initSumMod !== 0 && tallSpecs.length > 0) {
+        const allowEmpty = lvl > 90;
+        const needAdd = 4 - initSumMod;
+        // 優先調整已有貨的大櫃，且第 90 關前不把有貨大櫃減到 0
+        const decTarget = tallSpecs.find(s => s.initFill > (allowEmpty ? initSumMod - 1 : initSumMod));
+        const incTarget = tallSpecs.find(s => (allowEmpty || s.initFill > 0) && s.initFill + needAdd <= s.cap - 4);
+        if (!allowEmpty && incTarget && !decTarget) {
+          incTarget.initFill += needAdd;
+        } else if (decTarget) {
+          decTarget.initFill -= initSumMod;
+        } else if (incTarget) {
+          incTarget.initFill += needAdd;
+        } else {
+          tallSpecs[0].initFill = 0;
+        }
+      }
+
+      // 防止 mega 大貨櫃導致散落小櫃過多而撐爆手機螢幕（若超過 36 格則適度提高大櫃初始載量）
+      let actualStdTypes = Math.min(cfg.standardTypes, stdPool.length);
+      const calcRemStdLanes = () => tallSpecs.reduce((acc, s) => acc + (s.cap - s.initFill), 0) / 4;
+      while (actualStdTypes + calcRemStdLanes() + 2 + tallCount * 2 > 36) {
+        const expandable = tallSpecs.find(s => s.initFill > 0 && s.initFill + 4 <= s.cap - 4)
+          || tallSpecs.find(s => s.initFill + 4 <= s.cap - 4);
+        if (!expandable) break;
+        expandable.initFill += 4;
+      }
+
+      // 令「小貨櫃總數 + 大貨櫃數×2」必為 4 的倍數，版面永遠整齊矩形
+      let emptyCount = Math.max(1, cfg.extraEmptyCenter || 1);
+      const remStdLanes = calcRemStdLanes();
+      const baseTotal = () => actualStdTypes + remStdLanes + emptyCount + tallCount * 2;
+      // 嚴格保持本關設定顏色數不變，只以空貨櫃補足至 4 的倍數
+      const rem = baseTotal() % 4;
+      if (rem !== 0) {
+        emptyCount += (4 - rem);
+      }
 
       const lanes = [];
       let idCounter = 0;
 
-      // 左側 8 格高速主貨櫃
-      lanes.push({
-        id: idCounter++,
-        type: 'tall',
-        side: 'left',
-        capacity: 8,
-        sealed: false,
-        lockRemaining: 0,
-        dedicatedKind: null,
-        items: []
-      });
+      const tallLanes = [];
+      for (let t = 0; t < tallSpecs.length; t++) {
+        const spec = tallSpecs[t];
+        const items = [];
+        for (let u = 0; u < spec.initFill; u++) {
+          items.push({ kind: spec.kind, hidden: false, expressSteps: null });
+        }
+        tallLanes.push({
+          id: idCounter++,
+          type: 'tall',
+          capacity: spec.cap,
+          targetKind: spec.kind,
+          sealed: false,
+          lockRemaining: 0,
+          dedicatedKind: null,
+          items
+        });
+      }
 
-      // 右側 8 格高速主貨櫃
-      lanes.push({
-        id: idCounter++,
-        type: 'tall',
-        side: 'right',
-        capacity: 8,
-        sealed: false,
-        lockRemaining: 0,
-        dedicatedKind: null,
-        items: []
-      });
-
-      const centerLaneCount = cfg.standardTypes + cfg.tallTypes + cfg.extraEmptyCenter;
+      const centerLaneCount = actualStdTypes + remStdLanes + emptyCount;
       const centerParcelUnits = [];
 
-      for (let i = 0; i < cfg.standardTypes; i++) {
+      for (let i = 0; i < actualStdTypes; i++) {
         const kind = stdPool[i];
         for (let u = 0; u < 4; u++) centerParcelUnits.push(kind);
       }
 
-      if (cfg.tallTypes === 2) {
-        for (let u = 0; u < 4; u++) {
-          lanes[0].items.push({ kind: leftTallKind, hidden: false, expressSteps: null });
-          lanes[1].items.push({ kind: rightTallKind, hidden: false, expressSteps: null });
-          centerParcelUnits.push(leftTallKind);
-          centerParcelUnits.push(rightTallKind);
-        }
+      for (let t = 0; t < tallSpecs.length; t++) {
+        const spec = tallSpecs[t];
+        const scatterCount = spec.cap - spec.initFill;
+        for (let u = 0; u < scatterCount; u++) centerParcelUnits.push(spec.kind);
       }
 
       const filledCenterCount = Math.floor(centerParcelUnits.length / 4);
@@ -2141,20 +2784,21 @@
           [centerParcelUnits[i], centerParcelUnits[j]] = [centerParcelUnits[j], centerParcelUnits[i]];
         }
         let hasSolved = false;
-        let hasTallTopMove = (cfg.tallTypes === 0 || cfg.extraEmptyCenter > 0);
+        let hasTallTopMove = (tallCount === 0 || emptyCount > 0);
         for (let b = 0; b < filledCenterCount; b++) {
           const slice = centerParcelUnits.slice(b * 4, b * 4 + 4);
           if (slice.every(k => k === slice[0])) {
             hasSolved = true;
             break;
           }
-          if (slice[3] === leftTallKind || slice[3] === rightTallKind) {
+          if (tallKindSet.has(slice[3])) {
             hasTallTopMove = true;
           }
         }
         if (!hasSolved && hasTallTopMove) break;
       }
 
+      const standardLanes = [];
       for (let b = 0; b < centerLaneCount; b++) {
         const items = [];
         if (b < filledCenterCount) {
@@ -2162,7 +2806,7 @@
             items.push({ kind: centerParcelUnits[b * 4 + u], hidden: false, expressSteps: null });
           }
         }
-        lanes.push({
+        standardLanes.push({
           id: idCounter++,
           type: 'standard',
           capacity: 4,
@@ -2173,6 +2817,8 @@
         });
       }
 
+      lanes.push(...tallLanes, ...standardLanes);
+
       // 機制 1：指定國家專用空櫃
       if (cfg.dedicatedCount > 0) {
         const emptyCenterLanes = lanes.filter(l => l.type === 'standard' && l.items.length === 0);
@@ -2182,40 +2828,63 @@
         }
       }
 
-      // 機制 2：海關鎖定貨櫃 (防死局：先將大貨櫃專屬國籍移出鎖定貨櫃)
+      // 機制 2：海關鎖定貨櫃（高難度時大貨櫃亦可成為海關櫃，同時防止死局）
+      const lockedTallKinds = new Set();
       if (cfg.lockedCount > 0) {
-        const filledCenterLanes = lanes.filter(l => l.type === 'standard' && l.items.length > 0);
-        const lockCount = Math.min(cfg.lockedCount, Math.max(0, filledCenterLanes.length - 3));
-        const unlockedPool = filledCenterLanes.slice(0, filledCenterLanes.length - lockCount);
-        const toLockLanes = filledCenterLanes.slice(filledCenterLanes.length - lockCount);
+        let remainingLocks = cfg.lockedCount;
+        let lockOrder = 0;
 
-        toLockLanes.forEach(lockLane => {
-          lockLane.items.forEach(item => {
-            if (item.kind === leftTallKind || item.kind === rightTallKind) {
-              for (const other of unlockedPool) {
-                const swapTarget = other.items.find(p => p.kind !== leftTallKind && p.kind !== rightTallKind);
-                if (swapTarget) {
-                  const tmp = item.kind;
-                  item.kind = swapTarget.kind;
-                  swapTarget.kind = tmp;
-                  break;
+        // 依難度機率將大貨櫃設為海關查驗鎖定櫃（高難度最多可鎖 2 個大貨櫃，保留足夠未鎖貨櫃防死局）
+        if (tallLanes.length > 0 && rand() < (cfg.tallLockChance || 0)) {
+          const shuffledTall = [...tallLanes].sort(() => rand() - 0.5);
+          const maxTallLocks = (cfg.lockedCount >= 3 && tallLanes.length >= 3) ? 2 : 1;
+          for (let tlIdx = 0; tlIdx < Math.min(maxTallLocks, remainingLocks); tlIdx++) {
+            const chosenTall = shuffledTall[tlIdx];
+            chosenTall.lockRemaining = tlIdx === 0 ? 1 : 2;
+            const tk = chosenTall.targetKind || (chosenTall.items[0] && chosenTall.items[0].kind); if (tk) lockedTallKinds.add(tk);
+            remainingLocks--;
+            lockOrder++;
+          }
+        }
+
+        if (remainingLocks > 0) {
+          const filledCenterLanes = lanes.filter(l => l.type === 'standard' && l.items.length > 0);
+          const lockCount = Math.min(remainingLocks, Math.max(0, filledCenterLanes.length - 3));
+          const unlockedPool = filledCenterLanes.slice(0, filledCenterLanes.length - lockCount);
+          const toLockLanes = filledCenterLanes.slice(filledCenterLanes.length - lockCount);
+          const unlockedTallKinds = new Set(
+            tallLanes.filter(tl => tl.lockRemaining === 0).map(tl => tl.targetKind || (tl.items[0] && tl.items[0].kind)).filter(Boolean)
+          );
+
+          toLockLanes.forEach(lockLane => {
+            lockLane.items.forEach(item => {
+              if (unlockedTallKinds.has(item.kind)) {
+                for (const other of unlockedPool) {
+                  const swapTarget = other.items.find(p => !unlockedTallKinds.has(p.kind));
+                  if (swapTarget) {
+                    const tmp = item.kind;
+                    item.kind = swapTarget.kind;
+                    swapTarget.kind = tmp;
+                    break;
+                  }
                 }
               }
-            }
+            });
           });
-        });
 
-        toLockLanes.forEach((lockLane, idx) => {
-          lockLane.lockRemaining = idx === 0 ? 1 : 2;
-        });
+          toLockLanes.forEach((lockLane) => {
+            lockLane.lockRemaining = lockOrder === 0 ? 1 : (lockOrder <= 2 ? 2 : 3);
+            lockOrder++;
+          });
+        }
       }
 
       // 塗污面單包裹
       if (cfg.mysteryRate > 0) {
-        lanes.forEach((lane, idx) => {
-          if (lane.type !== 'standard' || lane.items.length < 2) return;
+        const stdOnly = lanes.filter(l => l.type === 'standard' && l.items.length >= 2);
+        stdOnly.forEach((lane, idx) => {
           for (let i = 0; i < lane.items.length - 1; i++) {
-            const isMiddleRow = (centerLaneCount >= 12 && idx >= 6 && idx <= 9);
+            const isMiddleRow = (centerLaneCount >= 12 && idx >= 4 && idx <= 7);
             const rate = isMiddleRow ? 0 : cfg.mysteryRate;
             if (rand() < rate) {
               lane.items[i].hidden = true;
@@ -2225,20 +2894,20 @@
 
         if (lvl === 6) {
           let qCount = lanes.reduce((acc, l) => acc + l.items.filter(p => p.hidden).length, 0);
-          if (qCount < 2) {
-            if (lanes[2] && lanes[2].items[1]) lanes[2].items[1].hidden = true;
-            if (lanes[3] && lanes[3].items[0]) lanes[3].items[0].hidden = true;
+          if (qCount < 2 && stdOnly.length >= 2) {
+            if (stdOnly[0].items[1]) stdOnly[0].items[1].hidden = true;
+            if (stdOnly[1].items[0]) stdOnly[1].items[0].hidden = true;
           }
         }
       }
 
-      // 機制 3：急件倒數紙箱
+      // 機制 3：急件倒數紙箱（避開已被海關鎖定之大貨櫃所屬國籍，避免不公平超時）
       if (cfg.expressCount > 0) {
         const candidates = [];
         lanes.forEach(lane => {
           if (lane.type !== 'standard' || lane.lockRemaining > 0 || lane.items.length === 0) return;
           lane.items.forEach((p, idx) => {
-            if (!p.hidden && idx >= 1) {
+            if (!p.hidden && idx >= 1 && !lockedTallKinds.has(p.kind)) {
               candidates.push(p);
             }
           });
@@ -2289,7 +2958,12 @@
 
       const srcTop = getTopVisibleSegment(src);
       if (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) return false;
-      if (dst.items.length === 0) return true;
+      if (dst.items.length === 0) {
+        if (dst.type === 'tall' && getTotalCountOfKind(srcTop.kind) !== dst.capacity) {
+          return false;
+        }
+        return true;
+      }
 
       const dstTopKind = dst.items[dst.items.length - 1].kind;
       return srcTop.kind === dstTopKind;
@@ -2348,8 +3022,6 @@
       }
 
       if (clicked.lockRemaining > 0) {
-        state.mistakes++;
-        updateStatsUI();
         SoundFX.error();
         const el = document.querySelector(`[data-lane-idx="${index}"]`);
         if (el) {
@@ -2364,8 +3036,6 @@
       if (state.selectedIdx === null) {
         if (clicked.items.length === 0) return;
         if (clicked.type === 'tall') {
-          state.mistakes++;
-          updateStatsUI();
           SoundFX.error();
           const el = document.querySelector(`[data-lane-idx="${index}"]`);
           if (el) {
@@ -2395,13 +3065,27 @@
       if (canTransfer(src, dst)) {
         executeTransfer(state.selectedIdx, index);
       } else {
-        state.mistakes++;
-        updateStatsUI();
         SoundFX.error();
         const srcTop = getTopVisibleSegment(src);
-        if (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) {
+        const dstTop = dst.items.length > 0 ? dst.items[dst.items.length - 1] : null;
+        const isWrongEmptyTall =
+          dst.type === 'tall' &&
+          dst.items.length === 0 &&
+          getTotalCountOfKind(srcTop.kind) !== dst.capacity;
+        const isWrongCategory =
+          isWrongEmptyTall ||
+          (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) ||
+          (dstTop && dstTop.kind !== srcTop.kind);
+        if (isWrongCategory) {
+          state.mistakes++;
+          updateStatsUI();
+        }
+        if (isWrongEmptyTall) {
+          const meta = PARCEL_TYPES[srcTop.kind];
+          showToast(`📦 ${meta.code} 包裹總數與此大宗櫃容量（${dst.capacity} 件）不符，拒收！（失誤 +1）`);
+        } else if (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) {
           const meta = PARCEL_TYPES[dst.dedicatedKind];
-          showToast(`🏳️ 此為 ${meta.flag} ${meta.name}專用貨櫃，僅限放入該國包裹！`);
+          showToast(`🏳️ 此為 ${meta.code} 專用貨櫃，僅限放入該國包裹！`);
         }
         const el = document.querySelector(`[data-lane-idx="${index}"]`);
         if (el) {
@@ -2576,7 +3260,8 @@
           spawnSparkles(freshDstEl, '#10b981', 18);
           showToast(`✅ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}貨櫃已完成！`);
         } else if (bulkInShortLane) {
-          showToast(`ℹ️ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}大宗貨共 8 件，請集中至 8 格大貨櫃裝載`);
+          const totalOfKind = getTotalCountOfKind(kind);
+          showToast(`ℹ️ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}大宗貨共 ${totalOfKind} 件，請集中至 ${totalOfKind} 格大貨櫃裝載`);
         }
 
         if (newlyUnlockedIdx.length > 0) {
@@ -2591,12 +3276,10 @@
         }
 
         if (expiredExpressCount > 0) {
-          state.mistakes += expiredExpressCount;
-          updateStatsUI();
           const totalFine = expiredExpressCount * EXPRESS_FINE;
           SoundFX.expressFine();
           triggerDangerFlash(true);
-          spendMoney(totalFine, '🔥 急件超時違約！客戶索賠');
+          spendMoney(totalFine, '⏰ 急件超時違約！客戶索賠');
         }
 
         state.isAnimating = false;
@@ -2615,7 +3298,12 @@
       saveProgress();
       updateMoneyUI();
 
-      document.getElementById('victory-title').textContent = `第 ${state.level} 關 分揀完成！`;
+      const isFinalWin = state.level >= MAX_LEVEL;
+      document.getElementById('victory-title').textContent = isFinalWin
+        ? '🏆 第 200 關 終極大滿貫完成！'
+        : `第 ${state.level} 關 分揀完成！`;
+      const nextBtn = document.getElementById('btn-next-level');
+      if (nextBtn) nextBtn.textContent = isFinalWin ? '🏆 重玩第 200 關' : '我要加班 ➔';
 
       const rows = [
         {
@@ -2673,15 +3361,16 @@
         setTimeout(() => spawnSparkles(board, c, 18), idx * 140);
       });
 
-      // 首次突破一億資金：彈出「商業奇才」恭喜視窗
-      if (!state.milestone100MShown && state.money >= MILESTONE_100M) {
-        state.milestone100MShown = true;
+      // 首次突破十億（$1B）資金：彈出「商業奇才」恭喜視窗（關閉後可繼續遊玩）
+      if (!state.milestone1BShown && state.money >= MILESTONE_1B) {
+        state.milestone1BShown = true;
         saveProgress();
         const mBalEl = document.getElementById('milestone-balance-text');
         if (mBalEl) mBalEl.textContent = `目前公司資金：${formatMoney(state.money)}`;
         setTimeout(() => {
           SoundFX.victory();
           document.getElementById('milestone-modal').classList.add('open');
+          lockModalButtons('milestone-modal', 5);
           ['#facc15', '#fde047', '#34d399', '#a855f7'].forEach((c, idx) => {
             setTimeout(() => spawnSparkles(board, c, 20), idx * 120);
           });
@@ -2690,7 +3379,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       7. 道具功能 (無限使用，價錢按使用次數遞增，過關後重置，蝕超過一億結業)
+       7. 道具功能 (無限使用，價錢按使用次數遞增，過關後重置，蝕達十億結業)
        ------------------------------------------------------------------------- */
     function useUndo() {
       if (state.isAnimating || state.isBankrupt) return;
@@ -2783,6 +3472,13 @@
     function useAddLane() {
       if (state.isAnimating || state.isBankrupt) return;
 
+      const addedCount = state.lanes.filter(l => l.isExtraAdded).length;
+      if (addedCount >= MAX_EXTRA_LANES) {
+        SoundFX.error();
+        showToast(`⚠️ 本局加貨櫃已達上限（${MAX_EXTRA_LANES}/${MAX_EXTRA_LANES}）`);
+        return;
+      }
+
       const cost = getToolCost('add');
       const newId = state.lanes.length > 0 ? Math.max(...state.lanes.map(l => l.id)) + 1 : 0;
       state.lanes.push({
@@ -2792,6 +3488,7 @@
         sealed: false,
         lockRemaining: 0,
         dedicatedKind: null,
+        isExtraAdded: true,
         items: []
       });
 
@@ -2812,12 +3509,9 @@
       box.className = 'flying-parcel';
       box.style.width = `${start.w}px`;
       box.style.height = `${start.h}px`;
-      box.innerHTML = `
-        <span class="shipping-label" style="--label-bg:${parcelMeta.labelBg}; --label-text:${parcelMeta.labelText};">
-          <span class="parcel-flag">${parcelMeta.flag}</span>
-          <span class="parcel-code">${parcelMeta.code}</span>
-        </span>
-      `;
+      box.style.setProperty('--parcel-bg', parcelMeta.labelBg);
+      box.style.setProperty('--parcel-text', parcelMeta.labelText);
+      box.innerHTML = `<span class="parcel-code">${parcelMeta.code}</span>`;
       fx.appendChild(box);
 
       const dir = end.x >= start.x ? 1 : -1;
@@ -2930,7 +3624,7 @@
         const dedMeta = PARCEL_TYPES[lane.dedicatedKind];
         const chip = document.createElement('div');
         chip.className = 'dedicated-chip';
-        chip.textContent = `${dedMeta.flag} ${dedMeta.code} 專用`;
+        chip.textContent = `${dedMeta.code} 專用`;
         slot.appendChild(chip);
       }
 
@@ -2941,12 +3635,16 @@
       const track = document.createElement('div');
       track.className = 'conveyor-track';
 
-      if (lane.dedicatedKind && lane.items.length === 0) {
+      if (lane.type === 'tall' && lane.items.length === 0) {
+        const hint = document.createElement('div');
+        hint.className = 'tall-empty-hint';
+        hint.innerHTML = `<span>大宗櫃</span><span>需 ${lane.capacity} 件</span>`;
+        track.appendChild(hint);
+      } else if (lane.dedicatedKind && lane.items.length === 0) {
         const dedMeta = PARCEL_TYPES[lane.dedicatedKind];
         const wm = document.createElement('div');
         wm.className = 'dedicated-watermark';
         wm.innerHTML = `
-          <span class="dedicated-watermark-flag">${dedMeta.flag}</span>
           <span class="dedicated-watermark-tag">${dedMeta.code} 專用</span>
         `;
         track.appendChild(wm);
@@ -2970,18 +3668,15 @@
             box.classList.add('just-landed');
           }
 
-          box.innerHTML = `
-            <span class="shipping-label" style="--label-bg:${meta.labelBg}; --label-text:${meta.labelText};">
-              <span class="parcel-flag">${meta.flag}</span>
-              <span class="parcel-code">${meta.code}</span>
-            </span>
-          `;
+          box.style.setProperty('--parcel-bg', meta.labelBg);
+          box.style.setProperty('--parcel-text', meta.labelText);
+          box.innerHTML = `<span class="parcel-code">${meta.code}</span>`;
 
           if (typeof parcel.expressSteps === 'number' && parcel.expressSteps > 0) {
             box.classList.add('express-parcel');
             const badge = document.createElement('span');
             badge.className = 'express-badge' + (parcel.expressSteps <= 4 ? ' urgent' : '');
-            badge.textContent = `🔥${parcel.expressSteps}`;
+            badge.textContent = `⏰${parcel.expressSteps}`;
             box.appendChild(badge);
           }
         }
@@ -3016,27 +3711,70 @@
       return slot;
     }
 
-    function updateLayoutMetrics(rowCount, maxColsInRow) {
+    const SQUARE_MODE_KIND_THRESHOLD = 10; // 國家/顏色種類達 10 種起，自動切換半寬方形包裹比例
+
+    function chooseBestGridLayout(baseCells, tallCount, extraCount, boardW, boardH, isSquareMode = false) {
+      // 方形模式可排更密（支援 6/8/10/12 欄與半寬貨櫃）；一般模式維持經典扁長寬度
+      const colPool = isSquareMode ? [6, 7, 8, 9, 10, 12, 5, 4] : [4, 5, 6];
+      const candidates = [];
+      for (const c of colPool) {
+        if (baseCells % c !== 0) continue;
+        const r = baseCells / c;
+        if (tallCount > 0 && (r < 2 || c * Math.floor(r / 2) < tallCount)) continue;
+        candidates.push({ cols: c, rows: r });
+      }
+      if (candidates.length === 0) {
+        const c = isSquareMode ? 8 : 4;
+        const r = Math.max(tallCount > 0 ? 2 : 1, Math.ceil(baseCells / c));
+        candidates.push({ cols: c, rows: r });
+      }
+
+      let best = null;
+      for (const cand of candidates) {
+        const extraRows = extraCount > 0 ? Math.ceil(extraCount / cand.cols) : 0;
+        const totalRows = cand.rows + extraRows;
+        const gapX = isSquareMode ? (cand.cols >= 8 ? 4 : 5) : (cand.cols >= 6 ? 4 : 6);
+        const gapY = totalRows >= 4 ? 6 : 8;
+
+        const maxSlotW = Math.floor((boardW - (cand.cols - 1) * gapX - 8) / cand.cols);
+        // 方形模式將寬度鎖定在半寬修長範圍 (22~34px)，包裹比例趨近 1:1 正方形
+        const slotW = isSquareMode
+          ? Math.max(22, Math.min(34, maxSlotW))
+          : Math.max(26, Math.min(58, maxSlotW));
+
+        const slotOverhead = isSquareMode ? 38 : 40;
+        const availForParcels = boardH - totalRows * slotOverhead - Math.max(0, totalRows - 1) * gapY;
+        const maxParcelHByH = Math.floor(availForParcels / (totalRows * 4));
+        const maxParcelHByRatio = isSquareMode ? Math.floor(slotW * 0.96) : Math.floor(slotW * 0.68);
+        const parcelH = Math.max(10, Math.min(34, maxParcelHByH, maxParcelHByRatio));
+
+        const fitsW = (cand.cols * slotW + (cand.cols - 1) * gapX) <= boardW + 2;
+        const fitsH = (totalRows * (parcelH * 4 + slotOverhead) + Math.max(0, totalRows - 1) * gapY) <= boardH + 2;
+        const squareBonus = isSquareMode ? (cand.cols >= 6 ? 60 : 0) + Math.min(parcelH, slotW) * 14 : 0;
+        const score = (fitsW ? 1000 : 0) + (fitsH ? 1000 : 0) + parcelH * 18 + Math.min(slotW, 48) * 2 + squareBonus;
+        if (!best || score > best.score) {
+          best = { cols: cand.cols, rows: cand.rows, totalRows, gapX, gapY, slotW, parcelH, isSquareMode, score };
+        }
+      }
+      return best;
+    }
+
+    function applyGridMetrics(layout) {
       const board = document.getElementById('board-wrapper');
       if (!board) return;
 
-      const rect = board.getBoundingClientRect();
-      const boardW = Math.max(280, rect.width - 6);
-      const boardH = Math.max(260, rect.height - 12);
-
-      const totalCols = maxColsInRow + 2;
-      const horizontalGaps = 10 + Math.max(0, maxColsInRow - 1) * 6 + 6;
-      const slotW = Math.max(40, Math.min(58, Math.floor((boardW - horizontalGaps) / totalCols)));
-
-      const maxHFromTall = Math.floor((boardH - 72) / 8);
-      const maxHFromCenter = Math.floor((boardH - rowCount * 40 - Math.max(0, rowCount - 1) * 10) / (rowCount * 4));
-      const parcelH = Math.max(17, Math.min(34, maxHFromTall, maxHFromCenter, Math.floor(slotW * 0.62)));
-
+      const { slotW, parcelH, gapX, gapY, isSquareMode } = layout;
       const stdHeight = parcelH * 4 + 18;
-      const tallHeight = parcelH * 8 + 26;
+      // 方形模式 gate=6px, bumper=16px(net)；一般模式 gate=8px, bumper=19px(net)
+      const tallHeight = isSquareMode
+        ? (stdHeight * 2 + 4 + gapY)
+        : (stdHeight * 2 + 3 + gapY);
 
-      const flagSize = Math.max(0.62, Math.min(0.86, parcelH * 0.028, slotW * 0.017));
-      const codeSize = Math.max(0.42, Math.min(0.56, parcelH * 0.019, slotW * 0.011));
+      const isCompact = parcelH < 15 || slotW < 24;
+      const isNarrow = slotW <= 36;
+      const codeSize = isSquareMode
+        ? Math.max(0.46, Math.min(0.68, parcelH * 0.028, slotW * 0.022))
+        : Math.max(0.48, Math.min(0.86, parcelH * 0.036, slotW * 0.024));
 
       const root = document.documentElement;
       root.style.setProperty('--b-width', `${slotW}px`);
@@ -3044,48 +3782,109 @@
       root.style.setProperty('--b-height', `${stdHeight}px`);
       root.style.setProperty('--t-height', `${tallHeight}px`);
       root.style.setProperty('--parcel-h', `${parcelH}px`);
-      root.style.setProperty('--flag-size', `${flagSize.toFixed(2)}rem`);
       root.style.setProperty('--code-size', `${codeSize.toFixed(2)}rem`);
+      root.style.setProperty('--grid-gap-x', `${gapX}px`);
+      root.style.setProperty('--grid-gap-y', `${gapY}px`);
+
+      board.classList.toggle('parcels-compact', isCompact);
+      board.classList.toggle('parcels-narrow', isNarrow);
+      board.classList.toggle('parcels-square', Boolean(isSquareMode));
+      const fxLayer = document.getElementById('fx-layer');
+      if (fxLayer) {
+        fxLayer.classList.toggle('parcels-compact', isCompact);
+        fxLayer.classList.toggle('parcels-narrow', isNarrow);
+        fxLayer.classList.toggle('parcels-square', Boolean(isSquareMode));
+      }
     }
 
     function renderBoard(opts = {}) {
-      const leftCol = document.getElementById('left-lane-col');
-      const rightCol = document.getElementById('right-lane-col');
-      const centerGrid = document.getElementById('center-grid');
-      if (!leftCol || !rightCol || !centerGrid) return;
+      const board = document.getElementById('board-wrapper');
+      const gridEl = document.getElementById('board-grid');
+      if (!board || !gridEl) return;
 
-      leftCol.innerHTML = '';
-      rightCol.innerHTML = '';
-      centerGrid.innerHTML = '';
+      gridEl.innerHTML = '';
 
-      const centerEntries = [];
+      const tallEntries = [];
+      const stdEntries = [];
+      const extraEntries = [];
       state.lanes.forEach((lane, idx) => {
-        if (lane.type === 'tall' && lane.side === 'left') {
-          leftCol.appendChild(createLaneElement(lane, idx, opts));
-        } else if (lane.type === 'tall' && lane.side === 'right') {
-          rightCol.appendChild(createLaneElement(lane, idx, opts));
+        if (lane.type === 'tall') {
+          tallEntries.push({ lane, idx });
+        } else if (lane.isExtraAdded) {
+          extraEntries.push({ lane, idx });
         } else {
-          centerEntries.push({ lane, idx });
+          stdEntries.push({ lane, idx });
         }
       });
 
-      const totalCenter = centerEntries.length;
-      const rowCount = totalCenter <= 4 ? 1 : (totalCenter <= 8 ? 2 : Math.ceil(totalCenter / 4));
-      const perRow = Math.ceil(totalCenter / rowCount);
-      let maxColsInRow = 1;
+      const rect = board.getBoundingClientRect();
+      const boardW = Math.max(260, rect.width - 6);
+      const boardH = Math.max(240, rect.height - 8);
 
-      for (let r = 0; r < rowCount; r++) {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'lane-row';
-        const slice = centerEntries.slice(r * perRow, (r + 1) * perRow);
-        if (slice.length > maxColsInRow) maxColsInRow = slice.length;
-        slice.forEach(({ lane, idx }) => {
-          rowEl.appendChild(createLaneElement(lane, idx, opts));
-        });
-        centerGrid.appendChild(rowEl);
+      const kindSet = new Set();
+      state.lanes.forEach(l => l.items.forEach(p => kindSet.add(p.kind)));
+      const isSquareMode = kindSet.size >= SQUARE_MODE_KIND_THRESHOLD;
+
+      const baseCells = stdEntries.length + tallEntries.length * 2;
+      const layout = chooseBestGridLayout(baseCells, tallEntries.length, extraEntries.length, boardW, boardH, isSquareMode);
+      applyGridMetrics(layout);
+
+      gridEl.style.gridTemplateColumns = `repeat(${layout.cols}, var(--b-width))`;
+
+      const packRand = seededRandom(state.level * 9973 + layout.cols * 31 + 41);
+      const occupied = Array.from({ length: layout.rows }, () => Array(layout.cols).fill(false));
+
+      tallEntries.forEach(({ lane, idx }) => {
+        const spots = [];
+        for (let r = 0; r <= layout.rows - 2; r++) {
+          for (let c = 0; c < layout.cols; c++) {
+            if (!occupied[r][c] && !occupied[r + 1][c]) {
+              spots.push({ r, c });
+            }
+          }
+        }
+        const chosen = spots.length > 0
+          ? spots[Math.floor(packRand() * spots.length)]
+          : { r: 0, c: 0 };
+        occupied[chosen.r][chosen.c] = true;
+        occupied[chosen.r + 1][chosen.c] = true;
+
+        const el = createLaneElement(lane, idx, opts);
+        if (lane.capacity > 8) {
+          const tHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t-height')) || 160;
+          const laneGap = 1;
+          const denseH = Math.max(4, Math.floor((tHeight - 12 - (lane.capacity - 1) * laneGap) / lane.capacity));
+          el.style.setProperty('--lane-parcel-h', `${denseH}px`);
+          const trackEl = el.querySelector('.conveyor-track');
+          if (trackEl) trackEl.style.gap = `${laneGap}px`;
+          if (denseH < 13) el.classList.add('tall-dense');
+        }
+        el.style.gridColumn = `${chosen.c + 1}`;
+        el.style.gridRow = `${chosen.r + 1} / span 2`;
+        gridEl.appendChild(el);
+      });
+
+      let stdCursor = 0;
+      for (let r = 0; r < layout.rows; r++) {
+        for (let c = 0; c < layout.cols; c++) {
+          if (occupied[r][c]) continue;
+          if (stdCursor >= stdEntries.length) break;
+          const { lane, idx } = stdEntries[stdCursor++];
+          const el = createLaneElement(lane, idx, opts);
+          el.style.gridColumn = `${c + 1}`;
+          el.style.gridRow = `${r + 1}`;
+          gridEl.appendChild(el);
+        }
       }
 
-      updateLayoutMetrics(rowCount, Math.max(3, maxColsInRow));
+      extraEntries.forEach(({ lane, idx }, eIdx) => {
+        const r = layout.rows + Math.floor(eIdx / layout.cols);
+        const c = eIdx % layout.cols;
+        const el = createLaneElement(lane, idx, opts);
+        el.style.gridColumn = `${c + 1}`;
+        el.style.gridRow = `${r + 1}`;
+        gridEl.appendChild(el);
+      });
     }
 
     function updatePowerupUI() {
@@ -3093,20 +3892,27 @@
       const btnShuffle = document.getElementById('btn-shuffle');
       const btnAdd = document.getElementById('btn-add-lane');
 
+      const extraAdded = state.lanes.filter(l => l.isExtraAdded).length;
+      const addMaxed = extraAdded >= MAX_EXTRA_LANES;
+      const labelAdd = document.getElementById('label-add');
+
       document.getElementById('badge-undo').textContent = formatMoney(-getToolCost('undo'));
       document.getElementById('badge-shuffle').textContent = formatMoney(-getToolCost('shuffle'));
-      document.getElementById('badge-add').textContent = formatMoney(-getToolCost('add'));
+      if (labelAdd) {
+        labelAdd.textContent = `加貨櫃 (${extraAdded}/${MAX_EXTRA_LANES})`;
+      }
+      document.getElementById('badge-add').textContent = addMaxed ? '已達上限' : formatMoney(-getToolCost('add'));
 
       btnUndo.disabled = state.isBankrupt || state.history.length === 0;
       btnShuffle.disabled = state.isBankrupt;
-      btnAdd.disabled = state.isBankrupt;
+      btnAdd.disabled = state.isBankrupt || addMaxed;
     }
 
     /* -------------------------------------------------------------------------
        10. 關卡切換、無限分頁選關與事件綁定
        ------------------------------------------------------------------------- */
     function startLevel(lvl, resetToolPrices = true) {
-      state.level = Math.max(1, Math.floor(lvl));
+      state.level = Math.max(1, Math.min(MAX_LEVEL, Math.floor(lvl)));
       state.lanes = generateLevel(state.level);
       state.selectedIdx = null;
       state.isAnimating = false;
@@ -3119,7 +3925,8 @@
       }
 
       const tierInfo = getTierInfo(state.level);
-      document.getElementById('level-text').textContent = `第 ${tierInfo.tier} 版 · 第 ${state.level} 關`;
+      const stageNum = ((state.level - 1) % 20) + 1;
+      document.getElementById('level-text').textContent = `${tierInfo.tier}-${stageNum}`;
       updateMoneyUI();
       updateStatsUI();
       updatePowerupUI();
@@ -3138,21 +3945,24 @@
       const grid = document.getElementById('level-grid');
       const label = document.getElementById('pager-label');
       const prevBtn = document.getElementById('btn-page-prev');
+      const nextBtn = document.getElementById('btn-page-next');
       if (!grid || !label || !prevBtn) return;
 
+      levelMenuPage = Math.max(0, Math.min(MAX_LEVEL_PAGE, levelMenuPage));
       const startLvl = levelMenuPage * 20 + 1;
-      const endLvl = startLvl + 19;
+      const endLvl = Math.min(MAX_LEVEL, startLvl + 19);
       const tierInfo = getTierInfo(startLvl);
 
       label.textContent = `第 ${tierInfo.tier} 版 · ${tierInfo.name} (${startLvl}-${endLvl})`;
       prevBtn.disabled = levelMenuPage <= 0;
+      if (nextBtn) nextBtn.disabled = levelMenuPage >= MAX_LEVEL_PAGE;
 
       grid.innerHTML = '';
       for (let i = startLvl; i <= endLvl; i++) {
         const btn = document.createElement('button');
         btn.className = 'lvl-btn';
         if (i === state.level) btn.classList.add('active');
-        if (i === 21 || i === 41 || i === 61) btn.classList.add('highlight-17');
+        if (i === 21 || i === 41 || i === 61 || i === MAX_LEVEL) btn.classList.add('highlight-17');
         btn.textContent = i;
         btn.addEventListener('click', () => {
           document.getElementById('settings-modal').classList.remove('open');
@@ -3186,16 +3996,73 @@
         }
       });
 
-      document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
-        const on = SoundFX.toggle();
-        e.currentTarget.textContent = on ? '🔊 音效：開啟' : '🔇 音效：靜音';
+      const btnToggleSound = document.getElementById('btn-toggle-sound');
+      const btnToggleBgm = document.getElementById('btn-toggle-bgm');
+
+      function syncAudioToggleLabels() {
+        if (btnToggleSound) {
+          btnToggleSound.textContent = SoundFX.isEnabled() ? '🔊 音效：開啟' : '🔇 音效：靜音';
+        }
+        if (btnToggleBgm) {
+          btnToggleBgm.textContent = SoundFX.isBgmEnabled() ? '🎵 音樂：開啟' : '🔇 音樂：關閉';
+        }
+      }
+      syncAudioToggleLabels();
+
+      btnToggleSound.addEventListener('click', () => {
+        SoundFX.toggle();
+        syncAudioToggleLabels();
       });
+
+      if (btnToggleBgm) {
+        btnToggleBgm.addEventListener('click', () => {
+          const on = SoundFX.toggleBgm();
+          syncAudioToggleLabels();
+          showToast(on ? '🎵 背景音樂已開啟' : '🔇 背景音樂已關閉');
+        });
+      }
+
+      // 全域按鍵音效 + 首次點擊解鎖背景音樂
+      document.addEventListener('click', (e) => {
+        SoundFX.unlockAudio();
+        const clickable = e.target.closest('button, #level-badge');
+        if (!clickable || clickable.disabled) return;
+        if (clickable.id === 'btn-toggle-sound') return;
+        SoundFX.click();
+      }, true);
 
       document.getElementById('btn-restart').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.remove('open');
         startLevel(state.level, false);
         showToast('🔄 已重置本關貨量（道具加價保留至過關）');
       });
+
+      const resetModal = document.getElementById('reset-confirm-modal');
+      const resetDesc = document.getElementById('reset-confirm-desc');
+      const btnHudReset = document.getElementById('btn-hud-reset');
+      const closeResetModal = () => resetModal && resetModal.classList.remove('open');
+
+      if (btnHudReset && resetModal) {
+        btnHudReset.addEventListener('click', () => {
+          const tier = Math.floor((state.level - 1) / 20) + 1;
+          const stage = ((state.level - 1) % 20) + 1;
+          if (resetDesc) {
+            resetDesc.textContent = `確定要重置第 ${tier}-${stage} 關（第 ${state.level} 關）嗎？包裹會回復到開局狀態，已使用的道具加價會保留至過關。`;
+          }
+          resetModal.classList.add('open');
+        });
+
+        document.getElementById('close-reset-confirm').addEventListener('click', closeResetModal);
+        document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+        resetModal.addEventListener('click', (e) => {
+          if (e.target === resetModal) closeResetModal();
+        });
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          closeResetModal();
+          startLevel(state.level, false);
+          showToast('🔄 已重置本關貨量（道具加價保留至過關）');
+        });
+      }
 
       document.getElementById('btn-jump-21').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.remove('open');
@@ -3220,15 +4087,17 @@
       });
 
       document.getElementById('btn-page-next').addEventListener('click', () => {
-        levelMenuPage++;
-        renderLevelGrid();
+        if (levelMenuPage < MAX_LEVEL_PAGE) {
+          levelMenuPage++;
+          renderLevelGrid();
+        }
       });
 
       document.getElementById('btn-jump-custom').addEventListener('click', () => {
         const input = document.getElementById('custom-level-input');
         const val = parseInt(input.value, 10);
-        if (!Number.isInteger(val) || val < 1) {
-          showToast('請輸入大於或等於 1 的關數');
+        if (!Number.isInteger(val) || val < 1 || val > MAX_LEVEL) {
+          showToast(`請輸入 1 至 ${MAX_LEVEL} 之間的關數`);
           return;
         }
         document.getElementById('settings-modal').classList.remove('open');
@@ -3244,7 +4113,7 @@
 
       document.getElementById('btn-next-level').addEventListener('click', () => {
         document.getElementById('victory-modal').classList.remove('open');
-        startLevel(state.level + 1, true);
+        startLevel(state.level >= MAX_LEVEL ? MAX_LEVEL : state.level + 1, true);
       });
 
       document.getElementById('btn-bailout').addEventListener('click', () => {
@@ -3252,14 +4121,14 @@
         state.money = INITIAL_FUNDS;
         state.isBankrupt = false;
         startLevel(state.level, true);
-        showToast('💼 資金重整完成！獲得 $10M 重新挑戰本關');
+        showToast('💼 解僱高層救亡完成！獲得 $10M 重新挑戰本關');
       });
 
       document.getElementById('btn-new-company').addEventListener('click', () => {
         document.getElementById('bankrupt-modal').classList.remove('open');
         state.money = INITIAL_FUNDS;
         state.isBankrupt = false;
-        state.milestone100MShown = false;
+        state.milestone1BShown = false;
         startLevel(1, true);
         showToast('🚀 重新創業！帶著 $10M 從第 1 關出發');
       });
@@ -3273,12 +4142,128 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => renderBoard(), 80);
       });
+
+      const titleScreenEl = document.getElementById('title-screen');
+      const btnStartGame = document.getElementById('btn-start-game');
+      const btnBackTitle = document.getElementById('btn-back-title');
+
+      if (btnStartGame && titleScreenEl) {
+        btnStartGame.addEventListener('click', () => {
+          SoundFX.unlockAudio();
+          titleScreenEl.classList.add('hidden');
+          setTimeout(() => renderBoard(), 60);
+        });
+      }
+
+      if (btnBackTitle && titleScreenEl) {
+        btnBackTitle.addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.remove('open');
+          updateTitleScreenSummary();
+          titleScreenEl.classList.remove('hidden');
+        });
+      }
+
+      setupPwaInstall();
+    }
+
+    let deferredPwaPrompt = null;
+
+    function isStandalonePwa() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updatePwaButtons() {
+      const btns = [
+        document.getElementById('btn-install-pwa-title'),
+        document.getElementById('btn-install-pwa-settings')
+      ].filter(Boolean);
+
+      const installed = isStandalonePwa();
+      btns.forEach((btn) => {
+        if (installed) {
+          btn.textContent = '✅ 已安裝為桌面 App';
+          btn.classList.add('installed');
+          btn.disabled = true;
+        } else if (deferredPwaPrompt) {
+          btn.textContent = '📲 一鍵安裝到桌面 (PWA)';
+          btn.classList.remove('installed');
+          btn.disabled = false;
+        } else {
+          btn.textContent = btn.id === 'btn-install-pwa-title' ? '📲 安裝到桌面 (PWA)' : '📲 安裝到桌面';
+          btn.classList.remove('installed');
+          btn.disabled = false;
+        }
+      });
+    }
+
+    async function handlePwaInstallClick() {
+      if (isStandalonePwa()) {
+        showToast('✅ 已安裝並以桌面 App 模式執行中');
+        return;
+      }
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('🎉 正在安裝到桌面，稍後即可從主畫面開啟！');
+        }
+        deferredPwaPrompt = null;
+        updatePwaButtons();
+        return;
+      }
+      const ua = navigator.userAgent || '';
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      if (isIos) {
+        showToast('📱 iOS 安裝：點擊 Safari 下方「分享」→「加入主畫面」');
+      } else {
+        showToast('💻 請以 Chrome／Edge 開啟遊戲網址，點擊網址列右側「安裝」圖示即可加入桌面');
+      }
+    }
+
+    function setupPwaInstall() {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        updatePwaButtons();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPwaPrompt = null;
+        updatePwaButtons();
+        showToast('🎉 已成功安裝《物流分揀中心》到桌面！');
+      });
+
+      const titleInstallBtn = document.getElementById('btn-install-pwa-title');
+      const settingsInstallBtn = document.getElementById('btn-install-pwa-settings');
+      if (titleInstallBtn) titleInstallBtn.addEventListener('click', handlePwaInstallClick);
+      if (settingsInstallBtn) settingsInstallBtn.addEventListener('click', handlePwaInstallClick);
+
+      updatePwaButtons();
+    }
+
+    function updateTitleScreenSummary() {
+      const pill = document.getElementById('title-progress-pill');
+      const startBtn = document.getElementById('btn-start-game');
+      const tier = Math.floor((state.level - 1) / 20) + 1;
+      const stage = ((state.level - 1) % 20) + 1;
+      const stageLabel = `${tier}-${stage}`;
+      if (pill) {
+        pill.innerHTML = `<span>目前進度：<strong>${stageLabel}</strong>（第 ${state.level} 關）</span><span>·</span><span>資金：<strong>${formatMoney(state.money)}</strong></span>`;
+      }
+      if (startBtn) {
+        startBtn.textContent = state.level > 1 ? `▶ 繼續作業（${stageLabel}）` : '▶ 開始遊戲';
+      }
     }
 
     function initGame() {
       loadProgress();
       bindEvents();
       startLevel(state.level, true);
+      updateTitleScreenSummary();
     }
 
     if (document.readyState === 'loading') {
