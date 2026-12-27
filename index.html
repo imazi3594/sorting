@@ -1585,8 +1585,49 @@
       gap: 6px;
     }
 
+    .level-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-dot.cleared {
+      background: rgba(16, 185, 129, 0.35);
+      border: 1.5px solid #34d399;
+    }
+
+    .legend-dot.perfect {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      border: 1.5px solid #fef08a;
+    }
+
+    .legend-dot.active {
+      background: #10b981;
+      border: 1.5px solid #ffffff;
+    }
+
     .lvl-btn {
-      padding: 7px 0;
+      position: relative;
+      padding: 8px 0 6px;
       border-radius: 9px;
       border: 1.5px solid #5b21b6;
       background: #1e1038;
@@ -1596,15 +1637,54 @@
       cursor: pointer;
     }
 
+    .lvl-btn.cleared {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .lvl-btn.cleared::after {
+      content: '✓';
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 0.6rem;
+      font-weight: 900;
+      color: #4ade80;
+      line-height: 1;
+    }
+
+    .lvl-btn.perfect {
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.28) 0%, rgba(217, 119, 6, 0.32) 100%);
+      border-color: #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.28);
+    }
+
+    .lvl-btn.perfect::after {
+      content: '👑';
+      position: absolute;
+      top: -4px;
+      right: -2px;
+      font-size: 0.62rem;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+    }
+
     .lvl-btn.active {
       background: #10b981;
-      border-color: #a7f3d0;
+      border-color: #ffffff;
+      color: #022c22;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45);
+    }
+
+    .lvl-btn.active.cleared::after {
       color: #022c22;
     }
 
-    .lvl-btn.highlight-17 {
+    .lvl-btn.highlight-17:not(.perfect):not(.active) {
       border-color: #34d399;
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.35);
     }
 
     .level-jump-row {
@@ -2526,6 +2606,11 @@
           <span class="pager-label" id="pager-label">第 1 版 (1 - 20 關)</span>
           <button class="pager-btn" id="btn-page-next">下頁 ▶</button>
         </div>
+        <div class="level-legend">
+          <span class="legend-item"><span class="legend-dot cleared"></span>已通關 ✓</span>
+          <span class="legend-item"><span class="legend-dot perfect"></span>完美通關 👑</span>
+          <span class="legend-item"><span class="legend-dot active"></span>目前關卡</span>
+        </div>
         <div class="level-grid" id="level-grid"></div>
         <div class="level-jump-row">
           <input type="number" class="level-jump-input" id="custom-level-input" min="1" max="200" placeholder="輸入關數（1 - 200）" />
@@ -2639,7 +2724,7 @@
        1. 國際包裹國家分類定義 (12 個國家：高對比貼紙底色 + 國旗 + 國際代碼)
        ------------------------------------------------------------------------- */
     const PARCEL_TYPES = {
-      jp: { name: '日本',   code: 'JP', flag: '🇯🇵', labelBg: '#dc2626', labelText: '#ffffff', hex: '#ef4444' },
+      cn: { name: '中國',   code: 'CN', flag: '🇨🇳', labelBg: '#dc2626', labelText: '#ffffff', hex: '#ef4444' },
       de: { name: '德國',   code: 'DE', flag: '🇩🇪', labelBg: '#eab308', labelText: '#422006', hex: '#facc15' },
       uk: { name: '英國',   code: 'UK', flag: '🇬🇧', labelBg: '#2563eb', labelText: '#ffffff', hex: '#3b82f6' },
       us: { name: '美國',   code: 'US', flag: '🇺🇸', labelBg: '#4f46e5', labelText: '#ffffff', hex: '#6366f1' },
@@ -2654,13 +2739,13 @@
       hk: { name: '香港',   code: 'HK', flag: '🇭🇰', labelBg: '#e11d48', labelText: '#ffffff', hex: '#f43f5e' },
       ch: { name: '瑞士',   code: 'CH', flag: '🇨🇭', labelBg: '#f8fafc', labelText: '#0f172a', hex: '#ffffff' },
       nl: { name: '荷蘭',   code: 'NL', flag: '🇳🇱', labelBg: '#f59e0b', labelText: '#451a03', hex: '#fbbf24' },
-      se: { name: '瑞典',   code: 'SE', flag: '🇸🇪', labelBg: '#06b6d4', labelText: '#083344', hex: '#22d3ee' },
+      jp: { name: '日本',   code: 'JP', flag: '🇯🇵', labelBg: '#06b6d4', labelText: '#083344', hex: '#22d3ee' },
       br: { name: '巴西',   code: 'BR', flag: '🇧🇷', labelBg: '#15803d', labelText: '#ffffff', hex: '#22c55e' },
       mx: { name: '墨西哥', code: 'MX', flag: '🇲🇽', labelBg: '#92400e', labelText: '#ffffff', hex: '#b45309' }
     };
 
     // 精選 8 種高對比度國家色（紅、黃、藍、綠、紫、橙、青、粉），避免撞色
-    const PARCEL_KEYS = ['jp', 'de', 'uk', 'au', 'sg', 'ca', 'se', 'fr'];
+    const PARCEL_KEYS = ['cn', 'de', 'uk', 'au', 'sg', 'ca', 'jp', 'fr'];
 
     /* -------------------------------------------------------------------------
        2. Web Audio API 物流分揀合成音效 (零外部音檔)
@@ -2967,7 +3052,8 @@
         shuffle: 0,
         add: 0
       },
-      seenFeatures: []
+      seenFeatures: [],
+      clearedLevels: {}
     };
 
     let levelMenuPage = 0;
@@ -3168,7 +3254,8 @@
           level: state.level,
           money: state.money,
           milestone1BShown: state.milestone1BShown,
-          seenFeatures: state.seenFeatures
+          seenFeatures: state.seenFeatures,
+          clearedLevels: state.clearedLevels
         }));
       } catch (e) {
         // 忽略無痕模式或停用 localStorage 的錯誤
@@ -3191,6 +3278,16 @@
           }
           if (parsed && Array.isArray(parsed.seenFeatures)) {
             state.seenFeatures = parsed.seenFeatures.filter(x => typeof x === 'string');
+          }
+          if (parsed && parsed.clearedLevels && typeof parsed.clearedLevels === 'object' && !Array.isArray(parsed.clearedLevels)) {
+            const clean = {};
+            for (const [k, v] of Object.entries(parsed.clearedLevels)) {
+              const n = Number(k);
+              if (Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL && (v === 'clear' || v === 'perfect')) {
+                clean[String(n)] = v;
+              }
+            }
+            state.clearedLevels = clean;
           }
           return;
         }
@@ -4322,6 +4419,12 @@
       SoundFX.victory();
       const r = calculateLevelReward();
       state.money += r.total;
+      const lvlKey = String(state.level);
+      if (r.isPerfectClear) {
+        state.clearedLevels[lvlKey] = 'perfect';
+      } else if (state.clearedLevels[lvlKey] !== 'perfect') {
+        state.clearedLevels[lvlKey] = 'clear';
+      }
       saveProgress();
       updateMoneyUI();
 
@@ -5189,6 +5292,14 @@
       for (let i = startLvl; i <= endLvl; i++) {
         const btn = document.createElement('button');
         btn.className = 'lvl-btn';
+        const lvlStatus = state.clearedLevels ? state.clearedLevels[String(i)] : null;
+        if (lvlStatus === 'perfect') {
+          btn.classList.add('perfect');
+          btn.title = `第 ${i} 關：完美通關`;
+        } else if (lvlStatus === 'clear') {
+          btn.classList.add('cleared');
+          btn.title = `第 ${i} 關：已通關`;
+        }
         if (i === state.level) btn.classList.add('active');
         if (i === 21 || i === 41 || i === 61 || i === MAX_LEVEL) btn.classList.add('highlight-17');
         btn.textContent = i;
@@ -5506,6 +5617,7 @@
         state.isBankrupt = false;
         state.milestone1BShown = false;
         state.seenFeatures = [];
+        state.clearedLevels = {};
         pendingFeatureQueue = [];
         startLevel(1, true);
         updateTitleScreenSummary();
