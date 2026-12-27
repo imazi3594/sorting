@@ -413,6 +413,9 @@
       flex-direction: column;
       align-items: center;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
       padding-top: 14px;
     }
@@ -1084,8 +1087,10 @@
     }
 
     .express-badge.urgent {
-      color: #dc2626;
-      border-color: #ffffff;
+      background: #ffffff;
+      color: #b91c1c;
+      border-color: #ef4444;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.55);
     }
 
     /* 危險包裹（紅色炸彈標示，內嵌居中永不裁切） */
@@ -1164,8 +1169,8 @@
     }
 
     @keyframes urgentPulse {
-      0%, 100% { transform: scale(1); background: #dc2626; }
-      50% { transform: scale(1.12); background: #ef4444; }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
     }
 
     /* =========================================
@@ -2404,7 +2409,7 @@
       </div>
 
       <div class="modal-section">
-        <h3>📋 選擇班次關卡（每版 20 關 · 無限關數）</h3>
+        <h3>📋 選擇班次關卡（每版 20 關 · 共 200 關）</h3>
         <div class="level-pager">
           <button class="pager-btn" id="btn-page-prev">◀ 上頁</button>
           <span class="pager-label" id="pager-label">第 1 版 (1 - 20 關)</span>
@@ -2417,16 +2422,6 @@
         </div>
       </div>
 
-      <div class="modal-section">
-        <h3>📖 分揀作業規則</h3>
-        <ul class="howto-list">
-          <li>點擊貨櫃選取最頂端包裹，再點擊目標貨櫃搬入同國籍包裹或空貨櫃。</li>
-          <li>大貨櫃容量可為 8／12／16／20 格，開局可能已有部分貨物或完全空置（需自行判斷哪一國大宗貨應入大櫃），僅供進貨、不能卸貨，高難度亦可能受海關鎖定。</li>
-          <li>貨櫃裝滿同國籍包裹即自動標示「✓ 已完成」並鎖定。</li>
-          <li>第 6 版起出現紅色「💣 危險包裹」，必須在倒數步數內把它挖到貨櫃最頂，就會自動棄置進 🗑️ 垃圾桶；超時將引發郵件中心火警即輸！</li>
-          <li>底部撤銷與洗牌可無限次使用，加貨櫃每局上限 3 次，價錢均按使用次數遞增（過關後重置）；虧蝕達十億（-$1B）將立即破產結業！</li>
-        </ul>
-      </div>
     </div>
   </div>
 
@@ -3221,10 +3216,11 @@
       let hazardBaseSteps = 14;
       if (clampedLvl >= 101) {
         const hProg = (clampedLvl - 101) / (MAX_LEVEL - 101);
-        hazardCount = 1 + Math.floor(hProg * 3.15);
+        hazardCount = 1 + Math.floor(hProg * 3.35);
+        if (clampedLvl >= 181) hazardCount = Math.max(3, hazardCount);
         if (isFinalBoss) hazardCount = 4;
         hazardCount = Math.min(4, hazardCount);
-        hazardBaseSteps = Math.max(9, Math.round(14 - hProg * 5));
+        hazardBaseSteps = Math.max(8, Math.round(14 - hProg * 6));
       }
 
       return {
@@ -3544,25 +3540,45 @@
         for (let u = 0; u < scatterCount; u++) centerParcelUnits.push(spec.kind);
       }
 
+      // 漸進式交錯打亂：關數越高，同色相鄰機率越低（減少現成連塊），確保難度一關比一關高
       const filledCenterCount = Math.floor(centerParcelUnits.length / 4);
-      for (let attempt = 0; attempt < 30; attempt++) {
+      const tanglingTarget = Math.min(1, Math.max(0, (lvl - 10) / 160));
+      let bestUnits = null;
+      let bestTangleScore = -Infinity;
+      const shuffleTries = lvl <= 20 ? 12 : 28;
+      for (let attempt = 0; attempt < shuffleTries; attempt++) {
         for (let i = centerParcelUnits.length - 1; i > 0; i--) {
           const j = Math.floor(rand() * (i + 1));
           [centerParcelUnits[i], centerParcelUnits[j]] = [centerParcelUnits[j], centerParcelUnits[i]];
         }
         let hasSolved = false;
         let hasTallTopMove = (tallCount === 0 || emptyCount > 0);
+        let adjSame = 0;
+        let topMatches = 0;
         for (let b = 0; b < filledCenterCount; b++) {
-          const slice = centerParcelUnits.slice(b * 4, b * 4 + 4);
-          if (slice.every(k => k === slice[0])) {
+          const base = b * 4;
+          const k0 = centerParcelUnits[base], k1 = centerParcelUnits[base + 1], k2 = centerParcelUnits[base + 2], k3 = centerParcelUnits[base + 3];
+          if (k0 === k1 && k1 === k2 && k2 === k3) {
             hasSolved = true;
             break;
           }
-          if (tallKindSet.has(slice[3])) {
-            hasTallTopMove = true;
-          }
+          if (k0 === k1) adjSame++;
+          if (k1 === k2) adjSame++;
+          if (k2 === k3) { adjSame++; topMatches++; }
+          if (tallKindSet.has(k3)) hasTallTopMove = true;
         }
-        if (!hasSolved && hasTallTopMove) break;
+        if (hasSolved || !hasTallTopMove) continue;
+        // 低關卡偏好適度友善連塊，中高關卡追求極致交錯（少連塊、少頂部雙連）
+        const score = lvl <= 20
+          ? (adjSame * 1.2 - Math.abs(adjSame - 3))
+          : (-adjSame * (1 + tanglingTarget * 2.5) - topMatches * (1.5 + tanglingTarget * 2.0));
+        if (score > bestTangleScore) {
+          bestTangleScore = score;
+          bestUnits = [...centerParcelUnits];
+        }
+      }
+      if (bestUnits) {
+        for (let i = 0; i < centerParcelUnits.length; i++) centerParcelUnits[i] = bestUnits[i];
       }
 
       const standardLanes = [];
@@ -3855,14 +3871,14 @@
         }
         state.selectedIdx = index;
         SoundFX.select();
-        renderBoard();
+        syncSelectionUI();
         return;
       }
 
       if (state.selectedIdx === index) {
         state.selectedIdx = null;
         SoundFX.deselect();
-        renderBoard();
+        syncSelectionUI();
         return;
       }
 
@@ -3901,8 +3917,15 @@
           el.classList.add('shake');
         }
         state.selectedIdx = null;
-        renderBoard();
+        syncSelectionUI();
       }
+    }
+
+    function syncSelectionUI() {
+      document.querySelectorAll('#board-grid .lane-slot').forEach((el) => {
+        const idx = Number(el.dataset.laneIdx);
+        el.classList.toggle('selected', state.selectedIdx === idx);
+      });
     }
 
     function executeTransfer(srcIdx, dstIdx) {
@@ -4695,7 +4718,7 @@
       const gridEl = document.getElementById('board-grid');
       if (!board || !gridEl) return;
 
-      gridEl.innerHTML = '';
+      const frag = document.createDocumentFragment();
 
       const tallEntries = [];
       const stdEntries = [];
@@ -4755,7 +4778,7 @@
         el.style.setProperty('--cab-h', `${calcTallCabHeight(span, layout)}px`);
         el.style.gridColumn = `${chosen.c + 1}`;
         el.style.gridRow = `${chosen.r + 1} / span ${span}`;
-        gridEl.appendChild(el);
+        frag.appendChild(el);
       });
 
       let stdCursor = 0;
@@ -4767,7 +4790,7 @@
           const el = createLaneElement(lane, idx, opts);
           el.style.gridColumn = `${c + 1}`;
           el.style.gridRow = `${r + 1}`;
-          gridEl.appendChild(el);
+          frag.appendChild(el);
         }
       }
 
@@ -4777,8 +4800,9 @@
         const el = createLaneElement(lane, idx, opts);
         el.style.gridColumn = `${c + 1}`;
         el.style.gridRow = `${r + 1}`;
-        gridEl.appendChild(el);
+        frag.appendChild(el);
       });
+          gridEl.replaceChildren(frag);
     }
 
     function updatePowerupUI() {
