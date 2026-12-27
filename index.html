@@ -1469,6 +1469,104 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
 
+    #settings-modal .modal-card {
+      padding: 12px 13px;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    #settings-modal .modal-header {
+      position: sticky;
+      top: -12px;
+      z-index: 2;
+      background: linear-gradient(180deg, #2e1065 82%, rgba(46, 16, 101, 0) 100%);
+      padding: 2px 0 8px;
+      margin: -2px 0 4px;
+    }
+
+    #settings-modal .close-btn {
+      width: 38px;
+      height: 38px;
+      font-size: 1.08rem;
+      border-radius: 12px;
+      border: 2px solid #a78bfa;
+      background: #5b21b6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #settings-modal .close-btn:active {
+      transform: scale(0.93);
+    }
+
+    #settings-modal .modal-section {
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+
+    #settings-modal .modal-section h3 {
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+
+    #settings-modal .action-row {
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    #settings-modal .action-row:last-child {
+      margin-bottom: 0;
+    }
+
+    #settings-modal .btn-primary,
+    #settings-modal .btn-secondary,
+    #settings-modal .btn-danger-outline {
+      padding: 7px 6px;
+      font-size: 0.76rem;
+      border-radius: 10px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #settings-modal .level-pager {
+      margin-bottom: 6px;
+    }
+
+    #settings-modal .pager-btn {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+    }
+
+    #settings-modal .level-legend {
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.68rem;
+    }
+
+    #settings-modal .level-grid {
+      gap: 5px;
+    }
+
+    #settings-modal .lvl-btn {
+      padding: 6px 0 5px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    #settings-modal .level-jump-row {
+      margin-top: 7px;
+      gap: 6px;
+    }
+
+    #settings-modal .level-jump-input {
+      padding: 6px 9px;
+      font-size: 0.78rem;
+    }
+
     .modal-header {
       display: flex;
       align-items: center;
@@ -2584,23 +2682,13 @@
           <button class="btn-secondary" id="btn-back-title">🏠 主題畫面</button>
         </div>
         <div class="action-row">
-          <button class="btn-danger-outline" id="btn-settings-full-reset">🗑️ 重新開始（重設資金與關卡）</button>
-        </div>
-        <div class="action-row">
-          <button class="btn-secondary" id="btn-jump-21">🏳️ 第 2 版：專用櫃 (21關)</button>
-          <button class="btn-secondary" id="btn-jump-41">🔒 第 3 版：海關鎖 (41關)</button>
-        </div>
-        <div class="action-row">
-          <button class="btn-primary" id="btn-jump-61">⏰ 第 4 版：急件 (61關)</button>
-          <button class="btn-primary" id="btn-jump-101">💣 第 6 版：危險品 (101關)</button>
-        </div>
-        <div class="action-row">
+          <button class="btn-danger-outline" id="btn-settings-full-reset">🗑️ 全部重設</button>
           <button class="btn-secondary" id="btn-install-pwa-settings">📲 安裝到桌面</button>
         </div>
       </div>
 
       <div class="modal-section">
-        <h3>📋 選擇班次關卡（每版 20 關 · 共 200 關）</h3>
+        <h3>📋 選擇關卡（共 200 關）</h3>
         <div class="level-pager">
           <button class="pager-btn" id="btn-page-prev">◀ 上頁</button>
           <span class="pager-label" id="pager-label">第 1 版 (1 - 20 關)</span>
@@ -5284,7 +5372,7 @@
       const endLvl = Math.min(MAX_LEVEL, startLvl + 19);
       const tierInfo = getTierInfo(startLvl);
 
-      label.textContent = `第 ${tierInfo.tier} 版 · ${tierInfo.name} (${startLvl}-${endLvl})`;
+      label.textContent = `第 ${tierInfo.tier} 版 (${startLvl}-${endLvl})`;
       prevBtn.disabled = levelMenuPage <= 0;
       if (nextBtn) nextBtn.disabled = levelMenuPage >= MAX_LEVEL_PAGE;
 
@@ -5412,29 +5500,6 @@
           closeResetModal();
           startLevel(state.level, false);
           showToast('🔄 已重置本關貨量（道具加價保留至過關）');
-        });
-      }
-
-      document.getElementById('btn-jump-21').addEventListener('click', () => {
-        document.getElementById('settings-modal').classList.remove('open');
-        startLevel(21, true);
-      });
-
-      document.getElementById('btn-jump-41').addEventListener('click', () => {
-        document.getElementById('settings-modal').classList.remove('open');
-        startLevel(41, true);
-      });
-
-      document.getElementById('btn-jump-61').addEventListener('click', () => {
-        document.getElementById('settings-modal').classList.remove('open');
-        startLevel(61, true);
-      });
-
-      const btnJump101 = document.getElementById('btn-jump-101');
-      if (btnJump101) {
-        btnJump101.addEventListener('click', () => {
-          document.getElementById('settings-modal').classList.remove('open');
-          startLevel(101, true);
         });
       }
 
@@ -5733,11 +5798,68 @@
       }
     }
 
+    function setupDoubleBackExit() {
+      if (!window.history || typeof window.history.pushState !== 'function') return;
+      const EXIT_WINDOW_MS = 2200;
+      let lastBackTime = 0;
+      let isExiting = false;
+
+      const pushGuard = () => {
+        try {
+          if (!history.state || !history.state.parcelExitGuard) {
+            history.pushState({ parcelExitGuard: true }, '', location.href);
+          }
+        } catch (e) {
+          // 忽略受限環境（例如沙盒預覽）的 history 錯誤
+        }
+      };
+
+      pushGuard();
+
+      window.addEventListener('popstate', () => {
+        if (isExiting) return;
+
+        // 若有一般彈窗開啟，按上一頁先關閉最上層彈窗
+        const closableModals = [
+          'full-reset-modal',
+          'reset-confirm-modal',
+          'feature-intro-modal',
+          'settings-modal',
+          'info-modal'
+        ];
+        for (const id of closableModals) {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains('open')) {
+            el.classList.remove('open');
+            lastBackTime = 0;
+            pushGuard();
+            return;
+          }
+        }
+
+        const now = Date.now();
+        if (now - lastBackTime < EXIT_WINDOW_MS) {
+          isExiting = true;
+          try {
+            history.back();
+          } catch (e) {
+            isExiting = false;
+          }
+          return;
+        }
+
+        lastBackTime = now;
+        pushGuard();
+        showToast('再按一次返回鍵退出遊戲');
+      });
+    }
+
     function initGame() {
       loadProgress();
       bindEvents();
       startLevel(state.level, true);
       updateTitleScreenSummary();
+      setupDoubleBackExit();
     }
 
     if (document.readyState === 'loading') {
