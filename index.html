@@ -5575,7 +5575,7 @@
           const tier = Math.floor((state.level - 1) / 20) + 1;
           const stage = ((state.level - 1) % 20) + 1;
           if (resetDesc) {
-            resetDesc.textContent = `確定要重置第 ${tier}-${stage} 關（第 ${state.level} 關）嗎？盤面、道具價錢同資金都會回復到進關前狀態（${formatMoney(state.levelStartMoney)}）。`;
+            resetDesc.textContent = `確定要重置第 ${tier}-${stage} 關（第 ${state.level} 關）嗎？盤面、道具價錢同資金都會回復到進關前狀態（當時結餘 ${formatMoney(state.levelStartMoney)}）。`;
           }
           resetModal.classList.add('open');
         });
