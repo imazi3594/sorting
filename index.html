@@ -1388,6 +1388,70 @@
       flex-wrap: wrap;
     }
 
+    .deduct-marquee {
+      position: relative;
+      width: 100%;
+      height: 22px;
+      margin-top: 3px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .deduct-marquee.alert {
+      background: rgba(127, 29, 29, 0.85);
+      border-color: rgba(248, 113, 113, 0.85);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+    }
+
+    .deduct-marquee.warn {
+      background: rgba(120, 53, 15, 0.82);
+      border-color: rgba(251, 191, 36, 0.8);
+    }
+
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      padding-left: 100%;
+      animation: marqueeIdle 16s linear infinite;
+    }
+
+    .deduct-marquee.alert .marquee-track {
+      color: #fef08a;
+      animation: marqueeScroll 11s linear 1 forwards;
+    }
+
+    .deduct-marquee.warn .marquee-track {
+      color: #fde68a;
+      animation: marqueeScroll 11s linear 1 forwards;
+    }
+
+    .marquee-track.static-idle {
+      padding-left: 0;
+      width: 100%;
+      text-align: center;
+      animation: none;
+      color: rgba(203, 213, 225, 0.72);
+    }
+
+    @keyframes marqueeScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes marqueeIdle {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
     .hazard-bin-pill {
       display: none;
       align-items: center;
@@ -2680,6 +2744,9 @@
         <div class="hud-stats" id="hud-stats">步數 0 · 失誤 0</div>
         <div class="hazard-bin-pill" id="hazard-bin" title="將危險包裹挖到貨櫃最頂會自動棄置進垃圾桶">🗑️ 垃圾桶：<span id="hazard-remaining">0</span></div>
       </div>
+      <div class="deduct-marquee" id="deduct-marquee" aria-live="polite">
+        <span class="marquee-track static-idle" id="deduct-marquee-text">📡 分揀中心運作正常</span>
+      </div>
     </header>
 
     <!-- 遊戲主盤面 -->
@@ -2754,21 +2821,21 @@
             <div class="info-icon" style="background:linear-gradient(180deg,#7c3aed,#3b0764);border:1.5px solid #a78bfa;">12</div>
             <div class="info-text">
               <strong>長櫃貨車（8／12 格 · 第 2 版起）</strong>
-              按容量貫穿 2–3 列，<strong>僅供裝貨、不能卸貨</strong>。初期預裝較多貨，後期逐步變成空長櫃；放錯唔夠數嘅國家會拒收並計失誤 +1。
+              按容量貫穿 2–3 列，<strong>僅供裝貨、不能卸貨</strong>。初期預裝較多貨物，後期逐步改為空長櫃；放入數量不符的國家包裹會遭拒收並計失誤 +1。
             </div>
           </div>
           <div class="info-item">
             <div class="info-icon" style="background:rgba(234,88,12,0.28);border:1.5px dashed #fb923c;color:#fed7aa;">專</div>
             <div class="info-text">
               <strong>指定專用空櫃（第 2 版起）</strong>
-              標示指定國家代碼，只能放入該國籍包裹，而且該國包裹<strong>必須在專用櫃內先可以完成發貨</strong>（普通櫃唔會封櫃）。
+              標示指定國家代碼，僅接受該國籍包裹，且該國包裹<strong>必須在專用櫃內方可完成發貨</strong>（普通貨櫃不會封櫃）。
             </div>
           </div>
           <div class="info-item">
             <div class="info-icon" style="background:repeating-linear-gradient(-45deg,#334155 0 4px,#1e293b 4px 8px);border:1.5px solid #facc15;">🔒</div>
             <div class="info-text">
               <strong>海關扣關櫃（第 3 版起）</strong>
-              只鎖住有貨嘅貨櫃（空櫃永不扣關）；需先完成指定數量嘅其他貨櫃，海關鎖就會自動解除。
+              僅鎖定裝有貨物的貨櫃（空櫃永不扣關）；需先完成指定數量的其他貨櫃，海關鎖方會自動解除。
             </div>
           </div>
         </div>
@@ -2937,7 +3004,7 @@
       </div>
       <div class="news-deficit-strip" id="bankrupt-balance-text">核數結餘：-$1B</div>
       <div class="action-row">
-        <button class="btn-primary" id="btn-bailout">💼 炒高層 +$100M 繼續</button>
+        <button class="btn-primary" id="btn-bailout">💼 解僱高層 +$100M 繼續</button>
         <button class="btn-secondary" id="btn-new-company">🔄 重置本關再戰</button>
       </div>
       <div class="news-disclaimer">本故事純屬虛構，如有雷同實屬巧合</div>
@@ -3543,14 +3610,38 @@
         SoundFX.dangerAlarm(true);
         triggerDangerFlash(true);
         const bufferLeft = state.money - BANKRUPT_LIMIT;
-        showToast(`${reasonText} (${formatMoney(-cost)})｜⚠️ 負債中！距蝕滿十億剩 ${formatMoney(bufferLeft)}`);
+        const msg = `${reasonText} (${formatMoney(-cost)})｜⚠️ 負債中！距蝕滿十億剩 ${formatMoney(bufferLeft)}`;
+        showMarqueeAlert(msg, 'alert');
       } else if (state.money <= LOW_FUNDS_THRESHOLD) {
         SoundFX.dangerAlarm(false);
         triggerDangerFlash(false);
-        showToast(`${reasonText} (${formatMoney(-cost)})｜⚠️ 資金見底警示！`);
+        const msg = `${reasonText} (${formatMoney(-cost)})｜⚠️ 資金見底警示！`;
+        showMarqueeAlert(msg, 'warn');
       } else {
-        showToast(`${reasonText} (${formatMoney(-cost)})`);
+        showMarqueeAlert(`${reasonText} (${formatMoney(-cost)})`, 'warn');
       }
+    }
+
+    let marqueeTimer = null;
+    function showMarqueeAlert(msg, level = 'alert') {
+      const bar = document.getElementById('deduct-marquee');
+      const track = document.getElementById('deduct-marquee-text');
+      if (!bar || !track) return;
+      clearTimeout(marqueeTimer);
+      bar.classList.remove('alert', 'warn');
+      track.classList.remove('static-idle');
+      track.style.animation = 'none';
+      void track.offsetWidth;
+      track.textContent = msg;
+      bar.classList.add(level);
+      track.style.animation = '';
+      marqueeTimer = setTimeout(() => {
+        bar.classList.remove('alert', 'warn');
+        track.classList.add('static-idle');
+        track.textContent = state.money < 0
+          ? `⚠️ 赤字警示中（距破產剩 ${formatMoney(state.money - BANKRUPT_LIMIT)}）`
+          : '📡 分揀中心運作正常';
+      }, 11000);
     }
 
     function saveProgress() {
@@ -4693,7 +4784,7 @@
         if (sealedNow) {
           SoundFX.laneSealed();
           spawnSparkles(freshDstEl, '#10b981', 18);
-          const dispatchVerb = dst.type === 'tall' ? '長櫃貨車已發車！' : '吊臂已吊走發貨！';
+          const dispatchVerb = dst.type === 'tall' ? '長櫃貨車已發車！' : '貨物已被吊走！';
           showToast(`✅ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}${dispatchVerb}`);
         } else if (dedicatedInNormalLane) {
           showToast(`🏳️ ${PARCEL_TYPES[kind].flag} ${PARCEL_TYPES[kind].name}設有專用櫃，請移至 ${PARCEL_TYPES[kind].code} 專用櫃完成發貨！`);
@@ -5498,42 +5589,42 @@
         icon: '📦',
         danger: false,
         title: '塗污面單盲盒紙箱',
-        desc: '呢批原色牛皮紙箱嘅面單被塗污咗，暫時睇唔到目的地！只要移開壓喺上面嘅包裹，露頂就會自動掃描還原國籍。'
+        desc: '這批原色牛皮紙箱的面單遭到塗污，暫時無法辨認目的地。只要移開壓在上面的包裹，露出頂層便會自動掃描並還原國籍。'
       },
       tall: {
         badge: '🚛 特別貨車登場',
         icon: '🚛',
         danger: false,
         title: '長櫃貨車（只入不出）',
-        desc: '紫色長櫃貨車可裝 8 或 12 件同國包裹，而且「只入不出」，裝入去就唔可以再拎出嚟！如果係空車，記得先點算清楚邊個國家總數啱晒容量先好裝車，裝錯會計失誤。'
+        desc: '紫色長櫃貨車可裝載 8 或 12 件同國包裹，且「只入不出」，裝入後便不可再取出。若為空車，請先點算清楚哪個國家的包裹總數符合容量再裝車，裝錯將計入失誤。'
       },
       dedicated: {
         badge: '🏳️ 特別貨櫃登場',
         icon: '🏳️',
         danger: false,
         title: '指定國家專用空櫃',
-        desc: '帶虛線國籍標記嘅專用空櫃，只接受對應國家嘅包裹；而且設有專用櫃嘅國家<strong>必須放滿在專用櫃內先會封櫃發貨</strong>，在普通櫃疊滿 4 件係唔會完成的！'
+        desc: '附有虛線國籍標記的專用空櫃，僅接受對應國家的包裹；設有專用櫃的國家，必須放滿於專用櫃內才會封櫃發貨，在普通貨櫃疊滿 4 件將不會完成。'
       },
       locked: {
         badge: '🔒 特別貨櫃登場',
         icon: '🔒',
         danger: false,
         title: '海關查驗鎖定櫃',
-        desc: '貼上斜紋封條嘅貨櫃正受海關扣查，暫時唔可以進出貨物。只要先完成指定數量嘅其他貨櫃，海關鎖就會自動解除！'
+        desc: '貼有斜紋封條的貨櫃正受海關查驗扣留，暫時不能進出貨物。只要先完成指定數量的其他貨櫃，海關鎖便會自動解除。'
       },
       express: {
         badge: '⏰ 特別包裹登場',
         icon: '⏰',
         danger: false,
         title: '限時急件包裹',
-        desc: '紙箱上直接顯示時鐘同倒數步數（⏰）嘅係限時急件，靠紙箱底色辨認國籍！每移動一次會倒數 1 步，必須喺歸零前搬動佢一次解除倒數（超時會遭客戶索賠 -$5M 並變回顯示國家碼）。'
+        desc: '紙箱上直接顯示時鐘與倒數步數（⏰）的是限時急件，請憑紙箱底色辨認國籍。每移動一次會倒數 1 步，必須於歸零前搬動該包裹一次以解除倒數（超時將遭客戶索賠並恢復顯示國家代碼）。'
       },
       hazard: {
         badge: '🔥 高危包裹警告',
         icon: '💣',
         danger: true,
         title: '黃黑危險包裹（超時即火警！）',
-        desc: '黃黑警示斜紋炸彈（💣）埋喺貨櫃入面，必須喺倒數歸零前將上面嘅包裹移走、令佢露喺最頂，佢就會自動棄置進 🗑️ 垃圾桶！如果歸零未清，郵件中心會即時發生火警判輸！'
+        desc: '黃黑警示斜紋危險包裹（💣）藏於貨櫃內部，必須於倒數歸零前移走上方包裹，使其露出頂層，系統便會自動棄置至 🗑️ 垃圾桶。若倒數歸零仍未清除，郵件中心將即時發生火警並判負。'
       }
     };
 
@@ -5607,7 +5698,7 @@
       if (descEl) descEl.textContent = meta.desc;
       if (okBtn) {
         okBtn.textContent = pendingFeatureQueue.length > 0
-          ? `👍 明白，睇下一個（剩 ${pendingFeatureQueue.length} 項）`
+          ? `👍 明白，查看下一項（剩 ${pendingFeatureQueue.length} 項）`
           : '👍 明白，開始處理！';
       }
 
@@ -5797,7 +5888,7 @@
           const tier = Math.floor((state.level - 1) / 20) + 1;
           const stage = ((state.level - 1) % 20) + 1;
           if (resetDesc) {
-            resetDesc.textContent = `確定要重置第 ${tier}-${stage} 關（第 ${state.level} 關）嗎？盤面、道具價錢同資金都會回復到進關前狀態（當時結餘 ${formatMoney(state.levelStartMoney)}）。`;
+            resetDesc.textContent = `確定要重置第 ${tier}-${stage} 關（第 ${state.level} 關）嗎？盤面、道具價格與資金皆會回復至進關前狀態（當時結餘 ${formatMoney(state.levelStartMoney)}）。`;
           }
           resetModal.classList.add('open');
         });
@@ -5887,7 +5978,7 @@
           updateMoneyUI();
           updatePowerupUI();
           saveProgress();
-          showToast(`💼 已炒高層救亡！獲注資 +$100M 繼續本局，目前結餘 ${formatMoney(state.money)}`);
+          showToast(`💼 已解僱高層救亡！獲注資 +$100M 繼續本局，目前結餘 ${formatMoney(state.money)}`);
         });
       });
 
@@ -6016,7 +6107,7 @@
         updateTitleScreenSummary();
         if (titleScreenEl) titleScreenEl.classList.add('hidden');
         setTimeout(() => renderBoard(), 60);
-        showToast('🚀 已重設資金為 -$100M，背住赤字從第 1 關重新開始！');
+        showToast('🚀 已重設資金為 -$100M，背負赤字從第 1 關重新開始！');
       });
 
       setupPwaInstall();
@@ -6178,7 +6269,7 @@
 
         lastBackTime = now;
         pushGuard();
-        showToast('再按一次返回鍵退出遊戲');
+        showToast('再按一次返回鍵以退出遊戲');
       });
     }
 
