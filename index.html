@@ -3219,13 +3219,13 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="milestone-modal">
+  <div class="modal-backdrop" id="milestone-modal" style="z-index: 102;">
     <div class="modal-card milestone-card">
       <div class="victory-body">
-        <div class="victory-stars">🏆👑💼</div>
-        <div class="milestone-ribbon">🎉 資產突破十億（$1B）大關 🎉</div>
-        <div class="modal-title" style="color:#fde047; font-size:1.18rem;">商業奇才！你在這裡太屈就了！</div>
-        <div class="milestone-quote">
+        <div class="victory-stars" id="milestone-stars">🏆👑💼</div>
+        <div class="milestone-ribbon" id="milestone-ribbon">🎉 資產突破十億（$1B）大關 🎉</div>
+        <div class="modal-title" id="milestone-title" style="color:#fde047; font-size:1.18rem;">商業奇才！你在這裡太屈就了！</div>
+        <div class="milestone-quote" id="milestone-quote">
           別人經營郵政分揀中心蝕到清盤，你竟然能扭虧為盈賺破十億！<br>
           以你的神級營運頭腦，留在這裡分揀包裹實在太大材小用、太屈就你了！
         </div>
@@ -3233,7 +3233,7 @@
           目前公司資金：$1B
         </div>
         <div class="action-row">
-          <button class="btn-primary" id="btn-close-milestone">😎 謙虛收下，繼續大展鴻圖</button>
+          <button class="btn-primary" id="btn-close-milestone">📰 謙虛收下，翻開頭條報紙</button>
         </div>
       </div>
     </div>
@@ -3639,19 +3639,79 @@
       lockModalButtons('good-ending-modal', 3);
     }
 
+    let pendingAchievementQueue = [];
+    let activeAchievementNewsId = null;
+    let isPreviewFromAchievement = false;
+
+    function openAchievementCelebrateModal(newsId) {
+      const modal = document.getElementById('milestone-modal');
+      if (!modal) return;
+      activeAchievementNewsId = newsId;
+      const starsEl = document.getElementById('milestone-stars');
+      const ribbonEl = document.getElementById('milestone-ribbon');
+      const titleEl = document.getElementById('milestone-title');
+      const quoteEl = document.getElementById('milestone-quote');
+      const balEl = document.getElementById('milestone-balance-text');
+      const btnEl = document.getElementById('btn-close-milestone');
+
+      if (newsId === 'good_all_perfect') {
+        if (starsEl) starsEl.textContent = '🤖👑🚀';
+        if (ribbonEl) ribbonEl.textContent = '🏆 終極成就解鎖：200 關全完美通關 🏆';
+        if (titleEl) titleEl.textContent = '神級分揀大師！你真的是人類嗎？';
+        if (quoteEl) quoteEl.innerHTML = '全部 200 個班次零道具、零失誤、零罰款、零火警！<br>這份戰績已經震驚整個物流界，記者正趕往現場採訪！';
+        if (balEl) balEl.textContent = '達成紀錄：200 / 200 關全完美通關';
+        if (btnEl) btnEl.textContent = '📰 翻開獨家特刊報紙';
+      } else if (newsId === 'good_all_clear') {
+        if (starsEl) starsEl.textContent = '🎉📦🤝';
+        if (ribbonEl) ribbonEl.textContent = '🏆 榮耀成就解鎖：200 關全通關 🏆';
+        if (titleEl) titleEl.textContent = '全數通關！全部員工同心協力渡過難關！';
+        if (quoteEl) quoteEl.innerHTML = '無論經歷過多少次赤字、加班與火警，你終究完成全部 200 關！<br>報社已為分揀中心印好榮耀頭條號外，快來看看！';
+        if (balEl) balEl.textContent = '達成紀錄：200 / 200 關全通關';
+        if (btnEl) btnEl.textContent = '📰 翻開全通關號外報紙';
+      } else {
+        if (starsEl) starsEl.textContent = '🏆👑💼';
+        if (ribbonEl) ribbonEl.textContent = '🎉 資產突破十億（$1B）大關 🎉';
+        if (titleEl) titleEl.textContent = '商業奇才！你在這裡太屈就了！';
+        if (quoteEl) quoteEl.innerHTML = '別人經營郵政分揀中心蝕到清盤，你竟然能扭虧為盈賺破十億！<br>以你的神級營運頭腦，留在這裡分揀包裹實在太大材小用、太屈就你了！';
+        if (balEl) balEl.textContent = `目前公司資金：${formatMoney(state.money)}`;
+        if (btnEl) btnEl.textContent = '📰 謙虛收下，翻開頭條報紙';
+      }
+
+      SoundFX.victory();
+      modal.classList.add('open');
+      lockModalButtons('milestone-modal', 3);
+      const board = document.getElementById('board-wrapper');
+      if (board) {
+        ['#facc15', '#fde047', '#34d399', '#a855f7'].forEach((c, idx) => {
+          setTimeout(() => spawnSparkles(board, c, 20), idx * 120);
+        });
+      }
+    }
+
+    function queueAchievementCelebration(newsId) {
+      if (!newsId) return;
+      if (pendingAchievementQueue.includes(newsId) || activeAchievementNewsId === newsId) return;
+      pendingAchievementQueue.push(newsId);
+    }
+
+    function flushNextAchievementCelebration(delayMs = 360) {
+      const mOpen = document.getElementById('milestone-modal')?.classList.contains('open');
+      const pOpen = document.getElementById('news-preview-modal')?.classList.contains('open');
+      if (mOpen || pOpen || pendingAchievementQueue.length === 0) return;
+      const nextId = pendingAchievementQueue.shift();
+      setTimeout(() => openAchievementCelebrateModal(nextId), delayMs);
+    }
+
     function checkGoodEndingArchives(showPopup = false) {
       const { cleared, perfect } = countClearedStatus();
       const archive = loadNewsArchive();
-      const unlockedPerfectNow = perfect >= MAX_LEVEL && !archive.good_all_perfect;
       const unlockedClearNow = cleared >= MAX_LEVEL && !archive.good_all_clear;
+      const unlockedPerfectNow = perfect >= MAX_LEVEL && !archive.good_all_perfect;
       if (unlockedClearNow) unlockNewsArchive('good_all_clear');
       if (unlockedPerfectNow) unlockNewsArchive('good_all_perfect');
       if (showPopup) {
-        if (unlockedPerfectNow) {
-          setTimeout(() => openGoodEndingModal('perfect'), 420);
-        } else if (unlockedClearNow) {
-          setTimeout(() => openGoodEndingModal('clear'), 420);
-        }
+        if (unlockedClearNow) queueAchievementCelebration('good_all_clear');
+        if (unlockedPerfectNow) queueAchievementCelebration('good_all_perfect');
       }
     }
 
@@ -3789,15 +3849,16 @@
       return map[id] || null;
     }
 
-    function openNewsArchivePreview(id, dateStr) {
+    function openNewsArchivePreview(id, dateStr, opts = {}) {
       const data = getArchiveNewspaperContent(id, dateStr);
       const modal = document.getElementById('news-preview-modal');
       const card = document.getElementById('news-preview-card');
       if (!data || !modal || !card) return;
+      isPreviewFromAchievement = !!opts.fromAchievement;
       card.classList.toggle('good-news-card', !!data.isGood);
       document.getElementById('preview-extra-tag').textContent = data.extraTag;
       document.getElementById('preview-paper-name').textContent = data.paperName;
-      document.getElementById('preview-edition').textContent = data.edition;
+      document.getElementById('preview-edition').textContent = opts.fromAchievement ? '特刊 · 免費派發' : data.edition;
       document.getElementById('preview-headline').innerHTML = data.headline;
       document.getElementById('preview-subhead').textContent = data.subhead;
       document.getElementById('preview-stamp').textContent = data.stamp;
@@ -3806,8 +3867,15 @@
       document.getElementById('preview-col-1').textContent = data.col1;
       document.getElementById('preview-col-2').textContent = data.col2;
       document.getElementById('preview-strip').textContent = data.strip;
-      SoundFX.click();
+      if (opts.fromAchievement) {
+        SoundFX.victory();
+      } else {
+        SoundFX.click();
+      }
       modal.classList.add('open');
+      if (opts.lockSeconds && opts.lockSeconds > 0) {
+        lockModalButtons('news-preview-modal', opts.lockSeconds);
+      }
     }
 
     function renderNewsArchiveModal() {
@@ -5482,24 +5550,14 @@
         if (victoryModalEl) victoryModalEl.classList.add('open');
       });
 
-      const board = document.getElementById('board-wrapper');
-
-      // 首次突破十億（$1B）資金：彈出「商業奇才」恭喜視窗（關閉後可繼續遊玩）
+      // 首次突破十億（$1B）資金：排隊彈出「商業奇才」成就視窗，按鍵後緊接彈出頭條報紙
       if (!state.milestone1BShown && state.money >= MILESTONE_1B) {
         state.milestone1BShown = true;
         unlockNewsArchive('milestone_1b');
         saveProgress();
-        const mBalEl = document.getElementById('milestone-balance-text');
-        if (mBalEl) mBalEl.textContent = `目前公司資金：${formatMoney(state.money)}`;
-        setTimeout(() => {
-          SoundFX.victory();
-          document.getElementById('milestone-modal').classList.add('open');
-          lockModalButtons('milestone-modal', 5);
-          ['#facc15', '#fde047', '#34d399', '#a855f7'].forEach((c, idx) => {
-            setTimeout(() => spawnSparkles(board, c, 20), idx * 120);
-          });
-        }, 380);
+        queueAchievementCelebration('milestone_1b');
       }
+      flushNextAchievementCelebration(380);
     }
 
     /* -------------------------------------------------------------------------
@@ -6688,7 +6746,13 @@
       });
 
       document.getElementById('btn-close-milestone').addEventListener('click', () => {
+        const newsIdToShow = activeAchievementNewsId || 'milestone_1b';
+        activeAchievementNewsId = null;
         document.getElementById('milestone-modal').classList.remove('open');
+        const archive = loadNewsArchive();
+        setTimeout(() => {
+          openNewsArchivePreview(newsIdToShow, archive[newsIdToShow], { lockSeconds: 2, fromAchievement: true });
+        }, 120);
       });
 
       document.getElementById('btn-close-good-ending')?.addEventListener('click', () => {
@@ -6696,11 +6760,19 @@
       });
 
       const newsPreviewModal = document.getElementById('news-preview-modal');
-      const closeNewsPreview = () => newsPreviewModal && newsPreviewModal.classList.remove('open');
+      const closeNewsPreview = () => {
+        if (!newsPreviewModal) return;
+        const wasAchievement = isPreviewFromAchievement;
+        isPreviewFromAchievement = false;
+        newsPreviewModal.classList.remove('open');
+        if (wasAchievement) {
+          flushNextAchievementCelebration(240);
+        }
+      };
       document.getElementById('btn-close-news-preview')?.addEventListener('click', closeNewsPreview);
       if (newsPreviewModal) {
         newsPreviewModal.addEventListener('click', (e) => {
-          if (e.target === newsPreviewModal) closeNewsPreview();
+          if (e.target === newsPreviewModal && !isPreviewFromAchievement) closeNewsPreview();
         });
       }
 
