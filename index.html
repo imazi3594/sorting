@@ -2787,7 +2787,7 @@
       </div>
       <div class="title-kicker">PARCEL SORTING HUB</div>
       <h1 class="title-heading">物流分揀中心</h1>
-      <p class="title-sub">8 國包裹分揀 · 長櫃貨車推算 · 200 關挑戰</p>
+      <p class="title-sub">8 國包裹分揀 · 200 關挑戰 · 切勿虧蝕超過十億！</p>
       <div class="title-progress-pill" id="title-progress-pill">
         <div class="title-stat-item">
           <span class="title-stat-label">目前進度</span>
@@ -2804,7 +2804,7 @@
         <button class="btn-pwa-install" id="btn-install-pwa-title">📲 安裝到桌面 (PWA)</button>
         <button class="btn-title-reset" id="btn-title-full-reset">🗑️ 重新開始（重設資金與關卡）</button>
       </div>
-      <div class="title-footer-hint">切勿虧蝕至十億！</div>
+      <div class="title-footer-hint" style="color:#fca5a5; font-weight:800;">⚠️ 嚴重警告：切勿虧蝕超過十億（-$1B）！</div>
     </div>
   </div>
 
@@ -2910,8 +2910,8 @@
         <ul class="howto-list">
           <li>點擊貨櫃選取最頂端包裹，搬入同國籍包裹上方或空貨櫃；裝滿同國包裹即自動完成封櫃。</li>
           <li>共 200 關（每版 20 關），第 1 版 3 色起每版 +1 色，至第 6 版 8 色封頂，全 200 關均保證可免道具過關。</li>
-          <li>只有分錯國籍或放錯空大櫃／專用櫃才計失誤；底部撤銷、洗牌無限次使用，加貨櫃每局上限 3 次（價錢遞增，過關重置）。</li>
-          <li>資金達 <strong>$1B（十億）</strong> 榮獲「商業奇才」（可繼續遊玩）；虧蝕至 <strong>-$1B（負十億）</strong> 即破產結業！</li>
+          <li>只有分錯國籍或放錯空長櫃／專用櫃才計失誤；撤銷、洗牌、加貨櫃每局上限各 <strong>3 次</strong>（價錢隨關卡遞增，第 101 關起指數飆升）；未通關中途重玩或轉關須付員工加班費。</li>
+          <li>資金達 <strong>$1B（十億）</strong> 榮獲「商業奇才」；<strong style="color:#fca5a5;">切勿虧蝕超過十億（-$1B）！</strong>否則中心將會按最後致命一擊登上報紙頭條！</li>
         </ul>
       </div>
 
@@ -3020,7 +3020,10 @@
         <button class="close-btn" id="close-archive">✕</button>
       </div>
       <div style="text-align:center;">
-        <div class="archive-count-pill" id="archive-count-pill">已解鎖 0 / 10 份</div>
+        <div class="archive-count-pill" id="archive-count-pill">已解鎖 0 / 11 份</div>
+        <p style="font-size:0.74rem; color:#fca5a5; font-weight:800; margin:6px 0 8px; line-height:1.4;">
+          ⚠️ 切勿虧蝕超過十億（-$1B）！千萬不要亂試各種花式破產……
+        </p>
       </div>
       <div class="archive-grid" id="archive-grid"></div>
       <p style="font-size:0.68rem; color:#94a3b8; text-align:center; margin-top:10px; line-height:1.4;">
@@ -3030,7 +3033,7 @@
   </div>
 
   <!-- 重置本關確認 Modal -->
-  <div class="modal-backdrop" id="reset-confirm-modal">
+  <div class="modal-backdrop" id="reset-confirm-modal" style="z-index: 160;">
     <div class="modal-card" style="max-width: 340px;">
       <div class="modal-header">
         <div class="modal-title" id="reset-confirm-title">⏰ 員工加班工錢通知</div>
@@ -3548,17 +3551,17 @@
     const NEWS_ARCHIVE_KEY = 'parcel_sort_news_archive_v1'; // 永久保存，不隨全部重設清除
 
     const NEWS_ARCHIVE_CATALOG = [
-      { id: 'bankrupt_mistake', icon: '📦', title: '亂放包裹倒閉', desc: '因亂放包裹慘遭重罰蝕滿十億' },
-      { id: 'bankrupt_express', icon: '⏰', title: '急件超時倒閉', desc: '壓軸超時急件索賠蝕滿十億' },
-      { id: 'bankrupt_undo',    icon: '↩️', title: '手滑撤銷倒閉', desc: '按下撤銷一步蝕滿十億' },
-      { id: 'bankrupt_shuffle', icon: '🔀', title: '狂按洗牌倒閉', desc: '狂按洗牌救場失敗蝕滿十億' },
-      { id: 'bankrupt_add',     icon: '➕', title: '豪擲加櫃倒閉', desc: '加開空貨櫃終至蝕滿十億' },
-      { id: 'bankrupt_fire',    icon: '🧯', title: '火警罰款倒閉', desc: '火警善後罰款蝕滿十億' },
-      { id: 'bankrupt_overtime',icon: '👷', title: '加班工錢倒閉', desc: '狂召員工加班重玩蝕滿十億' },
-      { id: 'fire_hazard',      icon: '🔥', title: '郵件中心大火', desc: '危險包裹倒數歸零引爆火警' },
-      { id: 'milestone_1b',     icon: '👑', title: '商業奇才特刊', desc: '公司資金首次突破十億大關' },
-      { id: 'good_all_clear',   icon: '🎉', title: '全通關特刊',   desc: '全部員工同心協力渡過難關（200關全通）' },
-      { id: 'good_all_perfect', icon: '🤖', title: '全完美特刊',   desc: '懷疑秘密引入AI機械人救亡??（200關完美）' }
+      { id: 'bankrupt_mistake',  icon: '📦', title: '亂放包裹倒閉', desc: '因亂放包裹慘遭重罰蝕滿十億',             hint: '提示：如果把包裹胡亂塞進錯櫃，最後會怎樣？' },
+      { id: 'bankrupt_express',  icon: '⏰', title: '急件超時倒閉', desc: '壓軸超時急件索賠蝕滿十億',               hint: '提示：別讓限時快遞成為最後一根稻草……' },
+      { id: 'bankrupt_undo',     icon: '↩️', title: '手滑撤銷倒閉', desc: '按下撤銷一步蝕滿十億',                   hint: '提示：世上沒有免費的後悔藥，尤其在破產邊緣。' },
+      { id: 'bankrupt_shuffle',  icon: '🔀', title: '狂按洗牌倒閉', desc: '狂按洗牌救場失敗蝕滿十億',               hint: '提示：運氣不好時，不斷重洗真的能翻身嗎？' },
+      { id: 'bankrupt_add',      icon: '➕', title: '豪擲加櫃倒閉', desc: '加開空貨櫃終至蝕滿十億',                 hint: '提示：空間不夠就盲目擴建，小心資金先撐不住。' },
+      { id: 'bankrupt_fire',     icon: '🧯', title: '火警罰款倒閉', desc: '火警善後罰款蝕滿十億',                   hint: '提示：一場意外後的善後帳單，或會壓垮最後防線。' },
+      { id: 'bankrupt_overtime', icon: '👷', title: '加班工錢倒閉', desc: '狂召員工加班重玩蝕滿十億',               hint: '提示：反覆召回員工重頭再來，工錢可是會算清的。' },
+      { id: 'fire_hazard',       icon: '🔥', title: '郵件中心大火', desc: '危險包裹倒數歸零引爆火警',               hint: '提示：高危物品倒數歸零前，千萬別忘記垃圾桶。' },
+      { id: 'milestone_1b',      icon: '👑', title: '商業奇才特刊', desc: '公司資金首次突破十億大關',               hint: '提示：從巨額赤字起步，傳說有人能賺破天文數字。' },
+      { id: 'good_all_clear',    icon: '🎉', title: '全通關特刊',   desc: '全部員工同心協力渡過難關（200關全通）',   hint: '提示：堅持走完所有班次，見證團隊奇蹟的一刻。' },
+      { id: 'good_all_perfect',  icon: '🤖', title: '全完美特刊',   desc: '懷疑秘密引入AI機械人救亡??（200關完美）', hint: '提示：若能全數班次毫髮無損……坊間將流出神秘傳聞。' }
     ];
 
     function loadNewsArchive() {
@@ -3906,7 +3909,7 @@
           <div class="archive-card" data-news-locked="1">
             <div class="archive-icon">🔒</div>
             <div class="archive-title">尚未解鎖</div>
-            <div class="archive-desc">${item.desc}</div>
+            <div class="archive-desc">${item.hint || '提示：繼續探索更多分揀奇遇！'}</div>
           </div>
         `;
       }).join('');
@@ -6530,6 +6533,7 @@
       const btnHudReset = document.getElementById('btn-hud-reset');
       let pendingSwitchLevel = null;
       let pendingChargeOvertime = false;
+      let pendingSourceModalId = null;
 
       const hasCurrentLevelActivity = () => (
         state.moves > 0
@@ -6543,14 +6547,16 @@
       const closeResetModal = () => {
         pendingSwitchLevel = null;
         pendingChargeOvertime = false;
+        pendingSourceModalId = null;
         if (resetModal) resetModal.classList.remove('open');
       };
-      const openResetOvertimeModal = (targetLevel = null) => {
+      const openResetOvertimeModal = (targetLevel = null, sourceModalId = null) => {
         if (!resetModal) return;
         const isSwitch = Number.isInteger(targetLevel) && targetLevel !== state.level;
         const chargeFee = shouldChargeOvertime();
         pendingSwitchLevel = isSwitch ? targetLevel : null;
         pendingChargeOvertime = chargeFee;
+        pendingSourceModalId = sourceModalId || null;
         const tier = Math.floor((state.level - 1) / 20) + 1;
         const stage = ((state.level - 1) % 20) + 1;
         const fee = getResetOvertimeFee(state.level);
@@ -6604,7 +6610,11 @@
         document.getElementById('btn-confirm-reset').addEventListener('click', () => {
           const targetLvl = pendingSwitchLevel;
           const chargeFee = pendingChargeOvertime;
+          const sourceModalId = pendingSourceModalId;
           closeResetModal();
+          if (sourceModalId) {
+            document.getElementById(sourceModalId)?.classList.remove('open');
+          }
           if (Number.isInteger(targetLvl) && targetLvl !== state.level) {
             if (chargeFee) {
               const fee = getResetOvertimeFee(state.level);
@@ -6714,9 +6724,7 @@
       });
 
       document.getElementById('btn-new-company').addEventListener('click', () => {
-        closeModalAfterBoardReady('bankrupt-modal', () => {
-          openResetOvertimeModal();
-        });
+        openResetOvertimeModal(null, 'bankrupt-modal');
       });
 
       document.getElementById('btn-fire-retry').addEventListener('click', () => {
@@ -6740,9 +6748,7 @@
       });
 
       document.getElementById('btn-fire-new').addEventListener('click', () => {
-        closeModalAfterBoardReady('fire-modal', () => {
-          openResetOvertimeModal();
-        });
+        openResetOvertimeModal(null, 'fire-modal');
       });
 
       document.getElementById('btn-close-milestone').addEventListener('click', () => {
