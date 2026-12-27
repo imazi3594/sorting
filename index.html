@@ -1401,7 +1401,7 @@
       top: 76px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      z-index: 60;
+      z-index: 200;
       max-width: 360px;
       width: max-content;
       padding: 8px 14px;
@@ -1778,6 +1778,11 @@
 
     .lvl-btn.active.cleared::after {
       color: #022c22;
+    }
+
+    .lvl-btn.selected-pick {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 10px rgba(56, 189, 248, 0.55) !important;
     }
 
     .lvl-btn.highlight-17:not(.perfect):not(.active) {
@@ -2702,7 +2707,7 @@
         <div class="level-grid" id="level-grid"></div>
         <div class="level-jump-row">
           <input type="number" class="level-jump-input" id="custom-level-input" min="1" max="200" placeholder="輸入關數（1 - 200）" />
-          <button class="btn-secondary" id="btn-jump-custom" style="flex:0 0 auto; min-width:74px; padding:8px 12px;">前往</button>
+          <button class="btn-primary" id="btn-jump-custom" style="flex:0 0 auto; min-width:74px; padding:7px 14px;">前往</button>
         </div>
       </div>
 
@@ -2742,11 +2747,11 @@
       </div>
       <div class="news-columns">
         <div>【本報訊】本地郵政分揀中心今日驚傳正式倒閉。據內部核數報告指出，管理層於分揀期間過度依賴付費外援道具，加上多批急件超時遭客戶巨額索賠，終令財政黑洞失控。</div>
-        <div>業界人士搖頭嘆息，指該局原本手握千萬啟動資金，未料竟在短短數個班次內錄得十億元驚人赤字。員工已陸續撤離，坊間正觀望當局是否會解僱高層救亡。</div>
+        <div>業界人士搖頭嘆息，指該局接手時已背負 -$100M 赤字，未料竟越蝕越多、在短短數個班次內錄得十億元驚人虧損。員工已陸續撤離，坊間正觀望當局是否會解僱高層救亡。</div>
       </div>
       <div class="news-deficit-strip" id="bankrupt-balance-text">核數結餘：-$1B</div>
       <div class="action-row">
-        <button class="btn-primary" id="btn-bailout">💼 解僱高層救亡 ($10M 重玩本關)</button>
+        <button class="btn-primary" id="btn-bailout">💼 解僱高層救亡 (重返 -$100M 重玩本關)</button>
         <button class="btn-secondary" id="btn-new-company">🔄 從第 1 關重新創業</button>
       </div>
     </div>
@@ -3107,7 +3112,7 @@
     const MAX_LEVEL_PAGE = Math.ceil(MAX_LEVEL / 20) - 1;
     const STORAGE_KEY = 'parcel_sort_center_v3';
     const LEGACY_STORAGE_KEY = 'parcel_sort_center_v2';
-    const INITIAL_FUNDS = 10_000_000;        // $10M（一千萬）
+    const INITIAL_FUNDS = -100_000_000;      // -$100M（負一億起步，終極爛攤子！）
     const BASE_LEVEL_REWARD = 2_600_000;     // $2.6M
     const LEVEL_REWARD_STEP = 200_000;       // +$0.2M / 關
     const EXPRESS_FINE = 5_000_000;          // -$5M 急件超時索賠
@@ -5376,10 +5381,14 @@
       prevBtn.disabled = levelMenuPage <= 0;
       if (nextBtn) nextBtn.disabled = levelMenuPage >= MAX_LEVEL_PAGE;
 
+      const inputEl = document.getElementById('custom-level-input');
+      const pendingVal = inputEl ? parseInt(inputEl.value, 10) : NaN;
+
       grid.innerHTML = '';
       for (let i = startLvl; i <= endLvl; i++) {
         const btn = document.createElement('button');
         btn.className = 'lvl-btn';
+        btn.dataset.lvl = String(i);
         const lvlStatus = state.clearedLevels ? state.clearedLevels[String(i)] : null;
         if (lvlStatus === 'perfect') {
           btn.classList.add('perfect');
@@ -5389,17 +5398,22 @@
           btn.title = `第 ${i} 關：已通關`;
         }
         if (i === state.level) btn.classList.add('active');
+        if (i === pendingVal) btn.classList.add('selected-pick');
         if (i === 21 || i === 41 || i === 61 || i === MAX_LEVEL) btn.classList.add('highlight-17');
         btn.textContent = i;
         btn.addEventListener('click', () => {
-          document.getElementById('settings-modal').classList.remove('open');
-          startLevel(i, true);
+          const customInput = document.getElementById('custom-level-input');
+          if (customInput) customInput.value = String(i);
+          grid.querySelectorAll('.lvl-btn.selected-pick').forEach(el => el.classList.remove('selected-pick'));
+          btn.classList.add('selected-pick');
         });
         grid.appendChild(btn);
       }
     }
 
     function openSettingsModal() {
+      const customInput = document.getElementById('custom-level-input');
+      if (customInput) customInput.value = '';
       levelMenuPage = Math.floor((state.level - 1) / 20);
       renderLevelGrid();
       document.getElementById('settings-modal').classList.add('open');
@@ -5529,6 +5543,15 @@
         startLevel(val, true);
       });
 
+      document.getElementById('custom-level-input').addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        const grid = document.getElementById('level-grid');
+        if (!grid) return;
+        grid.querySelectorAll('.lvl-btn').forEach(btn => {
+          btn.classList.toggle('selected-pick', Number(btn.dataset.lvl) === val);
+        });
+      });
+
       document.getElementById('custom-level-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           document.getElementById('btn-jump-custom').click();
@@ -5565,7 +5588,7 @@
           state.money = INITIAL_FUNDS;
           state.isBankrupt = false;
           startLevel(state.level, true);
-          showToast('💼 解僱高層救亡完成！獲得 $10M 重新挑戰本關');
+          showToast('💼 解僱高層救亡完成！債務削回 -$100M 重新挑戰本關');
         });
       });
 
@@ -5575,7 +5598,7 @@
           state.isBankrupt = false;
           state.milestone1BShown = false;
           startLevel(1, true);
-          showToast('🚀 重新創業！帶著 $10M 從第 1 關出發');
+          showToast('🚀 重新接手爛攤子！背住 -$100M 從第 1 關出發');
         });
       });
 
@@ -5593,7 +5616,7 @@
           state.isBankrupt = false;
           state.milestone1BShown = false;
           startLevel(1, true);
-          showToast('🚀 重建分揀中心！帶著 $10M 從第 1 關出發');
+          showToast('🚀 重建分揀中心！背住 -$100M 從第 1 關出發');
         });
       });
 
@@ -5651,7 +5674,7 @@
           const tier = Math.floor((state.level - 1) / 20) + 1;
           const stage = ((state.level - 1) % 20) + 1;
           fullResetDesc.innerHTML =
-            `確定要清除目前進度（<strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）並重新開始嗎？<br>公司資金會重設為 <strong style="color:#6ee7b7;">$10M</strong> 並由第 1 關出發，此操作無法復原。`;
+            `確定要清除目前進度（<strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）並重新開始嗎？<br>公司資金會重設為 <strong style="color:#fca5a5;">-$100M</strong>（負債起步）並由第 1 關出發，此操作無法復原。`;
         }
         if (fullResetModal) fullResetModal.classList.add('open');
       };
@@ -5688,7 +5711,7 @@
         updateTitleScreenSummary();
         if (titleScreenEl) titleScreenEl.classList.add('hidden');
         setTimeout(() => renderBoard(), 60);
-        showToast('🚀 已重設資金為 $10M，從第 1 關重新開始！');
+        showToast('🚀 已重設資金為 -$100M，背住赤字從第 1 關重新開始！');
       });
 
       setupPwaInstall();
