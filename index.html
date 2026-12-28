@@ -173,16 +173,16 @@
     }
 
     .coin-pill {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%);
       border: 2px solid #10b981;
       border-radius: 999px;
-      padding: 3px 11px 3px 4px;
+      padding: 3px 10px 3px 4px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.9);
-      gap: 6px;
-      min-width: 96px;
-      height: 38px;
+      gap: 5px;
+      height: 36px;
+      flex-shrink: 0;
       transition: border-color 0.25s ease, background 0.25s ease, transform 0.15s ease;
     }
 
@@ -210,6 +210,34 @@
       50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.95), 0 4px 12px rgba(0, 0, 0, 0.45); }
     }
 
+    .coin-pill.near-bankrupt {
+      animation: bankruptPillStrobe 0.42s ease-in-out infinite !important;
+    }
+
+    .coin-pill.near-bankrupt .coin-count {
+      animation: bankruptTextStrobe 0.42s ease-in-out infinite;
+    }
+
+    @keyframes bankruptPillStrobe {
+      0%, 100% {
+        background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+        border-color: #facc15;
+        box-shadow: 0 0 22px rgba(239, 68, 68, 1), 0 0 10px rgba(250, 204, 21, 0.95);
+        transform: scale(1.05);
+      }
+      50% {
+        background: linear-gradient(180deg, #fef08a 0%, #fca5a5 100%);
+        border-color: #ef4444;
+        box-shadow: 0 0 8px rgba(239, 68, 68, 0.55), 0 2px 6px rgba(0, 0, 0, 0.45);
+        transform: scale(0.99);
+      }
+    }
+
+    @keyframes bankruptTextStrobe {
+      0%, 100% { color: #fef08a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
+      50% { color: #991b1b; text-shadow: none; }
+    }
+
     .coin-icon {
       width: 30px;
       height: 30px;
@@ -228,10 +256,12 @@
     }
 
     .coin-count {
-      font-size: 1.02rem;
+      font-size: 0.94rem;
       font-weight: 900;
       color: #064e3b;
-      letter-spacing: 0.3px;
+      letter-spacing: 0;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .hud-right-group {
@@ -317,19 +347,6 @@
       .action-row button {
         font-size: 0.78rem;
         padding: 9px 8px;
-      }
-      .settings-btn {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-        border-width: 2px;
-      }
-      .settings-btn svg {
-        width: 17px;
-        height: 17px;
-      }
-      .hud-right-group {
-        gap: 5px;
       }
     }
 
@@ -515,6 +532,52 @@
     @keyframes ledPulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.45; }
+    }
+
+    @media (max-width: 440px) {
+      .hud-top-row {
+        gap: 5px;
+        padding: 0 2px;
+      }
+      .hud-left-group {
+        gap: 5px;
+      }
+      .coin-pill {
+        height: 32px;
+        padding: 2px 8px 2px 3px;
+        gap: 4px;
+      }
+      .coin-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 0.82rem;
+      }
+      .coin-count {
+        font-size: 0.82rem;
+      }
+      .level-badge {
+        height: 32px;
+        padding: 2px 8px;
+        font-size: 0.8rem;
+        gap: 4px;
+        letter-spacing: 0.2px;
+      }
+      .led-dot {
+        width: 7px;
+        height: 7px;
+      }
+      .hud-right-group {
+        gap: 4px;
+      }
+      .settings-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+      .settings-btn svg {
+        width: 16px;
+        height: 16px;
+      }
     }
 
     .hud-stats {
@@ -1015,6 +1078,7 @@
       width: var(--lane-w, 100%);
       min-width: var(--lane-w, 0);
       height: 100%;
+      min-height: var(--b-height, 140px);
       box-sizing: border-box;
       border-radius: 9px;
       border: 1.5px dashed rgba(148, 163, 184, 0.42);
@@ -1036,6 +1100,7 @@
       position: absolute;
       inset: 14px 0 0;
       height: auto;
+      min-height: 0;
       opacity: 0;
       animation: bayReveal 0.35s ease 0.42s forwards;
     }
@@ -1083,13 +1148,13 @@
       padding: 1px 5px;
       border-radius: 999px;
       background: var(--ded-color, #f59e0b);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      color: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.35);
+      color: var(--ded-text, #ffffff);
       font-size: 0.54rem;
       font-weight: 900;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
       z-index: 6;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+      text-shadow: none;
     }
 
     .lane-slot.sealed .dedicated-chip {
@@ -1362,28 +1427,79 @@
       display: block;
     }
 
-    /* 急件倒數紙箱（白色時鐘標示） */
+    @property --orbit-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes orbitSpin {
+      from { --orbit-angle: 0deg; }
+      to   { --orbit-angle: 360deg; }
+    }
+
+    /* 順時針圍圈閃動邊框（急件白色 / 危險品紅橙黃） */
+    .orbit-border {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 2.3px;
+      pointer-events: none;
+      z-index: 4;
+      background: conic-gradient(
+        from var(--orbit-angle, 0deg),
+        transparent 0deg,
+        transparent 185deg,
+        rgba(255, 255, 255, 0.38) 255deg,
+        #ffffff 330deg,
+        #ffffff 360deg
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75));
+      animation: orbitSpin 1.35s linear infinite;
+    }
+
+    /* 急件倒數紙箱（順時針白色圍閃 + 倒數與國家碼平滑輪替） */
     .parcel-box.express-parcel {
-      animation: expressBorderPulse 1.05s ease-in-out infinite;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 0 6px rgba(255, 255, 255, 0.25);
     }
 
-    @keyframes expressBorderPulse {
-      0%, 100% {
-        box-shadow:
-          inset 0 0 0 1.5px rgba(255, 255, 255, 0.72),
-          0 0 5px rgba(255, 255, 255, 0.32);
-      }
-      50% {
-        box-shadow:
-          inset 0 0 0 2.2px rgba(255, 255, 255, 1),
-          0 0 12px rgba(255, 255, 255, 0.9);
-      }
+    .parcel-box.express-parcel.urgent:not(.express-expired-anim) {
+      animation: hazardShakeMild 0.36s ease-in-out infinite;
     }
 
-    /* 急件標示：無底色透明文字，直接以 ⏰+倒數取代國家碼，完整露出紙箱底色 */
-    .express-code {
+    .parcel-box.express-parcel.critical:not(.express-expired-anim) {
+      animation: hazardShakeCritical 0.2s linear infinite;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+        0 0 16px rgba(255, 255, 255, 0.85),
+        0 0 8px rgba(248, 113, 113, 0.9);
+    }
+
+    .parcel-box.express-parcel.urgent .orbit-border {
+      animation-duration: 0.65s;
+    }
+
+    .parcel-box.express-parcel.critical .orbit-border {
+      animation-duration: 0.42s;
+    }
+
+    .express-swap {
       position: relative;
       z-index: 3;
+      display: inline-grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .express-code,
+    .express-country {
+      grid-area: 1 / 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1400,12 +1516,34 @@
       pointer-events: none;
     }
 
+    .express-code {
+      animation: expressSwapNum 2.8s ease-in-out infinite;
+    }
+
+    .express-country {
+      animation: expressSwapCountry 2.8s ease-in-out infinite;
+    }
+
+    @keyframes expressSwapNum {
+      0%, 38%, 100% { opacity: 1; }
+      50%, 86% { opacity: 0; }
+    }
+
+    @keyframes expressSwapCountry {
+      0%, 38%, 100% { opacity: 0; }
+      50%, 86% { opacity: 1; }
+    }
+
     .express-code.urgent {
-      animation: urgentPulse 0.65s ease-in-out infinite;
+      animation: urgentPulse 0.65s ease-in-out infinite, expressSwapNum 2.4s ease-in-out infinite;
       text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.75);
     }
 
-    /* 危險包裹（高對比黃黑警示斜紋 + 居中炸彈倒數，避免與紅色日本箱撞色） */
+    .express-country.urgent {
+      animation: expressSwapCountry 2.4s ease-in-out infinite;
+    }
+
+    /* 危險包裹（高對比黃黑警示斜紋 + 順時針紅橙黃圍閃 + 居中炸彈倒數） */
     .parcel-box.hazard-parcel {
       background: repeating-linear-gradient(
         -45deg,
@@ -1414,29 +1552,206 @@
         #18181b 7px,
         #18181b 14px
       );
-      border: 1.5px solid #fef08a;
+      border: 1.5px solid rgba(249, 115, 22, 0.65);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 0 10px rgba(250, 204, 21, 0.52);
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 0 8px rgba(239, 68, 68, 0.45);
       color: #ffffff;
-      animation: hazardBorderPulse 0.95s ease-in-out infinite;
     }
 
-    @keyframes hazardBorderPulse {
-      0%, 100% {
-        border-color: #f97316;
-        box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.75), 0 0 8px rgba(239, 68, 68, 0.45);
-      }
-      50% {
-        border-color: #ef4444;
-        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.95), 0 0 14px rgba(249, 115, 22, 0.95);
-      }
+    .parcel-box.hazard-parcel .orbit-border {
+      padding: 2.6px;
+      background: conic-gradient(
+        from var(--orbit-angle, 0deg),
+        transparent 0deg,
+        transparent 160deg,
+        rgba(239, 68, 68, 0.55) 235deg,
+        #f97316 300deg,
+        #fef08a 348deg,
+        #ffffff 360deg
+      );
+      animation: orbitSpin 1.05s linear infinite;
     }
 
     .parcel-box.hazard-parcel.urgent {
-      border-color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.9);
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
-      animation: urgentPulse 0.65s ease-in-out infinite;
+    }
+
+    .parcel-box.hazard-parcel.urgent:not(.hazard-exploding) {
+      animation: hazardShakeMild 0.36s ease-in-out infinite;
+    }
+
+    .parcel-box.hazard-parcel.critical:not(.hazard-exploding) {
+      animation: hazardShakeCritical 0.2s linear infinite;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.98), 0 0 6px rgba(250, 204, 21, 0.9);
+    }
+
+    .parcel-box.hazard-parcel.urgent .orbit-border {
+      animation-duration: 0.62s;
+    }
+
+    .parcel-box.hazard-parcel.critical .orbit-border {
+      animation-duration: 0.42s;
+    }
+
+    @keyframes hazardShakeMild {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-1.2px, 0.6px) rotate(-0.6deg); }
+      50% { transform: translate(1.2px, -0.6px) rotate(0.6deg); }
+      75% { transform: translate(-0.8px, -0.5px) rotate(-0.4deg); }
+    }
+
+    @keyframes hazardShakeCritical {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.02); }
+      20% { transform: translate(-2.4px, 1.2px) rotate(-1.6deg) scale(1.04); }
+      40% { transform: translate(2.4px, -1.2px) rotate(1.6deg) scale(1.01); }
+      60% { transform: translate(-2px, -1px) rotate(-1.2deg) scale(1.04); }
+      80% { transform: translate(2px, 1px) rotate(1.2deg) scale(1.02); }
+    }
+
+    /* 危險包裹引爆前「谷下谷下」聚焦動畫 + 爆火花特效 */
+    .board-wrapper.explosion-spotlight::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 6, 16, 0.56);
+      pointer-events: none;
+      z-index: 48;
+      animation: spotlightFadeIn 0.25s ease forwards;
+    }
+
+    @keyframes spotlightFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .lane-slot.exploding-lane {
+      position: relative;
+      z-index: 55 !important;
+    }
+
+    .parcel-box.hazard-exploding {
+      position: relative;
+      z-index: 60 !important;
+      border-color: #fef08a !important;
+      animation: hazardSwell 1.6s cubic-bezier(0.35, 0, 0.85, 0.45) forwards !important;
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.95), 0 0 42px rgba(239, 68, 68, 0.85) !important;
+    }
+
+    .parcel-box.hazard-exploding .orbit-border {
+      animation-duration: 0.24s !important;
+    }
+
+    .parcel-box.hazard-exploding.detonated {
+      animation: hazardDetonate 0.55s ease-out forwards !important;
+    }
+
+    @keyframes hazardSwell {
+      0%   { transform: scale(1) rotate(0deg); filter: brightness(1); }
+      15%  { transform: scale(1.12) rotate(-4deg); filter: brightness(1.18); }
+      28%  { transform: scale(1.06) rotate(4deg); filter: brightness(1.1); }
+      42%  { transform: scale(1.22) rotate(-6deg); filter: brightness(1.35); }
+      55%  { transform: scale(1.15) rotate(6deg); filter: brightness(1.25); }
+      68%  { transform: scale(1.3) rotate(-7deg); filter: brightness(1.55); }
+      80%  { transform: scale(1.24) rotate(8deg); filter: brightness(1.48); }
+      92%  { transform: scale(1.42) rotate(-5deg); filter: brightness(1.85); }
+      100% { transform: scale(1.52) rotate(0deg); filter: brightness(2.2); }
+    }
+
+    @keyframes hazardDetonate {
+      0%   { transform: scale(1.52); opacity: 1; filter: brightness(2.4); }
+      35%  { transform: scale(1.95); opacity: 0.9; filter: brightness(2.8) blur(1px); }
+      100% { transform: scale(2.35); opacity: 0; filter: brightness(1) blur(5px); }
+    }
+
+    .boom-shockwave {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 4px solid #fef08a;
+      box-shadow: 0 0 24px #f97316, inset 0 0 18px #ef4444;
+      pointer-events: none;
+      z-index: 65;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: shockwaveExpand 0.68s ease-out forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0%   { transform: translate(-50%, -50%) scale(0.4); opacity: 1; border-width: 6px; }
+      100% { transform: translate(-50%, -50%) scale(7.5); opacity: 0; border-width: 1px; }
+    }
+
+    .boom-emoji-burst {
+      position: fixed;
+      font-size: 3.1rem;
+      pointer-events: none;
+      z-index: 66;
+      transform: translate(-50%, -50%) scale(0.5);
+      filter: drop-shadow(0 0 16px rgba(249, 115, 22, 0.95));
+      animation: boomEmojiPop 0.95s ease-out forwards;
+    }
+
+    @keyframes boomEmojiPop {
+      0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+      22%  { transform: translate(-50%, -50%) scale(1.45); opacity: 1; }
+      65%  { transform: translate(-50%, -50%) scale(1.22); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.75); opacity: 0; }
+    }
+
+    .board-wrapper.board-shake {
+      animation: boardShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-8px, 5px, 0); }
+      30% { transform: translate3d(8px, -6px, 0); }
+      45% { transform: translate3d(-7px, -4px, 0); }
+      60% { transform: translate3d(6px, 5px, 0); }
+      75% { transform: translate3d(-4px, -2px, 0); }
+      90% { transform: translate3d(3px, 2px, 0); }
+    }
+
+    body.cutscene-freeze .hud,
+    body.cutscene-freeze .board-wrapper,
+    body.cutscene-freeze .dock {
+      pointer-events: none !important;
+    }
+
+    .parcel-box.express-expired-anim {
+      position: relative;
+      z-index: 60 !important;
+      box-shadow: 0 0 0 2px #ef4444, 0 0 22px rgba(239, 68, 68, 0.95) !important;
+      animation: expressExpiredShake 0.85s ease-in-out forwards !important;
+    }
+
+    @keyframes expressExpiredShake {
+      0%   { transform: scale(1) rotate(0deg); }
+      18%  { transform: scale(1.16) rotate(-6deg); }
+      36%  { transform: scale(1.12) rotate(6deg); }
+      54%  { transform: scale(1.24) rotate(-7deg); }
+      72%  { transform: scale(1.18) rotate(6deg); }
+      100% { transform: scale(1.26) rotate(0deg); }
+    }
+
+    .thumbsdown-burst {
+      position: fixed;
+      font-size: 2.85rem;
+      pointer-events: none;
+      z-index: 68;
+      transform: translate(-50%, -50%) scale(0.4);
+      filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.9));
+      animation: thumbsDownPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes thumbsDownPop {
+      0%   { transform: translate(-50%, -35%) scale(0.35) rotate(-14deg); opacity: 0; }
+      24%  { transform: translate(-50%, -65%) scale(1.32) rotate(8deg); opacity: 1; }
+      44%  { transform: translate(-50%, -60%) scale(1.15) rotate(-4deg); opacity: 1; }
+      78%  { transform: translate(-50%, -75%) scale(1.15) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-50%, -105%) scale(0.95) rotate(0deg); opacity: 0; }
     }
 
     .hazard-code {
@@ -1521,6 +1836,101 @@
       text-align: center;
       animation: none;
       color: rgba(203, 213, 225, 0.72);
+    }
+
+    /* 大危機左右兩邊垂直閃動警報跑馬燈 */
+    .crisis-side-marquee {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      z-index: 45;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(153, 27, 27, 0.88);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .crisis-side-marquee.left {
+      left: 0;
+      border-right: 2px solid rgba(250, 204, 21, 0.92);
+    }
+
+    .crisis-side-marquee.right {
+      right: 0;
+      border-left: 2px solid rgba(250, 204, 21, 0.92);
+    }
+
+    .crisis-side-marquee.active {
+      opacity: 1;
+      visibility: visible;
+      animation: crisisEdgeFlash 0.62s ease-in-out infinite;
+    }
+
+    .crisis-marquee-track {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      will-change: transform;
+    }
+
+    .crisis-side-marquee.left .crisis-marquee-track {
+      animation: crisisScrollDown 11s linear infinite;
+    }
+
+    .crisis-side-marquee.right .crisis-marquee-track {
+      animation: crisisScrollUp 11s linear infinite;
+    }
+
+    .crisis-marquee-seg {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      white-space: nowrap;
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #fef08a;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      padding: 12px 0;
+    }
+
+    @keyframes crisisEdgeFlash {
+      0%, 100% {
+        background: rgba(153, 27, 27, 0.92);
+        border-color: rgba(250, 204, 21, 0.96);
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+      }
+      50% {
+        background: rgba(69, 10, 10, 0.74);
+        border-color: rgba(248, 113, 113, 0.65);
+        box-shadow: 0 0 6px rgba(239, 68, 68, 0.25);
+      }
+    }
+
+    @keyframes crisisScrollDown {
+      0% { transform: translateY(-50%); }
+      100% { transform: translateY(0%); }
+    }
+
+    @keyframes crisisScrollUp {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(-50%); }
+    }
+
+    @media (max-width: 440px) {
+      .crisis-side-marquee {
+        width: 20px;
+      }
+      .crisis-marquee-seg {
+        font-size: 0.66rem;
+        letter-spacing: 0.1em;
+      }
     }
 
     @keyframes marqueeScroll {
@@ -2857,6 +3267,20 @@
       </div>
     </header>
 
+    <!-- 大危機左右垂直閃動跑馬燈 -->
+    <div class="crisis-side-marquee left" id="crisis-marquee-left" aria-hidden="true">
+      <div class="crisis-marquee-track">
+        <span class="crisis-marquee-seg"></span>
+        <span class="crisis-marquee-seg"></span>
+      </div>
+    </div>
+    <div class="crisis-side-marquee right" id="crisis-marquee-right" aria-hidden="true">
+      <div class="crisis-marquee-track">
+        <span class="crisis-marquee-seg"></span>
+        <span class="crisis-marquee-seg"></span>
+      </div>
+    </div>
+
     <!-- 遊戲主盤面 -->
     <main class="board-wrapper" id="board-wrapper">
       <div class="board-grid" id="board-grid"></div>
@@ -2910,7 +3334,7 @@
         <ul class="howto-list">
           <li>點擊貨櫃選取最頂端包裹，搬入同國籍包裹上方或空貨櫃；裝滿同國包裹即自動完成封櫃。</li>
           <li>共 200 關（每版 20 關），第 1 版 3 色起每版 +1 色，至第 6 版 8 色封頂，全 200 關均保證可免道具過關。</li>
-          <li>只有分錯國籍或放錯空長櫃／專用櫃才計失誤；撤銷、洗牌、加貨櫃每局上限各 <strong>3 次</strong>（價錢隨關卡遞增，第 101 關起指數飆升）；未通關中途重玩或轉關須付員工加班費。</li>
+          <li>只有分錯國籍或放錯空長櫃／專用櫃才計失誤；撤銷、洗牌、加貨櫃每局上限各 <strong>3 次</strong>（價錢隨關卡遞增，第 101 關起指數飆升）；重玩本關不另收費，並會沿用目前資金結餘繼續。</li>
           <li>資金達 <strong>$1B（十億）</strong> 榮獲「商業奇才」；<strong style="color:#fca5a5;">切勿虧蝕超過十億（-$1B）！</strong>否則中心將會按最後致命一擊登上報紙頭條！</li>
         </ul>
       </div>
@@ -2967,9 +3391,9 @@
             </div>
           </div>
           <div class="info-item">
-            <div class="info-icon" style="background:repeating-linear-gradient(-45deg,#dc2626 0 4px,#7f1d1d 4px 8px);border:1.5px solid #fca5a5;">💣</div>
+            <div class="info-icon" style="background:repeating-linear-gradient(-45deg,#facc15 0 4px,#1e293b 4px 8px);border:1.5px solid #fde047;">💣</div>
             <div class="info-text">
-              <strong>危險包裹（紅色炸彈標示 · 第 6 版起）</strong>
+              <strong>危險包裹（黃黑炸彈標示 · 第 6 版起）</strong>
               開局埋在貨櫃中下層，必須於倒數歸零前挖走上方包裹令它露頂，便會自動棄置進 🗑️ 垃圾桶；超時將引發郵件中心火警<strong>即時落敗</strong>！
             </div>
           </div>
@@ -3036,15 +3460,15 @@
   <div class="modal-backdrop" id="reset-confirm-modal" style="z-index: 160;">
     <div class="modal-card" style="max-width: 340px;">
       <div class="modal-header">
-        <div class="modal-title" id="reset-confirm-title">⏰ 員工加班工錢通知</div>
+        <div class="modal-title" id="reset-confirm-title">🔄 確認重玩本關？</div>
         <button class="close-btn" id="close-reset-confirm" aria-label="關閉">✕</button>
       </div>
       <p id="reset-confirm-desc" style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 16px;">
-        重新分揀本關需召回員工加班並扣除加班費。
+        確定要重玩本關嗎？盤面與道具次數將會重置，並沿用目前資金結餘繼續，不另收費用。
       </p>
       <div class="action-row" style="margin-bottom: 0;">
         <button class="btn-secondary" id="btn-cancel-reset">取消</button>
-        <button class="btn-primary" id="btn-confirm-reset">💸 支付加班費重玩</button>
+        <button class="btn-primary" id="btn-confirm-reset">🔄 確認重玩本關</button>
       </div>
     </div>
   </div>
@@ -3105,6 +3529,7 @@
         <div class="victory-breakdown" id="victory-breakdown"></div>
         <div class="victory-reward" id="victory-total-reward">💰 總計營運收益：+$2.6M</div>
         <div class="action-row">
+          <button class="btn-secondary" id="btn-replay-level">🔄 重玩這關</button>
           <button class="btn-primary" id="btn-next-level">我要加班 ➔</button>
         </div>
       </div>
@@ -3254,28 +3679,30 @@
        1. 國際包裹國家分類定義 (12 個國家：高對比貼紙底色 + 國旗 + 國際代碼)
        ------------------------------------------------------------------------- */
     const PARCEL_TYPES = {
-      cn: { name: '中國',   code: 'CN', flag: '🇨🇳', labelBg: '#dc2626', labelText: '#ffffff', hex: '#ef4444' },
-      de: { name: '德國',   code: 'DE', flag: '🇩🇪', labelBg: '#eab308', labelText: '#422006', hex: '#facc15' },
-      uk: { name: '英國',   code: 'UK', flag: '🇬🇧', labelBg: '#2563eb', labelText: '#ffffff', hex: '#3b82f6' },
+      cn: { name: '中國',   code: 'CN', flag: '🇨🇳', labelBg: '#dc2626', labelText: '#fde047', hex: '#ef4444' },
+      de: { name: '德國',   code: 'DE', flag: '🇩🇪', labelBg: '#eab308', labelText: '#b91c1c', hex: '#facc15' },
+      uk: { name: '英國',   code: 'GB', flag: '🇬🇧', labelBg: '#2563eb', labelText: '#ffffff', hex: '#3b82f6' },
       us: { name: '美國',   code: 'US', flag: '🇺🇸', labelBg: '#4f46e5', labelText: '#ffffff', hex: '#6366f1' },
-      fr: { name: '法國',   code: 'FR', flag: '🇫🇷', labelBg: '#db2777', labelText: '#ffffff', hex: '#ec4899' },
+      fr: { name: '法國',   code: 'FR', flag: '🇫🇷', labelBg: '#06b6d4', labelText: '#083344', hex: '#22d3ee' },
       kr: { name: '韓國',   code: 'KR', flag: '🇰🇷', labelBg: '#0284c7', labelText: '#ffffff', hex: '#0ea5e9' },
       au: { name: '澳洲',   code: 'AU', flag: '🇦🇺', labelBg: '#16a34a', labelText: '#ffffff', hex: '#22c55e' },
       ca: { name: '加拿大', code: 'CA', flag: '🇨🇦', labelBg: '#ea580c', labelText: '#ffffff', hex: '#f97316' },
       tw: { name: '台灣',   code: 'TW', flag: '🇹🇼', labelBg: '#0d9488', labelText: '#ffffff', hex: '#14b8a6' },
       sg: { name: '新加坡', code: 'SG', flag: '🇸🇬', labelBg: '#9333ea', labelText: '#ffffff', hex: '#a855f7' },
-      th: { name: '泰國',   code: 'TH', flag: '🇹🇭', labelBg: '#65a30d', labelText: '#ffffff', hex: '#84cc16' },
+      th: { name: '泰國',   code: 'TH', flag: '🇹🇭', labelBg: '#9333ea', labelText: '#ffffff', hex: '#a855f7' },
       it: { name: '意大利', code: 'IT', flag: '🇮🇹', labelBg: '#c026d3', labelText: '#ffffff', hex: '#d946ef' },
       hk: { name: '香港',   code: 'HK', flag: '🇭🇰', labelBg: '#e11d48', labelText: '#ffffff', hex: '#f43f5e' },
       ch: { name: '瑞士',   code: 'CH', flag: '🇨🇭', labelBg: '#f8fafc', labelText: '#0f172a', hex: '#ffffff' },
       nl: { name: '荷蘭',   code: 'NL', flag: '🇳🇱', labelBg: '#f59e0b', labelText: '#451a03', hex: '#fbbf24' },
-      jp: { name: '日本',   code: 'JP', flag: '🇯🇵', labelBg: '#06b6d4', labelText: '#083344', hex: '#22d3ee' },
-      br: { name: '巴西',   code: 'BR', flag: '🇧🇷', labelBg: '#15803d', labelText: '#ffffff', hex: '#22c55e' },
+      jp: { name: '日本',   code: 'JP', flag: '🇯🇵', labelBg: '#f8fafc', labelText: '#b91c1c', hex: '#ffffff' },
+      br: { name: '巴西',   code: 'BR', flag: '🇧🇷', labelBg: '#16a34a', labelText: '#ffffff', hex: '#22c55e' },
+      in: { name: '印度',   code: 'IN', flag: '🇮🇳', labelBg: '#ea580c', labelText: '#ffffff', hex: '#f97316' },
+      ar: { name: '阿根廷', code: 'AR', flag: '🇦🇷', labelBg: '#06b6d4', labelText: '#083344', hex: '#22d3ee' },
       mx: { name: '墨西哥', code: 'MX', flag: '🇲🇽', labelBg: '#92400e', labelText: '#ffffff', hex: '#b45309' }
     };
 
-    // 精選 8 種高對比度國家色（紅、黃、藍、綠、紫、橙、青、粉），避免撞色
-    const PARCEL_KEYS = ['cn', 'de', 'uk', 'au', 'sg', 'ca', 'jp', 'fr'];
+    // 精選 8 種高對比度國家色（紅、黃、藍、綠、紫、橙、白、青），避免撞色
+    const PARCEL_KEYS = ['cn', 'de', 'uk', 'br', 'th', 'in', 'jp', 'ar'];
 
     /* -------------------------------------------------------------------------
        2. Web Audio API 物流分揀合成音效 (零外部音檔)
@@ -3289,6 +3716,7 @@
       // 輕鬆背景音樂狀態 (Web Audio 柔和電鋼琴 + 馬林巴)
       let bgmMasterGain = null;
       let bgmFilter = null;
+      let crisisNoiseBuf = null;
       let bgmTimer = null;
       let bgmStep = 0;
       let bgmRunning = false;
@@ -3317,10 +3745,18 @@
             bgmFilter.Q.value = 0.6;
 
             bgmMasterGain = ctx.createGain();
-            bgmMasterGain.gain.value = bgmEnabled ? 0.2 : 0.0001;
+            bgmMasterGain.gain.value = bgmEnabled ? 0.46 : 0.0001;
 
             bgmFilter.connect(bgmMasterGain);
             bgmMasterGain.connect(ctx.destination);
+
+            // 預建短白噪音緩衝區供大危機節拍（軍鼓／Hi-hat）使用
+            const nLen = Math.floor(ctx.sampleRate * 0.12);
+            crisisNoiseBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+            const nData = crisisNoiseBuf.getChannelData(0);
+            for (let i = 0; i < nLen; i++) {
+              nData[i] = Math.random() * 2 - 1;
+            }
           }
         }
         if (ctx && ctx.state === 'suspended') {
@@ -3341,7 +3777,7 @@
           osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
         }
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.linearRampToValueAtTime(Math.min(0.55, gainVal * 2.0), now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -3349,14 +3785,109 @@
         osc.stop(now + duration + 0.02);
       }
 
-      // 柔和電鋼琴 / 馬林巴音符（送入 bgmFilter 保持輕柔不刺耳）
-      function playBgmNote(freq, duration, peakGain, wave = 'sine', attack = 0.04, delay = 0) {
+      // 動態偵測危機等級（0 正常 / 1 輕微走音 / 2 嚴重走音＋緊迫節拍）
+      function getBgmCrisisLevel() {
+        if (typeof getCrisisStatus === 'function') {
+          return getCrisisStatus().level;
+        }
+        return 0;
+      }
+
+      // 大危機專用緊迫節拍（心跳大鼓 / 軍鼓邊擊 / 倒數滴答 Hi-Hat）
+      function playCrisisKick(gainVal = 0.44) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(128, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.13);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(bgmMasterGain);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      function playCrisisSnare(gainVal = 0.24) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime;
+        // 鼓腔短擊
+        const body = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        body.type = 'triangle';
+        body.frequency.setValueAtTime(215, now);
+        body.frequency.exponentialRampToValueAtTime(105, now + 0.07);
+        bGain.gain.setValueAtTime(gainVal * 0.75, now);
+        bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        body.connect(bGain);
+        bGain.connect(bgmMasterGain);
+        body.start(now);
+        body.stop(now + 0.1);
+        // 砂響噪音
+        if (crisisNoiseBuf) {
+          const srcNode = ctx.createBufferSource();
+          srcNode.buffer = crisisNoiseBuf;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 1800;
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(gainVal * 0.9, now);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+          srcNode.connect(hp);
+          hp.connect(nGain);
+          nGain.connect(bgmMasterGain);
+          srcNode.start(now);
+          srcNode.stop(now + 0.095);
+        }
+      }
+
+      function playCrisisHat(gainVal = 0.14) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled || !crisisNoiseBuf) return;
+        const now = ctx.currentTime;
+        const srcNode = ctx.createBufferSource();
+        srcNode.buffer = crisisNoiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 7200;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+        srcNode.connect(hp);
+        hp.connect(gain);
+        gain.connect(bgmMasterGain);
+        srcNode.start(now);
+        srcNode.stop(now + 0.04);
+      }
+
+      // 柔和電鋼琴 / 馬林巴音符（送入 bgmFilter，危機時自動加入搞笑走音與飄音）
+      function playBgmNote(freq, duration, peakGain, wave = 'sine', attack = 0.04, delay = 0, crisisLevel = 0, isMelody = false) {
         if (!ctx || !bgmFilter || !bgmEnabled) return;
         const now = ctx.currentTime + delay;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = wave;
-        osc.frequency.setValueAtTime(freq, now);
+        let startFreq = freq;
+        if (crisisLevel === 1) {
+          // 輕微走音（約 ±14~26 cents，微飄）
+          const cents = (Math.random() * 2 - 1) * (isMelody ? 26 : 14);
+          startFreq = freq * Math.pow(2, cents / 1200);
+        } else if (crisisLevel >= 2) {
+          // 嚴重走音（約 ±40~85 cents，主旋律偶爾大走半音兼尾音向下滑！）
+          const extraSour = isMelody && Math.random() < 0.35 ? (Math.random() < 0.5 ? -85 : 75) : 0;
+          const cents = (Math.random() * 2 - 1) * (isMelody ? 55 : 32) + extraSour;
+          startFreq = freq * Math.pow(2, cents / 1200);
+        }
+        osc.frequency.setValueAtTime(startFreq, now);
+        if (crisisLevel >= 2) {
+          // 錄音帶絞帶式尾音滑走
+          const droop = startFreq * (Math.random() < 0.5 ? 0.968 : 1.028);
+          osc.frequency.exponentialRampToValueAtTime(droop, now + Math.min(duration, 0.7));
+        } else if (crisisLevel === 1 && isMelody) {
+          osc.frequency.exponentialRampToValueAtTime(startFreq * 0.99, now + Math.min(duration, 0.5));
+        }
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(peakGain, now + attack);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
@@ -3366,59 +3897,215 @@
         osc.stop(now + duration + 0.04);
       }
 
-      // 8 小節（64 個八分音符）輕鬆 Lo-Fi 進行：Fmaj7 -> Em7 -> Dm7 -> Cmaj7 -> Am7 -> Dm7 -> G9sus4 -> Cmaj7
-      const BGM_CHORDS = [
-        { bass: 174.61, pad: [261.63, 329.63, 440.00] }, // Fmaj7
-        { bass: 164.81, pad: [246.94, 293.66, 392.00] }, // Em7
-        { bass: 146.83, pad: [261.63, 349.23, 440.00] }, // Dm7
-        { bass: 130.81, pad: [246.94, 329.63, 392.00] }, // Cmaj7
-        { bass: 110.00, pad: [261.63, 329.63, 392.00] }, // Am7
-        { bass: 146.83, pad: [261.63, 349.23, 440.00] }, // Dm7
-        { bass: 196.00, pad: [261.63, 329.63, 392.00] }, // G9sus4
-        { bass: 130.81, pad: [261.63, 329.63, 493.88] }  // Cmaj7
+      // 5 首風格各異的柔和電鋼琴／馬林巴 Lo-Fi 背景音樂（每首循環 2 次後自動無縫接下一首）
+      const BGM_TRACKS = [
+        {
+          // 1. 晨間分揀（原版 C 大調 Lo-Fi）
+          name: '晨間分揀',
+          stepMs: 350,
+          padWave: 'triangle',
+          melWave: 'sine',
+          offbeat: 4,
+          chords: [
+            { bass: 174.61, pad: [261.63, 329.63, 440.00] }, // Fmaj7
+            { bass: 164.81, pad: [246.94, 293.66, 392.00] }, // Em7
+            { bass: 146.83, pad: [261.63, 349.23, 440.00] }, // Dm7
+            { bass: 130.81, pad: [246.94, 329.63, 392.00] }, // Cmaj7
+            { bass: 110.00, pad: [261.63, 329.63, 392.00] }, // Am7
+            { bass: 146.83, pad: [261.63, 349.23, 440.00] }, // Dm7
+            { bass: 196.00, pad: [261.63, 329.63, 392.00] }, // G9sus4
+            { bass: 130.81, pad: [261.63, 329.63, 493.88] }  // Cmaj7
+          ],
+          melody: [
+            523.25, null, 659.25, null, 587.33, null, 523.25, 440.00,
+            392.00, null, null,   493.88, 523.25, null, 440.00, null,
+            349.23, null, 440.00, null, 523.25, null, 587.33, 523.25,
+            392.00, null, 329.63, null, null,   null, 440.00, null,
+            523.25, null, 659.25, 783.99, 659.25, null, 523.25, null,
+            587.33, null, 523.25, null, 440.00, null, 392.00, null,
+            440.00, null, 523.25, null, 587.33, null, 493.88, null,
+            523.25, null, null,   392.00, 329.63, null, null,   null
+          ]
+        },
+        {
+          // 2. 午後咖啡廳（G 大調輕快波薩感）
+          name: '午後咖啡廳',
+          stepMs: 340,
+          padWave: 'triangle',
+          melWave: 'sine',
+          offbeat: 3,
+          chords: [
+            { bass: 130.81, pad: [246.94, 329.63, 392.00] }, // Cmaj7
+            { bass: 123.47, pad: [246.94, 293.66, 369.99] }, // Bm7
+            { bass: 110.00, pad: [261.63, 329.63, 392.00] }, // Am7
+            { bass: 196.00, pad: [246.94, 293.66, 369.99] }, // Gmaj7
+            { bass: 164.81, pad: [246.94, 293.66, 392.00] }, // Em7
+            { bass: 110.00, pad: [261.63, 329.63, 392.00] }, // Am7
+            { bass: 146.83, pad: [261.63, 329.63, 392.00] }, // D9sus4
+            { bass: 196.00, pad: [246.94, 293.66, 392.00] }  // Gmaj7
+          ],
+          melody: [
+            587.33, null, 659.25, null, 783.99, null, 659.25, null,
+            587.33, null, 493.88, null, 587.33, 659.25, null, null,
+            523.25, null, 587.33, null, 659.25, null, 587.33, 523.25,
+            493.88, null, 392.00, null, null,   null, 493.88, null,
+            659.25, null, 783.99, 880.00, 783.99, null, 659.25, null,
+            587.33, null, 523.25, null, 493.88, null, 440.00, null,
+            493.88, null, 587.33, null, 659.25, null, 587.33, 493.88,
+            392.00, null, null,   493.88, 587.33, null, null,   null
+          ]
+        },
+        {
+          // 3. 雨夜加班（A 小調慵懶夜色 Lo-Fi）
+          name: '雨夜加班',
+          stepMs: 380,
+          padWave: 'sine',
+          melWave: 'triangle',
+          offbeat: 4,
+          chords: [
+            { bass: 110.00, pad: [246.94, 261.63, 329.63] }, // Am9
+            { bass: 174.61, pad: [261.63, 329.63, 440.00] }, // Fmaj7
+            { bass: 146.83, pad: [261.63, 329.63, 349.23] }, // Dm9
+            { bass: 164.81, pad: [246.94, 293.66, 329.63] }, // Em7
+            { bass: 110.00, pad: [246.94, 261.63, 392.00] }, // Am9
+            { bass: 196.00, pad: [246.94, 329.63, 392.00] }, // G6
+            { bass: 174.61, pad: [261.63, 329.63, 440.00] }, // Fmaj7
+            { bass: 164.81, pad: [246.94, 293.66, 392.00] }  // Em7
+          ],
+          melody: [
+            659.25, null, null,   523.25, 493.88, null, 440.00, null,
+            523.25, null, 440.00, null,   392.00, null, null,   null,
+            587.33, null, 523.25, null,   440.00, null, 493.88, 523.25,
+            493.88, null, null,   392.00, 329.63, null, null,   null,
+            659.25, null, 783.99, null,   659.25, 587.33, 523.25, null,
+            587.33, null, 493.88, null,   392.00, null, 440.00, null,
+            523.25, null, 493.88, null,   440.00, null, 392.00, null,
+            440.00, null, null,   329.63, null,   null, null,   null
+          ]
+        },
+        {
+          // 4. 港口微風（F 大調輕盈漫步）
+          name: '港口微風',
+          stepMs: 330,
+          padWave: 'triangle',
+          melWave: 'sine',
+          offbeat: 4,
+          chords: [
+            { bass: 116.54, pad: [220.00, 293.66, 349.23] }, // Bbmaj7
+            { bass: 110.00, pad: [261.63, 329.63, 392.00] }, // Am7
+            { bass: 196.00, pad: [233.08, 293.66, 349.23] }, // Gm7
+            { bass: 174.61, pad: [261.63, 329.63, 440.00] }, // Fmaj7
+            { bass: 146.83, pad: [261.63, 349.23, 440.00] }, // Dm7
+            { bass: 196.00, pad: [233.08, 293.66, 349.23] }, // Gm7
+            { bass: 130.81, pad: [233.08, 293.66, 349.23] }, // C9sus4
+            { bass: 174.61, pad: [261.63, 329.63, 440.00] }  // Fmaj7
+          ],
+          melody: [
+            587.33, null, 698.46, null, 659.25, null, 587.33, 523.25,
+            523.25, null, 440.00, null, 523.25, null, 587.33, null,
+            466.16, null, 523.25, null, 587.33, null, 698.46, 587.33,
+            523.25, null, 440.00, null, null,   null, 523.25, null,
+            698.46, null, 783.99, 880.00, 783.99, null, 698.46, null,
+            587.33, null, 523.25, null, 466.16, null, 440.00, null,
+            523.25, null, 587.33, null, 698.46, null, 659.25, null,
+            698.46, null, null,   523.25, 440.00, null, null,   null
+          ]
+        },
+        {
+          // 5. 星光通宵班（D 大調音樂盒暖光）
+          name: '星光通宵班',
+          stepMs: 360,
+          padWave: 'triangle',
+          melWave: 'sine',
+          offbeat: 3,
+          chords: [
+            { bass: 196.00, pad: [246.94, 293.66, 369.99] }, // Gmaj7
+            { bass: 185.00, pad: [220.00, 277.18, 329.63] }, // F#m7
+            { bass: 164.81, pad: [246.94, 293.66, 392.00] }, // Em7
+            { bass: 146.83, pad: [220.00, 277.18, 369.99] }, // Dmaj7
+            { bass: 123.47, pad: [246.94, 293.66, 369.99] }, // Bm7
+            { bass: 164.81, pad: [246.94, 293.66, 392.00] }, // Em7
+            { bass: 110.00, pad: [246.94, 293.66, 392.00] }, // A9sus4
+            { bass: 146.83, pad: [220.00, 277.18, 369.99] }  // Dmaj7
+          ],
+          melody: [
+            587.33, null, 739.99, null, 659.25, null, 587.33, null,
+            554.37, null, 493.88, null, 554.37, 587.33, null, null,
+            493.88, null, 587.33, null, 659.25, null, 739.99, 659.25,
+            587.33, null, 440.00, null, null,   null, 493.88, null,
+            587.33, null, 739.99, 880.00, 739.99, null, 659.25, null,
+            587.33, null, 493.88, null, 440.00, null, 493.88, null,
+            554.37, null, 587.33, null, 659.25, null, 739.99, null,
+            587.33, null, null,   440.00, 369.99, null, null,   null
+          ]
+        }
       ];
 
-      // 輕盈五聲音階主旋律（每小節 8 步，null 為休止留白）
-      const BGM_MELODY = [
-        523.25, null, 659.25, null, 587.33, null, 523.25, 440.00,
-        392.00, null, null,   493.88, 523.25, null, 440.00, null,
-        349.23, null, 440.00, null, 523.25, null, 587.33, 523.25,
-        392.00, null, 329.63, null, null,   null, 440.00, null,
-        523.25, null, 659.25, 783.99, 659.25, null, 523.25, null,
-        587.33, null, 523.25, null, 440.00, null, 392.00, null,
-        440.00, null, 523.25, null, 587.33, null, 493.88, null,
-        523.25, null, null,   392.00, 329.63, null, null,   null
-      ];
+      let bgmTrackIdx = 0;
+      let bgmTrackLoop = 0;
+      const BGM_LOOPS_PER_TRACK = 2; // 每首播 2 輪（約 42–48 秒）後自動切下一首，5 首無限循環
 
       function tickBgm() {
-        if (!bgmEnabled || !bgmRunning || document.hidden) return;
-        init();
-        if (!ctx || ctx.state !== 'running') return;
+        if (!bgmEnabled || !bgmRunning) return;
+        const track = BGM_TRACKS[bgmTrackIdx];
+        if (!document.hidden) {
+          init();
+          if (ctx && ctx.state === 'running') {
+            const step = bgmStep % 64;
+            const bar = Math.floor(step / 8);
+            const beatInBar = step % 8;
+            const chord = track.chords[bar];
+            const crisisLevel = getBgmCrisisLevel();
 
-        const step = bgmStep % 64;
-        const bar = Math.floor(step / 8);
-        const beatInBar = step % 8;
-        const chord = BGM_CHORDS[bar];
+            // 每小節第 1 拍彈暖和和弦與低音（危機時微微走音）
+            if (beatInBar === 0) {
+              playBgmNote(chord.bass, 2.6, 0.22, 'sine', 0.08, 0, crisisLevel, false);
+              chord.pad.forEach((f, idx) => {
+                playBgmNote(f, 2.5, 0.092, track.padWave, 0.12, idx * 0.035, crisisLevel, false);
+              });
+            } else if (beatInBar === track.offbeat) {
+              // 中段輕輕補一粒柔和伴奏音
+              playBgmNote(chord.pad[1], 1.2, 0.062, 'sine', 0.05, 0, crisisLevel, false);
+            }
 
-        // 每小節第 1 拍彈暖和和弦與低音
-        if (beatInBar === 0) {
-          playBgmNote(chord.bass, 2.6, 0.22, 'sine', 0.08);
-          chord.pad.forEach((f, idx) => {
-            playBgmNote(f, 2.5, 0.095, 'triangle', 0.12, idx * 0.035);
-          });
-        } else if (beatInBar === 4) {
-          // 第 3 拍輕輕補一粒柔和伴奏音
-          playBgmNote(chord.pad[1], 1.2, 0.065, 'sine', 0.05);
+            // 主旋律馬林巴輕點（嚴重危機時大走音＋飄音）
+            const mel = track.melody[step];
+            if (mel) {
+              playBgmNote(mel, 0.62, 0.118, track.melWave, 0.015, 0, crisisLevel, true);
+              playBgmNote(mel * 2, 0.22, 0.024, 'sine', 0.01, 0, crisisLevel, true);
+            }
+
+            // 大危機時加入緊迫節拍（大鼓＋切分心跳＋軍鼓＋倒數滴答 Hi-Hat）
+            if (crisisLevel >= 2) {
+              if (beatInBar === 0 || beatInBar === 4) {
+                playCrisisKick(0.48);
+              } else if (beatInBar === 3) {
+                playCrisisKick(0.28);
+              }
+              if (beatInBar === 2 || beatInBar === 6) {
+                playCrisisSnare(0.24);
+              }
+              if (beatInBar % 2 === 1) {
+                playCrisisHat(0.14);
+              }
+            }
+
+            bgmStep++;
+            if (bgmStep >= 64) {
+              bgmStep = 0;
+              bgmTrackLoop++;
+              if (bgmTrackLoop >= BGM_LOOPS_PER_TRACK) {
+                bgmTrackLoop = 0;
+                bgmTrackIdx = (bgmTrackIdx + 1) % BGM_TRACKS.length;
+              }
+            }
+          }
         }
-
-        // 主旋律馬林巴輕點
-        const mel = BGM_MELODY[step];
-        if (mel) {
-          playBgmNote(mel, 0.62, 0.12, 'sine', 0.015);
-          playBgmNote(mel * 2, 0.22, 0.025, 'sine', 0.01);
+        if (bgmRunning) {
+          const crisis = getBgmCrisisLevel();
+          const tempoScale = crisis >= 2 ? 0.86 : (crisis === 1 ? 0.94 : 1);
+          bgmTimer = setTimeout(tickBgm, Math.round(BGM_TRACKS[bgmTrackIdx].stepMs * tempoScale));
         }
-
-        bgmStep = (bgmStep + 1) % 64;
       }
 
       function startBgm() {
@@ -3426,18 +4113,17 @@
         init();
         if (bgmMasterGain && ctx) {
           bgmMasterGain.gain.cancelScheduledValues(ctx.currentTime);
-          bgmMasterGain.gain.setTargetAtTime(0.2, ctx.currentTime, 0.08);
+          bgmMasterGain.gain.setTargetAtTime(0.46, ctx.currentTime, 0.08);
         }
         if (bgmRunning) return;
         bgmRunning = true;
         tickBgm();
-        bgmTimer = setInterval(tickBgm, 350); // 約 86 BPM 八分音符
       }
 
       function stopBgm() {
         bgmRunning = false;
         if (bgmTimer) {
-          clearInterval(bgmTimer);
+          clearTimeout(bgmTimer);
           bgmTimer = null;
         }
         if (bgmMasterGain && ctx) {
@@ -3557,9 +4243,20 @@
       { id: 'bankrupt_shuffle',  icon: '🔀', title: '狂按洗牌倒閉', desc: '狂按洗牌救場失敗蝕滿十億',               hint: '提示：運氣不好時，不斷重洗真的能翻身嗎？' },
       { id: 'bankrupt_add',      icon: '➕', title: '豪擲加櫃倒閉', desc: '加開空貨櫃終至蝕滿十億',                 hint: '提示：空間不夠就盲目擴建，小心資金先撐不住。' },
       { id: 'bankrupt_fire',     icon: '🧯', title: '火警罰款倒閉', desc: '火警善後罰款蝕滿十億',                   hint: '提示：一場意外後的善後帳單，或會壓垮最後防線。' },
-      { id: 'bankrupt_overtime', icon: '👷', title: '加班工錢倒閉', desc: '狂召員工加班重玩蝕滿十億',               hint: '提示：反覆召回員工重頭再來，工錢可是會算清的。' },
       { id: 'fire_hazard',       icon: '🔥', title: '郵件中心大火', desc: '危險包裹倒數歸零引爆火警',               hint: '提示：高危物品倒數歸零前，千萬別忘記垃圾桶。' },
       { id: 'milestone_1b',      icon: '👑', title: '商業奇才特刊', desc: '公司資金首次突破十億大關',               hint: '提示：從巨額赤字起步，傳說有人能賺破天文數字。' },
+      { id: 'tier_1to5_clear',   icon: '🌟', title: '頭五版全通關', desc: '完成第 1–5 版全部 100 關',              hint: '提示：完成前半程第 1 至 100 關的所有班次。' },
+      { id: 'tier_1to5_perfect', icon: '🏅', title: '頭五版全完美', desc: '第 1–5 版 100 關全數完美通關',          hint: '提示：若能在前 100 關毫髮無損、零道具零失誤……' },
+      { id: 'tier_6_clear',      icon: '💣', title: '第六版全通關', desc: '完成第 6 版全部 20 關（101-120）',       hint: '提示：安全渡過危險包裹初登場的第 6 版。' },
+      { id: 'tier_6_perfect',    icon: '🧨', title: '第六版全完美', desc: '第 6 版 20 關全數完美通關',              hint: '提示：零火警零失誤拆解第 6 版全部危險品。' },
+      { id: 'tier_7_clear',      icon: '🚚', title: '第七版全通關', desc: '完成第 7 版全部 20 關（121-140）',       hint: '提示：頂住雙重倒數壓力，完成第 7 版全部班次。' },
+      { id: 'tier_7_perfect',    icon: '⚡', title: '第七版全完美', desc: '第 7 版 20 關全數完美通關',              hint: '提示：在第 7 版毫髮無損地完成所有高難度班次。' },
+      { id: 'tier_8_clear',      icon: '🔥', title: '第八版全通關', desc: '完成第 8 版全部 20 關（141-160）',       hint: '提示：征服八國混戰與重重急件的第 8 版。' },
+      { id: 'tier_8_perfect',    icon: '💎', title: '第八版全完美', desc: '第 8 版 20 關全數完美通關',              hint: '提示：零失誤零罰款通關第 8 版全數 20 關。' },
+      { id: 'tier_9_clear',      icon: '🛡️', title: '第九版全通關', desc: '完成第 9 版全部 20 關（161-180）',       hint: '提示：挺過接近極限壓力的第 9 版全部班次。' },
+      { id: 'tier_9_perfect',    icon: '🏆', title: '第九版全完美', desc: '第 9 版 20 關全數完美通關',              hint: '提示：以完美戰績征服第 9 版所有危機。' },
+      { id: 'tier_10_clear',     icon: '🎯', title: '第十版全通關', desc: '完成第 10 版全部 20 關（181-200）',      hint: '提示：攻克容錯率極低的終極第 10 版全部班次。' },
+      { id: 'tier_10_perfect',   icon: '👑', title: '第十版全完美', desc: '第 10 版 20 關全數完美通關',             hint: '提示：在終極地獄第 10 版創下零失誤神話！' },
       { id: 'good_all_clear',    icon: '🎉', title: '全通關特刊',   desc: '全部員工同心協力渡過難關（200關全通）',   hint: '提示：堅持走完所有班次，見證團隊奇蹟的一刻。' },
       { id: 'good_all_perfect',  icon: '🤖', title: '全完美特刊',   desc: '懷疑秘密引入AI機械人救亡??（200關完美）', hint: '提示：若能全數班次毫髮無損……坊間將流出神秘傳聞。' }
     ];
@@ -3603,6 +4300,22 @@
         }
       }
       return { cleared, perfect };
+    }
+
+    function countRangeClearedStatus(start, end) {
+      let cleared = 0;
+      let perfect = 0;
+      const map = state.clearedLevels || {};
+      for (let i = start; i <= end; i++) {
+        const st = map[String(i)];
+        if (st === 'perfect') {
+          cleared++;
+          perfect++;
+        } else if (st === 'clear') {
+          cleared++;
+        }
+      }
+      return { cleared, perfect, total: end - start + 1 };
     }
 
     function openGoodEndingModal(kind) {
@@ -3671,6 +4384,45 @@
         if (quoteEl) quoteEl.innerHTML = '無論經歷過多少次赤字、加班與火警，你終究完成全部 200 關！<br>報社已為分揀中心印好榮耀頭條號外，快來看看！';
         if (balEl) balEl.textContent = '達成紀錄：200 / 200 關全通關';
         if (btnEl) btnEl.textContent = '📰 翻開全通關號外報紙';
+      } else if (newsId === 'tier_1to5_clear' || newsId === 'tier_1to5_perfect') {
+        const isPerfect = newsId === 'tier_1to5_perfect';
+        if (isPerfect) {
+          if (starsEl) starsEl.textContent = '🏅👑✨';
+          if (ribbonEl) ribbonEl.textContent = '👑 里程碑達成：頭五版（1-100 關）全完美 👑';
+          if (titleEl) titleEl.textContent = '前百關神級零失誤制霸！';
+          if (quoteEl) quoteEl.innerHTML = '第 1 至 5 版全數 100 關零道具、零失誤、零罰款、零火警！<br>這份半程完美紀錄已永久收錄至號外收藏圖鑑！';
+          if (balEl) balEl.textContent = '達成紀錄：100 / 100 關完美通關';
+          if (btnEl) btnEl.textContent = '📰 翻開頭五版全完美特刊';
+        } else {
+          if (starsEl) starsEl.textContent = '🌟🎉📦';
+          if (ribbonEl) ribbonEl.textContent = '🎉 里程碑達成：頭五版（1-100 關）全通關 🎉';
+          if (titleEl) titleEl.textContent = '恭喜突破前半程 100 關大關！';
+          if (quoteEl) quoteEl.innerHTML = '你已順利完成第 1 至 5 版全部 100 個分揀班次！<br>接下來第 6–10 版將迎來危險包裹，準備好挑戰吧！';
+          if (balEl) balEl.textContent = '達成紀錄：100 / 100 關全通關';
+          if (btnEl) btnEl.textContent = '📰 翻開頭五版通關特刊';
+        }
+      } else if (/^tier_(6|7|8|9|10)_(clear|perfect)$/.test(newsId)) {
+        const m = newsId.match(/^tier_(6|7|8|9|10)_(clear|perfect)$/);
+        const tier = Number(m[1]);
+        const isPerfect = m[2] === 'perfect';
+        const range = `${(tier - 1) * 20 + 1}-${tier * 20}`;
+        const clearIcons = ['💣🎉🧯', '🚚🎉⚡', '🔥🎉💪', '🛡️🎉🔥', '🎯🎉🏁'];
+        const perfIcons  = ['🧨👑💥', '⚡👑🚚', '💎👑🔥', '🏆👑🛡️', '👑🚀🎯'];
+        if (isPerfect) {
+          if (starsEl) starsEl.textContent = perfIcons[tier - 6];
+          if (ribbonEl) ribbonEl.textContent = `👑 里程碑達成：第 ${tier} 版全完美通關 👑`;
+          if (titleEl) titleEl.textContent = `第 ${tier} 版零失誤全制霸！`;
+          if (quoteEl) quoteEl.innerHTML = `第 ${tier} 版（第 ${range} 關）全數 20 關零道具、零失誤、零罰款、零火警！<br>高難度完美紀錄已永久收錄至號外收藏圖鑑！`;
+          if (balEl) balEl.textContent = `達成紀錄：第 ${tier} 版 20 / 20 關完美通關`;
+          if (btnEl) btnEl.textContent = `📰 翻開第 ${tier} 版全完美特刊`;
+        } else {
+          if (starsEl) starsEl.textContent = clearIcons[tier - 6];
+          if (ribbonEl) ribbonEl.textContent = `🎉 里程碑達成：第 ${tier} 版全通關 🎉`;
+          if (titleEl) titleEl.textContent = `恭喜攻克第 ${tier} 版全部 20 關！`;
+          if (quoteEl) quoteEl.innerHTML = `你已成功闖過高難度第 ${tier} 版（第 ${range} 關）所有班次！<br>報社已印製紀念號外，快來翻閱！`;
+          if (balEl) balEl.textContent = `達成紀錄：第 ${tier} 版 20 / 20 關全通關`;
+          if (btnEl) btnEl.textContent = `📰 翻開第 ${tier} 版通關特刊`;
+        }
       } else {
         if (starsEl) starsEl.textContent = '🏆👑💼';
         if (ribbonEl) ribbonEl.textContent = '🎉 資產突破十億（$1B）大關 🎉';
@@ -3706,8 +4458,33 @@
     }
 
     function checkGoodEndingArchives(showPopup = false) {
-      const { cleared, perfect } = countClearedStatus();
       const archive = loadNewsArchive();
+      // 檢查頭五版（1–100 關合併）通關與完美通關里程碑
+      const firstHalf = countRangeClearedStatus(1, 100);
+      const fhClearNow = firstHalf.cleared >= 100 && !archive.tier_1to5_clear;
+      const fhPerfNow = firstHalf.perfect >= 100 && !archive.tier_1to5_perfect;
+      if (fhClearNow) unlockNewsArchive('tier_1to5_clear');
+      if (fhPerfNow) unlockNewsArchive('tier_1to5_perfect');
+      if (showPopup) {
+        if (fhClearNow) queueAchievementCelebration('tier_1to5_clear');
+        if (fhPerfNow) queueAchievementCelebration('tier_1to5_perfect');
+      }
+
+      // 檢查後五版（第 6–10 版）每版獨立通關與完美通關里程碑
+      for (let t = 6; t <= 10; t++) {
+        const ts = countRangeClearedStatus((t - 1) * 20 + 1, t * 20);
+        const cId = `tier_${t}_clear`;
+        const pId = `tier_${t}_perfect`;
+        const cNow = ts.cleared >= 20 && !archive[cId];
+        const pNow = ts.perfect >= 20 && !archive[pId];
+        if (cNow) unlockNewsArchive(cId);
+        if (pNow) unlockNewsArchive(pId);
+        if (showPopup) {
+          if (cNow) queueAchievementCelebration(cId);
+          if (pNow) queueAchievementCelebration(pId);
+        }
+      }
+      const { cleared, perfect } = countClearedStatus();
       const unlockedClearNow = cleared >= MAX_LEVEL && !archive.good_all_clear;
       const unlockedPerfectNow = perfect >= MAX_LEVEL && !archive.good_all_perfect;
       if (unlockedClearNow) unlockNewsArchive('good_all_clear');
@@ -3783,15 +4560,6 @@
           col1: '【本報訊】本地郵政分揀中心屋漏偏逢連夜雨，今日正式宣布清盤！場內早前因危險包裹引爆發生火警，高層選擇繳付 -$50M 善後罰款強行復工，豈料這筆天價帳單即時壓垮原本已千瘡百孔的財政。',
           col2: '核數師指出，中心接手時已負債 -$100M，今次火劫罰款令虧損一舉突破十億元大關。大門外仍殘留焦味與大批滯留郵件，坊間普遍認為唯有解僱高層並注入新資方有望起死回生。'
         },
-        bankrupt_overtime: {
-          ...bankruptBase,
-          stamp: '加班破產',
-          icons: '⏰👷💸',
-          caption: '▲ 全體分揀員接獲「重頭再來」緊急召回令，加班工資單堆成小山',
-          subhead: '狂召員工加班重玩本關　巨額加班費拖垮公司',
-          col1: '【本報訊】本地郵政分揀中心今日竟因「加班費過高」宣告倒閉！據悉管理層屢次不滿意分揀進度，反覆下令全場推倒重來並召回全體員工通宵加班，終被一筆又一筆加班工錢壓穿十億赤字底線。',
-          col2: '工會代表無奈表示：「我們按勞工例合法收取加班費，誰料老闆重刷上癮把公司刷到清盤！」業界直指該局本就負債 -$100M，頻繁重開無異於自掘墳墓，如今唯盼解僱高層重新做人。'
-        },
         fire_hazard: {
           extraTag: '突發號外',
           paperName: '都市突發快報',
@@ -3805,6 +4573,174 @@
           col1: '【本報突發訊】本地郵件分揀中心今日發生猛烈三級火警！現場消息指，一個埋藏於貨櫃深處的黃黑危險包裹倒數歸零前未被挖出並投入垃圾桶，最終在貨櫃區內劇烈引爆，火光衝天。',
           col2: '火勢迅速波及多個國際貨櫃，幸場內員工反應敏捷及時疏散，未有造成傷亡。政府已下令涉事班次即時終止並封鎖調查，若要善後復工，中心須先承擔 -$50M 巨額罰款。',
           strip: `${dateText} · 火警事故存檔`
+        },
+        tier_1to5_clear: {
+          extraTag: '喜訊號外',
+          paperName: '都市喜訊快報',
+          edition: '半程里程碑',
+          headline: '頭五版全數搞定！<br>順利突破百關大關',
+          subhead: '1-100 關圓滿封發　真正的地獄下半場即將展開',
+          stamp: '百關達陣',
+          icons: '🌟🎉📦',
+          caption: '▲ 分揀中心掛起「突破 100 關」橫額，慶祝順利完成前半程',
+          isGood: true,
+          col1: '【本報頭條】里程碑時刻！本地郵政分揀中心正式完成第 1 至 5 版（第 1–100 關）全部任務！從基礎分揀、長櫃專用櫃、海關鎖定到急件倒數罰款，團隊見招拆招順利過關。',
+          col2: '不過監理處提醒，這只是熱身——第 6 版起將正式登場「危險包裹」炸彈與 8 國全開陣容，真正考驗才剛開始。',
+          strip: `${dateText} · 第 1–5 版（1-100）全通關`
+        },
+        tier_1to5_perfect: {
+          extraTag: '榮耀特刊',
+          paperName: '都市喜訊快報',
+          edition: '半程完美紀念',
+          headline: '前百關神級完美！<br>零失誤封神之路',
+          subhead: '100 關零道具零罰款零失誤　管理層冷靜如機器',
+          stamp: '百關完美',
+          icons: '🏅👑✨',
+          caption: '▲ 核數報告清一色滿分紀錄，前半程 100 個班次一分未扣',
+          isGood: true,
+          col1: '【本報獨家訊】本地郵政分揀中心創下驚人紀錄——第 1 至 5 版全數 100 個班次竟錄得「全完美通關」！全程零道具、零失誤、零急件罰款，穩如泰山。',
+          col2: '業界盛讚其規劃能力已達頂尖水準，並高度期待這位傳奇主管接下來在第 6 至 10 版高難度戰場的表現。',
+          strip: `${dateText} · 第 1–5 版（1-100）全完美通關`
+        },
+        tier_6_clear: {
+          extraTag: '突發喜訊',
+          paperName: '都市喜訊快報',
+          edition: '里程碑特刊',
+          headline: '拆彈初體驗成功！<br>第 6 版全數通關',
+          subhead: '危險包裹全數入桶　八國混戰 101-120 關告捷',
+          stamp: '六版通關',
+          icons: '💣🎉🧯',
+          caption: '▲ 垃圾桶順利接收全部危險包裹，分揀中心逃過火劫',
+          isGood: true,
+          col1: '【本報訊】正式踏入「危險包裹」時代的第 6 版（第 101–120 關），今日順利宣告全數通關！在八國包裹全齊與炸彈倒數雙重夾擊下，員工總算守住防線。',
+          col2: '消防處代表亦鬆一口氣，感謝團隊及時將高危品棄置進垃圾桶。接下來第 7 版雙重倒數只會更緊張！',
+          strip: `${dateText} · 第 6 版（101-120）全通關`
+        },
+        tier_6_perfect: {
+          extraTag: '榮耀特刊',
+          paperName: '都市喜訊快報',
+          edition: '完美紀念',
+          headline: '拆彈專家級表現！<br>第 6 版完美通關',
+          subhead: '20 關零火警零負評　所有危險品妥善棄置',
+          stamp: '六版完美',
+          icons: '🧨👑💥',
+          caption: '▲ 拆彈紀錄表一片綠燈，第 6 版毫髮無損完成全部班次',
+          isGood: true,
+          col1: '【本報頭條】面對八國全開與危險包裹初登場，分揀中心竟然在第 6 版（第 101–120 關）交出全完美成績單！全程零火警、零急件罰款、零道具、零失誤。',
+          col2: '同業笑稱這簡直是拆彈組兼職分揀員，精準度令人佩服得五體投地。此份特刊現已永久珍藏。',
+          strip: `${dateText} · 第 6 版（101-120）全完美通關`
+        },
+        tier_7_clear: {
+          extraTag: '喜訊號外',
+          paperName: '都市喜訊快報',
+          edition: '里程碑特刊',
+          headline: '雙倒數重壓突圍！<br>第 7 版順利通關',
+          subhead: '盲盒比例過半仍穩住陣腳　121-140 關全數完成',
+          stamp: '七版通關',
+          icons: '🚚🎉⚡',
+          caption: '▲ 最後一批急件與危險品同步處理完畢，全場鬆一口氣',
+          isGood: true,
+          col1: '【本報訊】第 7 版（第 121–140 關）迎來更高比例的塗污盲盒與多重急件倒數，但分揀中心仍成功挺住壓力，將所有班次逐一拿下！',
+          col2: '場內調度員表示每一關都像在走鋼線，不過能走到第 8 版，實力早已毋庸置疑。',
+          strip: `${dateText} · 第 7 版（121-140）全通關`
+        },
+        tier_7_perfect: {
+          extraTag: '榮耀特刊',
+          paperName: '都市喜訊快報',
+          edition: '完美紀念',
+          headline: '高壓戰場零失誤！<br>第 7 版完美通關',
+          subhead: '盲盒盤面精準推演　20 關一分未扣制霸',
+          stamp: '七版完美',
+          icons: '⚡👑🚚',
+          caption: '▲ 核數報告證實第 7 版全數 20 關均達完美標準',
+          isGood: true,
+          col1: '【本報獨家訊】分揀中心於第 7 版（第 121–140 關）再度封神，20 關全程零道具、零失誤、零罰款、零火警！在超過半數 盲盒的干擾下，依然展現驚人算力。',
+          col2: '分析員指出這種抗壓能力在物流界極為罕見，第 8 版的極限考驗相信亦難不倒這位奇才。',
+          strip: `${dateText} · 第 7 版（121-140）全完美通關`
+        },
+        tier_8_clear: {
+          extraTag: '喜訊號外',
+          paperName: '都市喜訊快報',
+          edition: '里程碑特刊',
+          headline: '攻克硬核第 8 版！<br>141-160 關全通關',
+          subhead: '多件危險品與急件夾擊　分揀團隊浴血突圍',
+          stamp: '八版通關',
+          icons: '🔥🎉💪',
+          caption: '▲ 曾經令人頭痛的 8-17 也已被踩在腳下，全場歡聲震天',
+          isGood: true,
+          col1: '【本報頭條】被玩家公認為硬核難關的第 8 版（第 141–160 關），今日正式宣告全數通關！在重重海關鎖、六成盲盒、多件急件與危險品的圍攻下，團隊硬生生殺出一條血路。',
+          col2: '管理層抹去額頭冷汗表示：「能過第 8 版已經可以開香檳慶祝。」前方只剩下最後兩個大版！',
+          strip: `${dateText} · 第 8 版（141-160）全通關`
+        },
+        tier_8_perfect: {
+          extraTag: '榮耀特刊',
+          paperName: '都市喜訊快報',
+          edition: '完美紀念',
+          headline: '硬核第八版封神！<br>20 關全完美制霸',
+          subhead: '刀尖起舞零失誤零罰款　人類專注力巔峰之作',
+          stamp: '八版完美',
+          icons: '💎👑🔥',
+          caption: '▲ 第 8 版全部 20 關全數蓋上「完美通關」金印',
+          isGood: true,
+          col1: '【本報震撼頭條】不可思議！本地分揀中心竟於公認硬核的第 8 版（第 141–160 關）創下全完美紀錄，20 關全程零道具、零失誤、零負評、零火警！',
+          col2: '現場記者驚嘆：「每一關的步數都像用尺量過一樣精準，簡直不是凡人能做到的操作。」',
+          strip: `${dateText} · 第 8 版（141-160）全完美通關`
+        },
+        tier_9_clear: {
+          extraTag: '喜訊號外',
+          paperName: '都市喜訊快報',
+          edition: '里程碑特刊',
+          headline: '距離終點只差一步！<br>第 9 版全數攻克',
+          subhead: '極限壓力 161-180 關告捷　終極第 10 版在望',
+          stamp: '九版通關',
+          icons: '🛡️🎉🔥',
+          caption: '▲ 分揀中心燈火通明，團隊正式取得決戰第 10 版門票',
+          isGood: true,
+          col1: '【本報訊】熬過近七成盲盒與連環倒數的第 9 版（第 161–180 關），分揀中心今日成功全數通關！每一次騰位、每一次解鎖都堪稱驚心動魄。',
+          col2: '如今距離 200 關終極大圓滿只剩下最後一版，各界屏息以待最終決戰！',
+          strip: `${dateText} · 第 9 版（161-180）全通關`
+        },
+        tier_9_perfect: {
+          extraTag: '榮耀特刊',
+          paperName: '都市喜訊快報',
+          edition: '完美紀念',
+          headline: '極限邊緣零瑕疵！<br>第 9 版完美通關',
+          subhead: '刀鋒之上連闖 20 關　終極傳說已近在咫尺',
+          stamp: '九版完美',
+          icons: '🏆👑🛡️',
+          caption: '▲ 全場起立致敬，第 9 版 20 關完美金印全數集齊',
+          isGood: true,
+          col1: '【本報獨家頭條】面對近乎令人窒息的第 9 版（第 161–180 關），分揀中心竟仍能以零道具、零失誤、零罰款、零火警的全完美姿態凱旋！',
+          col2: '資深評論員表示：「走到這一步還能保持完美，已經沒有任何關卡能阻止你締造歷史了。」',
+          strip: `${dateText} · 第 9 版（161-180）全完美通關`
+        },
+        tier_10_clear: {
+          extraTag: '喜訊號外',
+          paperName: '都市喜訊快報',
+          edition: '終極里程碑',
+          headline: '地獄第十版通關！<br>181-200 關征服成功',
+          subhead: '容錯率極低終極考驗　全體員工昂首挺胸凱旋',
+          stamp: '十版通關',
+          icons: '🎯🎉🏁',
+          caption: '▲ 第 200 關壓軸貨櫃正式封發，全場爆出震耳欲聾的歡呼聲',
+          isGood: true,
+          col1: '【本報特大喜訊】本地郵政分揀中心正式征服容錯率極低的終極第 10 版（第 181–200 關）！4 把海關鎖、6 件急件與 3 個危險品的最終陣容，終被團隊成功化解。',
+          col2: '無論過程多艱辛，這一刻所有汗水都化作最閃亮的榮耀。分揀中心傳奇正式寫下輝煌一頁！',
+          strip: `${dateText} · 第 10 版（181-200）全通關`
+        },
+        tier_10_perfect: {
+          extraTag: '獨家特刊',
+          paperName: '都市喜訊快報',
+          edition: '終極完美紀念',
+          headline: '地獄第十版全完美！<br>宇宙級神話誕生',
+          subhead: '容錯率極低仍零失誤　20 關全滿分震撼世界',
+          stamp: '十版完美',
+          icons: '👑🚀🎯',
+          caption: '▲ 終極第 10 版全完美紀錄誕生，報社連夜加印頭條號外',
+          isGood: true,
+          col1: '【本報世紀頭條】奇蹟中的奇蹟！在容錯率極低、壓力拉滿的終極第 10 版（第 181–200 關），分揀中心竟然達成了全完美通關！零道具、零失誤、零罰款、零火警，無可挑剔。',
+          col2: '全球物流界為之沸騰，學界已開始研究這場神級操作背後的思維奧秘。恭喜你，真正的傳奇大師！',
+          strip: `${dateText} · 第 10 版（181-200）全完美通關`
         },
         milestone_1b: {
           extraTag: '榮耀特刊',
@@ -3938,7 +4874,6 @@
     const MILESTONE_1B = 1_000_000_000;      // $1B（資金破十億商業奇才門檻）
     const MAX_EXTRA_LANES = 3;
     const MAX_TOOL_USES = 3; // 每局每樣道具上限 3 次
-    const RESET_OVERTIME_BASE = 1_000_000; // 重玩本關基本員工加班費 $1M（隨關卡難度倍率升價）
     const MAX_BOARD_CELLS = 15; // 最多 3 行 × 5 欄，加貨櫃只填現有空位、絕不撐爆版面
     const TOOL_CONFIG = {
       undo:    { base: 500_000,   step: 500_000 },
@@ -3994,6 +4929,7 @@
         binEl.classList.toggle('visible', hasHazardInLevel);
         remEl.textContent = hazardRem > 0 ? `待清 ${hazardRem} 件` : '已清空 ✓';
       }
+      updateCrisisMarquee();
     }
 
     function calculateLevelReward() {
@@ -4066,12 +5002,6 @@
       return Math.round(raw / 100_000) * 100_000;
     }
 
-    function getResetOvertimeFee(lvl = state.level) {
-      const mult = getToolCostMultiplier(lvl);
-      const raw = RESET_OVERTIME_BASE * mult;
-      return Math.round(raw / 100_000) * 100_000;
-    }
-
     function formatMoney(amount, showPlus = false) {
       const abs = Math.abs(amount);
       const sign = amount < 0 ? '-' : (showPlus && amount > 0 ? '+' : '');
@@ -4084,6 +5014,72 @@
       return `${sign}$${val}M`;
     }
 
+    let lastCrisisMarqueeText = '';
+    function getCrisisStatus() {
+      if (typeof state === 'undefined' || !state) return { level: 0, reasons: [] };
+      const titleEl = document.getElementById('title-screen');
+      if ((titleEl && !titleEl.classList.contains('hidden')) || state.isLevelWon) {
+        return { level: 0, reasons: [] };
+      }
+      let minHazard = 999;
+      let minExpress = 999;
+      let hasHazardExploding = false;
+      let hasExpressExpired = false;
+      if (Array.isArray(state.lanes)) {
+        for (const lane of state.lanes) {
+          if (lane.sealed) continue;
+          for (const p of lane.items) {
+            if (p.exploding) hasHazardExploding = true;
+            if (p.expressExpired) hasExpressExpired = true;
+            if (p.isHazard && typeof p.hazardSteps === 'number' && p.hazardSteps > 0) {
+              if (p.hazardSteps < minHazard) minHazard = p.hazardSteps;
+            }
+            if (typeof p.expressSteps === 'number' && p.expressSteps > 0) {
+              if (p.expressSteps < minExpress) minExpress = p.expressSteps;
+            }
+          }
+        }
+      }
+      const reasons = [];
+      if (hasHazardExploding) {
+        reasons.push('🔥 危險品引爆中');
+      } else if (minHazard <= 2) {
+        reasons.push(`💣 危險品僅餘${minHazard}步`);
+      }
+      if (hasExpressExpired) {
+        reasons.push('👎 急件過期收負評');
+      } else if (minExpress <= 2) {
+        reasons.push(`⏰ 急件僅餘${minExpress}步`);
+      }
+      const minSteps = Math.min(minHazard, minExpress);
+      if (reasons.length > 0 || hasHazardExploding || hasExpressExpired || state.isBankrupt || minSteps <= 2 || state.money <= -700_000_000) {
+        return { level: 2, reasons };
+      }
+      if (minSteps <= 4 || state.money <= -350_000_000) {
+        return { level: 1, reasons: [] };
+      }
+      return { level: 0, reasons: [] };
+    }
+
+    function updateCrisisMarquee() {
+      const leftEl = document.getElementById('crisis-marquee-left');
+      const rightEl = document.getElementById('crisis-marquee-right');
+      if (!leftEl || !rightEl) return;
+      const status = getCrisisStatus();
+      const active = status.level >= 2 && status.reasons.length > 0;
+      leftEl.classList.toggle('active', active);
+      rightEl.classList.toggle('active', active);
+      if (!active) return;
+
+      const unit = `🚨 危機警報 ◆ ${status.reasons.join(' ◆ ')} ◆ `;
+      const repeated = unit.repeat(4);
+      if (repeated !== lastCrisisMarqueeText) {
+        lastCrisisMarqueeText = repeated;
+        leftEl.querySelectorAll('.crisis-marquee-seg').forEach(el => { el.textContent = repeated; });
+        rightEl.querySelectorAll('.crisis-marquee-seg').forEach(el => { el.textContent = repeated; });
+      }
+    }
+
     function updateMoneyUI() {
       const pill = document.getElementById('money-pill');
       const display = document.getElementById('coin-display');
@@ -4091,30 +5087,155 @@
       display.textContent = formatMoney(state.money);
       pill.classList.toggle('low-funds', state.money <= LOW_FUNDS_THRESHOLD);
       pill.classList.toggle('in-debt', state.money < 0);
+      pill.classList.toggle('near-bankrupt', state.money <= -700_000_000);
+      updateCrisisMarquee();
     }
 
     const modalLockTimers = {};
-    function triggerFireLoss() {
+    function triggerFireLoss(explodingLaneIndices = []) {
       if (state.isBankrupt) return;
       state.isBankrupt = true;
+      state.isAnimating = true;
       unlockNewsArchive('fire_hazard');
-      SoundFX.bankrupt();
-      triggerDangerFlash(true);
-      const tier = Math.floor((state.level - 1) / 20) + 1;
-      const stage = ((state.level - 1) % 20) + 1;
-      const fireText = document.getElementById('fire-level-text');
-      if (fireText) {
-        fireText.textContent = `事發班次：第 ${tier}-${stage} 關（第 ${state.level} 關） · 現場已封鎖`;
-      }
-      const modal = document.getElementById('fire-modal');
-      if (modal) {
-        modal.classList.add('open');
-        lockModalButtons('fire-modal', 5);
-      }
       updatePowerupUI();
+
+      document.body.classList.add('cutscene-freeze');
+      const boardWrap = document.getElementById('board-wrapper');
+      if (boardWrap) boardWrap.classList.add('explosion-spotlight');
+      const targetEls = Array.from(document.querySelectorAll('.parcel-box.hazard-exploding'));
+      explodingLaneIndices.forEach(lIdx => {
+        const laneEl = document.querySelector(`.lane-slot[data-lane-idx="${lIdx}"]`);
+        if (laneEl) laneEl.classList.add('exploding-lane');
+      });
+
+      // 先提示玩家望住準備引爆的危險包裹「谷下谷下」
+      SoundFX.dangerAlarm(true);
+      showToast('⚠️ 警告！危險包裹即將引爆！');
+
+      // 1.6 秒後正式爆火花＋震動＋衝擊波
+      setTimeout(() => {
+        SoundFX.bankrupt();
+        triggerDangerFlash(true);
+        if (boardWrap) {
+          boardWrap.classList.add('board-shake');
+          setTimeout(() => boardWrap.classList.remove('board-shake'), 520);
+        }
+
+        targetEls.forEach(el => {
+          el.classList.add('detonated');
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+
+          const wave = document.createElement('div');
+          wave.className = 'boom-shockwave';
+          wave.style.left = `${cx}px`;
+          wave.style.top = `${cy}px`;
+          document.body.appendChild(wave);
+          setTimeout(() => wave.remove(), 750);
+
+          const boom = document.createElement('div');
+          boom.className = 'boom-emoji-burst';
+          boom.textContent = '💥';
+          boom.style.left = `${cx}px`;
+          boom.style.top = `${cy}px`;
+          document.body.appendChild(boom);
+          setTimeout(() => boom.remove(), 1000);
+
+          ['#fef08a', '#f97316', '#ef4444', '#ffffff'].forEach((c, i) => {
+            setTimeout(() => spawnSparkles(el, c, 18), i * 55);
+          });
+        });
+
+        // 爆完約 1.1 秒先清掉已爆包裹並彈出火警報紙
+        setTimeout(() => {
+          document.body.classList.remove('cutscene-freeze');
+          if (boardWrap) boardWrap.classList.remove('explosion-spotlight');
+          state.lanes.forEach(lane => {
+            lane.items = lane.items.filter(p => !(p.isHazard && (p.exploding || (typeof p.hazardSteps === 'number' && p.hazardSteps <= 0))));
+            if (lane.items.length > 0 && lane.items[lane.items.length - 1].hidden) {
+              lane.items[lane.items.length - 1].hidden = false;
+            }
+          });
+          state.isAnimating = false;
+          renderBoard();
+
+          const tier = Math.floor((state.level - 1) / 20) + 1;
+          const stage = ((state.level - 1) % 20) + 1;
+          const fireText = document.getElementById('fire-level-text');
+          if (fireText) {
+            fireText.textContent = `事發班次：第 ${tier}-${stage} 關（第 ${state.level} 關） · 現場已封鎖`;
+          }
+          const modal = document.getElementById('fire-modal');
+          if (modal) {
+            modal.classList.add('open');
+            lockModalButtons('fire-modal', 3);
+          }
+          updatePowerupUI();
+        }, 1100);
+      }, 1600);
     }
 
-    function lockModalButtons(modalId, seconds = 5) {
+    function triggerExpressExpiredCutscene(expiredCount, laneIndices = [], onFinish = null) {
+      state.isAnimating = true;
+      document.body.classList.add('cutscene-freeze');
+      updatePowerupUI();
+
+      const boardWrap = document.getElementById('board-wrapper');
+      if (boardWrap) boardWrap.classList.add('explosion-spotlight');
+      laneIndices.forEach(lIdx => {
+        const laneEl = document.querySelector(`.lane-slot[data-lane-idx="${lIdx}"]`);
+        if (laneEl) laneEl.classList.add('exploding-lane');
+      });
+      const targetEls = Array.from(document.querySelectorAll('.parcel-box.express-expired-anim'));
+
+      SoundFX.dangerAlarm(false);
+      showToast('⏰ 急件已過期！客戶正在撰寫負評……');
+
+      // 約 0.85 秒後彈出負評 👎🏼 並扣款
+      setTimeout(() => {
+        const totalFine = expiredCount * getExpressFine(state.level);
+        state.expressFinesCount += expiredCount;
+        SoundFX.expressFine();
+        triggerDangerFlash(true);
+
+        targetEls.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+
+          const badge = document.createElement('div');
+          badge.className = 'thumbsdown-burst';
+          badge.textContent = '👎🏼';
+          badge.style.left = `${cx}px`;
+          badge.style.top = `${cy}px`;
+          document.body.appendChild(badge);
+          setTimeout(() => badge.remove(), 1200);
+
+          ['#ef4444', '#f97316', '#fca5a5'].forEach((c, i) => {
+            setTimeout(() => spawnSparkles(el, c, 10), i * 50);
+          });
+        });
+
+        spendMoney(totalFine, '👎🏼 急件超時違約！客戶怒給負評索賠');
+        updateStatsUI();
+
+        // 再等約 1.15 秒（全程約 2 秒）解除凍結繼續遊戲
+        setTimeout(() => {
+          document.body.classList.remove('cutscene-freeze');
+          if (boardWrap) boardWrap.classList.remove('explosion-spotlight');
+          state.lanes.forEach(lane => {
+            lane.items.forEach(p => { if (p.expressExpired) delete p.expressExpired; });
+          });
+          state.isAnimating = false;
+          renderBoard();
+          updatePowerupUI();
+          if (typeof onFinish === 'function') onFinish();
+        }, 1150);
+      }, 850);
+    }
+
+    function lockModalButtons(modalId, seconds = 3) {
       const modal = document.getElementById(modalId);
       if (!modal) return;
       const buttons = Array.from(modal.querySelectorAll('button'));
@@ -4188,8 +5309,6 @@
           archiveId = 'bankrupt_express';
         } else if (cleanReason.includes('火警')) {
           archiveId = 'bankrupt_fire';
-        } else if (cleanReason.includes('加班')) {
-          archiveId = 'bankrupt_overtime';
         } else if (cleanReason.includes('違規') || cleanReason.includes('拒收') || cleanReason.includes('錯放')) {
           archiveId = 'bankrupt_mistake';
         }
@@ -4216,7 +5335,7 @@
           }
         }
         document.getElementById('bankrupt-modal').classList.add('open');
-        lockModalButtons('bankrupt-modal', 5);
+        lockModalButtons('bankrupt-modal', 3);
         updatePowerupUI();
         return;
       }
@@ -4420,50 +5539,50 @@
       tallTypes = Math.min(tallTypes, Math.max(0, totalKinds - 2));
       const standardTypes = totalKinds - tallTypes;
 
-      // 3. 污漬包裹機率：貨櫃數封頂後以高比例盲盒拉升難度（第 11 關 12% 起平滑升至第 200 關 92%）
+      // 3. 污漬包裹機率：第 11 關 12% 起平滑升至第 200 關 70%（保留策略判斷空間，避免純靠背版）
       let mysteryRate = 0;
       if (clampedLvl >= 11) {
         const mProg = (clampedLvl - 11) / (MAX_LEVEL - 11);
-        mysteryRate = 0.12 + Math.pow(mProg, 0.85) * 0.78 + (isMiniBoss ? 0.04 : 0);
-        if (isFinalBoss) mysteryRate = 0.92;
-        mysteryRate = Math.min(0.92, mysteryRate);
+        mysteryRate = 0.12 + Math.pow(mProg, 0.9) * 0.56 + (isMiniBoss ? 0.03 : 0);
+        if (isFinalBoss) mysteryRate = 0.70;
+        mysteryRate = Math.min(0.70, mysteryRate);
       }
 
-      // 4. 指定國家專用空櫃：第 21 關起登場
-      const dedicatedCount = clampedLvl >= 21 ? 1 : 0;
+      // 4. 指定國家專用空櫃：第 2–10 版每版頭 10 關維持 2 個通用空櫃，後 10 關（11–20）改為 1 通用＋1 專用
+      const dedicatedCount = (clampedLvl >= 21 && stageInTier >= 11) ? 1 : 0;
 
-      // 5. 海關扣關櫃數量：第 41 關起登場，隨進度由 1 個逐步升至第 1000 關 5 個
+      // 5. 海關扣關櫃數量：第 41 關起登場，隨進度平滑升至 3 把（第 200 關壓軸 4 把）
       let lockedCount = 0;
       let tallLockChance = 0;
       if (clampedLvl >= 41) {
         const lProg = (clampedLvl - 41) / (MAX_LEVEL - 41);
-        lockedCount = 1 + Math.floor(lProg * 3.2) + (isMiniBoss ? 1 : 0);
+        lockedCount = 1 + Math.floor(lProg * 2.15) + (isMiniBoss ? 1 : 0);
+        lockedCount = Math.min(3, lockedCount);
         if (isFinalBoss) lockedCount = 4;
-        lockedCount = Math.min(4, lockedCount);
-        tallLockChance = Math.min(0.95, 0.35 + lProg * 0.60 + (isMiniBoss ? 0.15 : 0));
+        tallLockChance = Math.min(0.85, 0.30 + lProg * 0.50 + (isMiniBoss ? 0.10 : 0));
       }
 
-      // 6. 急件倒數包裹：第 61 關起登場，由 1 件按比例升至第 200 關 7 件，步數時限逐步收緊
+      // 6. 急件倒數包裹：第 61 關起登場，由 1 件平滑升至 5 件（第 200 關 6 件），起步由 17 步收緊至 11 步
       let expressCount = 0;
-      let expressBaseSteps = 16;
+      let expressBaseSteps = 17;
       if (clampedLvl >= 61) {
         const eProg = (clampedLvl - 61) / (MAX_LEVEL - 61);
-        expressCount = 1 + Math.floor(eProg * 5.6) + (isMiniBoss ? 1 : 0);
-        if (isFinalBoss) expressCount = 7;
-        expressCount = Math.min(7, expressCount);
-        expressBaseSteps = Math.max(9, Math.round(16 - eProg * 7));
+        expressCount = 1 + Math.floor(eProg * 4.2) + (isMiniBoss ? 1 : 0);
+        expressCount = Math.min(5, expressCount);
+        if (isFinalBoss) expressCount = 6;
+        expressBaseSteps = Math.max(11, Math.round(17 - eProg * 6));
       }
 
-      // 7. 危險包裹：第 6 版（101 關）起登場，隨難度增加數量（1 -> 4 件）並收緊限時步數（14 -> 9 步）
+      // 7. 危險包裹：第 6 版（101 關）起登場，數量 1 -> 3 件，起步由 15 步收緊至 10 步（第 10 版達極低容錯）
       let hazardCount = 0;
-      let hazardBaseSteps = 14;
+      let hazardBaseSteps = 15;
       if (clampedLvl >= 101) {
         const hProg = (clampedLvl - 101) / (MAX_LEVEL - 101);
-        hazardCount = 1 + Math.floor(hProg * 3.35);
-        if (clampedLvl >= 181) hazardCount = Math.max(3, hazardCount);
-        if (isFinalBoss) hazardCount = 4;
-        hazardCount = Math.min(4, hazardCount);
-        hazardBaseSteps = Math.max(8, Math.round(14 - hProg * 6));
+        hazardCount = 1 + Math.floor(hProg * 2.15);
+        if (clampedLvl >= 181) hazardCount = Math.max(2, hazardCount);
+        if (isFinalBoss) hazardCount = 3;
+        hazardCount = Math.min(3, hazardCount);
+        hazardBaseSteps = Math.max(10, Math.round(15 - hProg * 5));
       }
 
       return {
@@ -5340,6 +6459,7 @@
       }
 
       let expiredExpressCount = 0;
+      const expiredExpressLaneIndices = [];
       state.lanes.forEach((lane, lIdx) => {
         if (lane.sealed) return;
         lane.items.forEach((p, itemIdx) => {
@@ -5348,27 +6468,32 @@
             p.expressSteps--;
             if (p.expressSteps <= 0) {
               p.expressSteps = null;
+              p.expressExpired = true;
               expiredExpressCount++;
+              if (!expiredExpressLaneIndices.includes(lIdx)) expiredExpressLaneIndices.push(lIdx);
             }
           }
         });
       });
 
-      // 倒數尚未清除的危險包裹；歸零即引爆罰款並移除
+      // 倒數尚未清除的危險包裹；歸零時先保留於原位標記 exploding，播放聚焦膨脹＋爆火花動畫後再出報紙
       let expiredHazardCount = 0;
-      state.lanes.forEach((lane) => {
+      const explodingLaneIndices = [];
+      state.lanes.forEach((lane, lIdx) => {
         if (lane.sealed) return;
         for (let itemIdx = lane.items.length - 1; itemIdx >= 0; itemIdx--) {
           const p = lane.items[itemIdx];
           if (p.isHazard && typeof p.hazardSteps === 'number' && p.hazardSteps > 0) {
             p.hazardSteps--;
             if (p.hazardSteps <= 0) {
-              lane.items.splice(itemIdx, 1);
-              expiredHazardCount++;
-              // 若移除後頂層為污糟包裹則自動揭露
-              if (lane.items.length > 0 && lane.items[lane.items.length - 1].hidden) {
-                lane.items[lane.items.length - 1].hidden = false;
+              p.hazardSteps = 0;
+              if (expiredExpressCount > 0) {
+                p.pendingExplode = true;
+              } else {
+                p.exploding = true;
               }
+              expiredHazardCount++;
+              if (!explodingLaneIndices.includes(lIdx)) explodingLaneIndices.push(lIdx);
             }
           }
         }
@@ -5433,26 +6558,45 @@
           showToast(`🗑️ 危險包裹已露頂，自動棄置進垃圾桶！（×${disposedHazards.length}）`);
         }
 
-        if (expiredHazardCount > 0) {
-          triggerFireLoss();
-        }
+        const finishPostMove = () => {
+          updateStatsUI();
+          state.isAnimating = false;
+          updatePowerupUI();
+          if (!state.isBankrupt && !state.isLevelWon && checkWin()) {
+            state.isLevelWon = true;
+            state.isAnimating = true;
+            setTimeout(onLevelWin, 780);
+          }
+        };
 
-        if (expiredExpressCount > 0) {
-          state.expressFinesCount += expiredExpressCount;
-          const totalFine = expiredExpressCount * getExpressFine(state.level);
-          SoundFX.expressFine();
-          triggerDangerFlash(true);
-          spendMoney(totalFine, '⏰ 急件超時違約！客戶索賠');
-        }
-        updateStatsUI();
-
-        state.isAnimating = false;
-        updatePowerupUI();
-
-        if (!state.isBankrupt && !state.isLevelWon && checkWin()) {
-          state.isLevelWon = true;
-          state.isAnimating = true;
-          setTimeout(onLevelWin, 780);
+        if (expiredExpressCount > 0 && expiredHazardCount > 0) {
+          // 急件與危險品同一步齊爆：先扣所有急件罰款（播放負評過場），最後才引爆危險品 Game Over
+          triggerExpressExpiredCutscene(expiredExpressCount, expiredExpressLaneIndices, () => {
+            if (state.isBankrupt) {
+              // 若急件罰款已直接令公司破產，清除待引爆標記即可
+              state.lanes.forEach(lane => lane.items.forEach(p => { if (p.pendingExplode) delete p.pendingExplode; }));
+              updateStatsUI();
+              return;
+            }
+            state.lanes.forEach(lane => {
+              lane.items.forEach(p => {
+                if (p.pendingExplode) {
+                  delete p.pendingExplode;
+                  p.exploding = true;
+                }
+              });
+            });
+            renderBoard();
+            updateStatsUI();
+            triggerFireLoss(explodingLaneIndices);
+          });
+        } else if (expiredHazardCount > 0) {
+          updateStatsUI();
+          triggerFireLoss(explodingLaneIndices);
+        } else if (expiredExpressCount > 0) {
+          triggerExpressExpiredCutscene(expiredExpressCount, expiredExpressLaneIndices, finishPostMove);
+        } else {
+          finishPostMove();
         }
       }, totalAnimTime);
     }
@@ -5802,6 +6946,7 @@
         const dedMeta = PARCEL_TYPES[lane.dedicatedKind];
         slot.classList.add('dedicated');
         slot.style.setProperty('--ded-color', dedMeta.labelBg);
+        slot.style.setProperty('--ded-text', dedMeta.labelText);
       }
 
       const isJustSealed = opts.sealedLane === idx;
@@ -5879,10 +7024,15 @@
           box.classList.add('hazard-parcel');
           const stepsTxt = (typeof parcel.hazardSteps === 'number' && parcel.hazardSteps > 0)
             ? `${parcel.hazardSteps}` : '';
-          if (typeof parcel.hazardSteps === 'number' && parcel.hazardSteps <= 4) {
+          if (parcel.exploding) {
+            box.classList.add('hazard-exploding', 'urgent');
+          } else if (typeof parcel.hazardSteps === 'number' && parcel.hazardSteps <= 2) {
+            box.classList.add('urgent', 'critical');
+          } else if (typeof parcel.hazardSteps === 'number' && parcel.hazardSteps <= 4) {
             box.classList.add('urgent');
           }
-          box.innerHTML = `<span class="hazard-code">💣${stepsTxt}</span>`;
+          const hLabel = (parcel.exploding || parcel.pendingExplode || parcel.hazardSteps === 0) ? '0' : stepsTxt;
+          box.innerHTML = `<span class="orbit-border" aria-hidden="true"></span><span class="hazard-code">💣${hLabel}</span>`;
         } else if (parcel.hidden) {
           box.classList.add('hidden-parcel');
           box.innerHTML = createSmudgeSvg();
@@ -5899,10 +7049,17 @@
           box.style.setProperty('--parcel-bg', meta.labelBg);
           box.style.setProperty('--parcel-text', meta.labelText);
 
-          if (typeof parcel.expressSteps === 'number' && parcel.expressSteps > 0) {
+          if (parcel.expressExpired) {
+            box.classList.add('express-parcel', 'express-expired-anim', 'urgent');
+            box.innerHTML = `<span class="orbit-border" aria-hidden="true"></span><span class="express-code urgent">⏰0</span>`;
+          } else if (typeof parcel.expressSteps === 'number' && parcel.expressSteps > 0) {
             box.classList.add('express-parcel');
-            const urgentCls = parcel.expressSteps <= 4 ? ' urgent' : '';
-            box.innerHTML = `<span class="express-code${urgentCls}">⏰${parcel.expressSteps}</span>`;
+            const isUrgent = parcel.expressSteps <= 4;
+            const isCritical = parcel.expressSteps <= 2;
+            if (isUrgent) box.classList.add('urgent');
+            if (isCritical) box.classList.add('critical');
+            const urgentCls = isUrgent ? ' urgent' : '';
+            box.innerHTML = `<span class="orbit-border" aria-hidden="true"></span><span class="express-swap"><span class="express-code${urgentCls}">⏰${parcel.expressSteps}</span><span class="express-country${urgentCls}">${meta.code}</span></span>`;
           } else {
             box.innerHTML = `<span class="parcel-code">${meta.code}</span>`;
           }
@@ -6172,6 +7329,7 @@
         frag.appendChild(el);
       }
           gridEl.replaceChildren(frag);
+      updateCrisisMarquee();
     }
 
     function updatePowerupUI() {
@@ -6367,25 +7525,11 @@
       detectNewFeaturesInLevel();
     }
 
-    function resetCurrentLevel(chargeOvertime = true) {
+    function resetCurrentLevel() {
       state.isBankrupt = false;
-      const baseStartMoney = (typeof state.levelStartMoney === 'number' && Number.isFinite(state.levelStartMoney))
-        ? state.levelStartMoney
-        : state.money;
-      state.money = baseStartMoney;
+      // 重玩不扣費亦不重置資金，直接沿用現有資金結餘繼續
       startLevel(state.level, true);
-      if (chargeOvertime) {
-        const fee = getResetOvertimeFee(state.level);
-        const tier = Math.floor((state.level - 1) / 20) + 1;
-        const stage = ((state.level - 1) % 20) + 1;
-        const newStartMoney = baseStartMoney - fee;
-        state.levelStartMoney = newStartMoney;
-        saveProgress();
-        spendMoney(fee, `⏰ 第 ${tier}-${stage} 關員工加班費 ${formatMoney(-fee)}！重玩本關已扣款`);
-      } else {
-        state.levelStartMoney = baseStartMoney;
-        saveProgress();
-      }
+      saveProgress();
     }
 
     function renderLevelGrid() {
@@ -6532,69 +7676,37 @@
       const btnConfirmReset = document.getElementById('btn-confirm-reset');
       const btnHudReset = document.getElementById('btn-hud-reset');
       let pendingSwitchLevel = null;
-      let pendingChargeOvertime = false;
       let pendingSourceModalId = null;
-
-      const hasCurrentLevelActivity = () => (
-        state.moves > 0
-        || (state.toolUses.undo + state.toolUses.shuffle + state.toolUses.add) > 0
-        || state.mistakes > 0
-        || state.fireOccurred
-      );
-      const isCurrentLevelCleared = () => !!(state.clearedLevels && state.clearedLevels[String(state.level)]);
-      const shouldChargeOvertime = () => hasCurrentLevelActivity() && !state.isLevelWon && !isCurrentLevelCleared();
 
       const closeResetModal = () => {
         pendingSwitchLevel = null;
-        pendingChargeOvertime = false;
         pendingSourceModalId = null;
         if (resetModal) resetModal.classList.remove('open');
       };
       const openResetOvertimeModal = (targetLevel = null, sourceModalId = null) => {
         if (!resetModal) return;
         const isSwitch = Number.isInteger(targetLevel) && targetLevel !== state.level;
-        const chargeFee = shouldChargeOvertime();
         pendingSwitchLevel = isSwitch ? targetLevel : null;
-        pendingChargeOvertime = chargeFee;
         pendingSourceModalId = sourceModalId || null;
         const tier = Math.floor((state.level - 1) / 20) + 1;
         const stage = ((state.level - 1) % 20) + 1;
-        const fee = getResetOvertimeFee(state.level);
-
         if (isSwitch) {
           const tTier = Math.floor((targetLevel - 1) / 20) + 1;
           const tStage = ((targetLevel - 1) % 20) + 1;
-          const afterMoney = state.money - fee;
-          if (resetTitle) resetTitle.textContent = '⏰ 中途轉班費通知';
-          if (btnConfirmReset) btnConfirmReset.textContent = '💸 支付轉班費前往';
+          if (resetTitle) resetTitle.textContent = '🔄 確認切換關卡？';
+          if (btnConfirmReset) btnConfirmReset.textContent = '🔄 確認前往';
           if (resetDesc) {
             resetDesc.innerHTML =
-              `<strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 尚未通關且已開始分揀，中途轉往 <strong style="color:#93c5fd;">第 ${tTier}-${tStage} 關</strong> 需支付員工轉班加班費 <strong style="color:#fca5a5;">${formatMoney(-fee)}</strong>！<br>` +
-              `本關已產生的開支不會退還，扣費後結餘：<strong style="color:${afterMoney < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(afterMoney)}</strong>`;
+              `確定要從 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 轉往 <strong style="color:#93c5fd;">第 ${tTier}-${tStage} 關</strong> 嗎？<br>` +
+              `本關盤面進度將不會保留，並沿用目前資金結餘（<strong style="color:${state.money < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(state.money)}</strong>）繼續。`;
           }
         } else {
-          const baseMoney = (typeof state.levelStartMoney === 'number' && Number.isFinite(state.levelStartMoney))
-            ? state.levelStartMoney
-            : state.money;
-          if (chargeFee) {
-            const afterMoney = baseMoney - fee;
-            if (resetTitle) resetTitle.textContent = '⏰ 員工加班工錢通知';
-            if (btnConfirmReset) btnConfirmReset.textContent = '💸 支付加班費重玩';
-            if (resetDesc) {
-              resetDesc.innerHTML =
-                `<strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 尚未通關，重新分揀需召回全體員工加班！<br>` +
-                `盤面、道具價格與資金會先回復至進關前結餘（${formatMoney(baseMoney)}），並按本關難度扣除員工加班費 <strong style="color:#fca5a5;">${formatMoney(-fee)}</strong>。<br>` +
-                `扣費後結餘：<strong style="color:${afterMoney < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(afterMoney)}</strong>`;
-            }
-          } else {
-            const freeReason = isCurrentLevelCleared() ? '本關已曾通關，免收加班費' : '本關尚未動手，免收加班費';
-            if (resetTitle) resetTitle.textContent = '🔄 確認重玩本關？';
-            if (btnConfirmReset) btnConfirmReset.textContent = '✅ 免費重玩本關';
-            if (resetDesc) {
-              resetDesc.innerHTML =
-                `確定要重玩 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 嗎？（<strong style="color:#6ee7b7;">${freeReason}</strong>）<br>` +
-                `盤面、道具價格與資金會回復至進關前結餘（${formatMoney(baseMoney)}）。`;
-            }
+          if (resetTitle) resetTitle.textContent = '🔄 確認重玩本關？';
+          if (btnConfirmReset) btnConfirmReset.textContent = '🔄 確認重玩本關';
+          if (resetDesc) {
+            resetDesc.innerHTML =
+              `確定要重玩 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 嗎？<br>` +
+              `盤面與道具次數將會重置，不另收費，並沿用目前資金結餘（<strong style="color:${state.money < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(state.money)}</strong>）繼續。`;
           }
         }
         resetModal.classList.add('open');
@@ -6609,27 +7721,23 @@
         });
         document.getElementById('btn-confirm-reset').addEventListener('click', () => {
           const targetLvl = pendingSwitchLevel;
-          const chargeFee = pendingChargeOvertime;
           const sourceModalId = pendingSourceModalId;
           closeResetModal();
           if (sourceModalId) {
             document.getElementById(sourceModalId)?.classList.remove('open');
           }
+          if (sourceModalId === 'settings-modal') {
+            const input = document.getElementById('custom-level-input');
+            if (input) input.value = '';
+          }
           if (Number.isInteger(targetLvl) && targetLvl !== state.level) {
-            if (chargeFee) {
-              const fee = getResetOvertimeFee(state.level);
-              const tier = Math.floor((state.level - 1) / 20) + 1;
-              const stage = ((state.level - 1) % 20) + 1;
-              spendMoney(fee, `⏰ 第 ${tier}-${stage} 關中途轉班加班費 ${formatMoney(-fee)}！`);
-            }
-            if (!state.isBankrupt) {
-              startLevel(targetLvl, true);
-            }
+            startLevel(targetLvl, true);
+            const tTier = Math.floor((targetLvl - 1) / 20) + 1;
+            const tStage = ((targetLvl - 1) % 20) + 1;
+            showToast(`🔄 已轉往第 ${tTier}-${tStage} 關（沿用結餘 ${formatMoney(state.money)}）`);
           } else {
-            resetCurrentLevel(chargeFee);
-            if (!chargeFee) {
-              showToast(`🔄 已免費重玩本關（結餘 ${formatMoney(state.money)}）`);
-            }
+            resetCurrentLevel();
+            showToast(`🔄 已重玩本關（沿用結餘 ${formatMoney(state.money)}）`);
           }
         });
       }
@@ -6655,21 +7763,7 @@
           showToast(`請輸入 1 至 ${MAX_LEVEL} 之間的關數`);
           return;
         }
-        document.getElementById('settings-modal').classList.remove('open');
-        input.value = '';
-        if (val === state.level) {
-          if (shouldChargeOvertime()) {
-            openResetOvertimeModal(null);
-          } else {
-            resetCurrentLevel(false);
-          }
-          return;
-        }
-        if (shouldChargeOvertime()) {
-          openResetOvertimeModal(val);
-        } else {
-          startLevel(val, true);
-        }
+        openResetOvertimeModal(val === state.level ? null : val, 'settings-modal');
       });
 
       document.getElementById('custom-level-input').addEventListener('input', (e) => {
@@ -6706,6 +7800,15 @@
         });
       };
 
+      document.getElementById('btn-replay-level').addEventListener('click', () => {
+        closeModalAfterBoardReady('victory-modal', () => {
+          resetCurrentLevel();
+          const tier = Math.floor((state.level - 1) / 20) + 1;
+          const stage = ((state.level - 1) % 20) + 1;
+          showToast(`🔄 重玩第 ${tier}-${stage} 關（結餘 ${formatMoney(state.money)}）`);
+        });
+      });
+
       document.getElementById('btn-next-level').addEventListener('click', () => {
         closeModalAfterBoardReady('victory-modal', () => {
           startLevel(state.level >= MAX_LEVEL ? MAX_LEVEL : state.level + 1, true);
@@ -6733,7 +7836,7 @@
           state.fireOccurred = true;
           // 清除已引爆的危險包裹，避免下一動再次即時火警
           state.lanes.forEach(lane => {
-            lane.items = lane.items.filter(p => !(p.isHazard && p.hazardSteps <= 0));
+            lane.items = lane.items.filter(p => !(p.isHazard && (p.exploding || p.hazardSteps <= 0)));
           });
           renderBoard();
           updateStatsUI();
@@ -6757,7 +7860,7 @@
         document.getElementById('milestone-modal').classList.remove('open');
         const archive = loadNewsArchive();
         setTimeout(() => {
-          openNewsArchivePreview(newsIdToShow, archive[newsIdToShow], { lockSeconds: 2, fromAchievement: true });
+          openNewsArchivePreview(newsIdToShow, archive[newsIdToShow], { lockSeconds: 3, fromAchievement: true });
         }, 120);
       });
 
@@ -6821,6 +7924,7 @@
           document.getElementById('settings-modal').classList.remove('open');
           updateTitleScreenSummary();
           titleScreenEl.classList.remove('hidden');
+          updateCrisisMarquee();
         });
       }
 
