@@ -3212,7 +3212,7 @@
       <div class="title-actions">
         <button class="btn-title-start" id="btn-start-game">▶ 開始遊戲</button>
         <button class="btn-pwa-install" id="btn-install-pwa-title">📲 安裝到桌面 (PWA)</button>
-        <button class="btn-title-reset" id="btn-title-full-reset">🗑️ 重新開始（重設資金與關卡）</button>
+        <button class="btn-title-reset" id="btn-title-full-reset">🗑️ 全部重設（清空進度與成就）</button>
       </div>
       <div class="title-footer-hint" style="color:#fca5a5; font-weight:800;">⚠️ 嚴重警告：切勿虧蝕超過十億（-$1B）！</div>
     </div>
@@ -4234,16 +4234,11 @@
     const MAX_LEVEL = 200;
     const MAX_LEVEL_PAGE = Math.ceil(MAX_LEVEL / 20) - 1;
     const STORAGE_KEY = 'parcel_sort_center_v3';
-    const NEWS_ARCHIVE_KEY = 'parcel_sort_news_archive_v1'; // 永久保存，不隨全部重設清除
+    const NEWS_ARCHIVE_KEY = 'parcel_sort_news_archive_v1'; // 保存已解鎖號外報紙，隨全部重設一併清除
 
     const NEWS_ARCHIVE_CATALOG = [
-      { id: 'bankrupt_mistake',  icon: '📦', title: '亂放包裹倒閉', desc: '因亂放包裹慘遭重罰蝕滿十億',             hint: '提示：如果把包裹胡亂塞進錯櫃，最後會怎樣？' },
-      { id: 'bankrupt_express',  icon: '⏰', title: '急件超時倒閉', desc: '壓軸超時急件索賠蝕滿十億',               hint: '提示：別讓限時快遞成為最後一根稻草……' },
-      { id: 'bankrupt_undo',     icon: '↩️', title: '手滑撤銷倒閉', desc: '按下撤銷一步蝕滿十億',                   hint: '提示：世上沒有免費的後悔藥，尤其在破產邊緣。' },
-      { id: 'bankrupt_shuffle',  icon: '🔀', title: '狂按洗牌倒閉', desc: '狂按洗牌救場失敗蝕滿十億',               hint: '提示：運氣不好時，不斷重洗真的能翻身嗎？' },
-      { id: 'bankrupt_add',      icon: '➕', title: '豪擲加櫃倒閉', desc: '加開空貨櫃終至蝕滿十億',                 hint: '提示：空間不夠就盲目擴建，小心資金先撐不住。' },
-      { id: 'bankrupt_fire',     icon: '🧯', title: '火警罰款倒閉', desc: '火警善後罰款蝕滿十億',                   hint: '提示：一場意外後的善後帳單，或會壓垮最後防線。' },
-      { id: 'fire_hazard',       icon: '🔥', title: '郵件中心大火', desc: '危險包裹倒數歸零引爆火警',               hint: '提示：高危物品倒數歸零前，千萬別忘記垃圾桶。' },
+      // ── 榮耀與喜訊報紙（排於上方）──
+      { id: 'milestone_profit',  icon: '📈', title: '轉虧為盈特刊', desc: '公司資金首次由赤字翻身轉正',             hint: '提示：從負債 -$100M 起步，只要努力終能見到正數。' },
       { id: 'milestone_1b',      icon: '👑', title: '商業奇才特刊', desc: '公司資金首次突破十億大關',               hint: '提示：從巨額赤字起步，傳說有人能賺破天文數字。' },
       { id: 'tier_1to5_clear',   icon: '🌟', title: '頭五版全通關', desc: '完成第 1–5 版全部 100 關',              hint: '提示：完成前半程第 1 至 100 關的所有班次。' },
       { id: 'tier_1to5_perfect', icon: '🏅', title: '頭五版全完美', desc: '第 1–5 版 100 關全數完美通關',          hint: '提示：若能在前 100 關毫髮無損、零道具零失誤……' },
@@ -4258,7 +4253,16 @@
       { id: 'tier_10_clear',     icon: '🎯', title: '第十版全通關', desc: '完成第 10 版全部 20 關（181-200）',      hint: '提示：攻克容錯率極低的終極第 10 版全部班次。' },
       { id: 'tier_10_perfect',   icon: '👑', title: '第十版全完美', desc: '第 10 版 20 關全數完美通關',             hint: '提示：在終極地獄第 10 版創下零失誤神話！' },
       { id: 'good_all_clear',    icon: '🎉', title: '全通關特刊',   desc: '全部員工同心協力渡過難關（200關全通）',   hint: '提示：堅持走完所有班次，見證團隊奇蹟的一刻。' },
-      { id: 'good_all_perfect',  icon: '🤖', title: '全完美特刊',   desc: '懷疑秘密引入AI機械人救亡??（200關完美）', hint: '提示：若能全數班次毫髮無損……坊間將流出神秘傳聞。' }
+      { id: 'good_all_perfect',  icon: '🤖', title: '全完美特刊',   desc: '懷疑秘密引入AI機械人救亡??（200關完美）', hint: '提示：若能全數班次毫髮無損……坊間將流出神秘傳聞。' },
+      // ── 花式倒閉、火警與打臉號外（排於下方）──
+      { id: 'milestone_relapse', icon: '🤡', title: '盈轉虧號外',   desc: '轉虧為盈後竟然再度跌入赤字',             hint: '提示：剛剛才翻身賺錢……可別高興得太早又蝕回去。' },
+      { id: 'fire_hazard',       icon: '🔥', title: '郵件中心大火', desc: '危險包裹倒數歸零引爆火警',               hint: '提示：高危物品倒數歸零前，千萬別忘記垃圾桶。' },
+      { id: 'bankrupt_mistake',  icon: '📦', title: '亂放包裹倒閉', desc: '因亂放包裹慘遭重罰蝕滿十億',             hint: '提示：如果把包裹胡亂塞進錯櫃，最後會怎樣？' },
+      { id: 'bankrupt_express',  icon: '⏰', title: '急件超時倒閉', desc: '壓軸超時急件索賠蝕滿十億',               hint: '提示：別讓限時快遞成為最後一根稻草……' },
+      { id: 'bankrupt_undo',     icon: '↩️', title: '手滑撤銷倒閉', desc: '按下撤銷一步蝕滿十億',                   hint: '提示：世上沒有免費的後悔藥，尤其在破產邊緣。' },
+      { id: 'bankrupt_shuffle',  icon: '🔀', title: '狂按洗牌倒閉', desc: '狂按洗牌救場失敗蝕滿十億',               hint: '提示：運氣不好時，不斷重洗真的能翻身嗎？' },
+      { id: 'bankrupt_add',      icon: '➕', title: '豪擲加櫃倒閉', desc: '加開空貨櫃終至蝕滿十億',                 hint: '提示：空間不夠就盲目擴建，小心資金先撐不住。' },
+      { id: 'bankrupt_fire',     icon: '🧯', title: '火警罰款倒閉', desc: '火警善後罰款蝕滿十億',                   hint: '提示：一場意外後的善後帳單，或會壓垮最後防線。' }
     ];
 
     function loadNewsArchive() {
@@ -4423,6 +4427,13 @@
           if (balEl) balEl.textContent = `達成紀錄：第 ${tier} 版 20 / 20 關全通關`;
           if (btnEl) btnEl.textContent = `📰 翻開第 ${tier} 版通關特刊`;
         }
+      } else if (newsId === 'milestone_profit') {
+        if (starsEl) starsEl.textContent = '📈🎉💚';
+        if (ribbonEl) ribbonEl.textContent = '🎉 里程碑達成：公司首次轉虧為盈 🎉';
+        if (titleEl) titleEl.textContent = '恭喜還清赤字，正式見紅轉綠！';
+        if (quoteEl) quoteEl.innerHTML = '從 -$100M 巨額負債起步，你終於靠實力把公司救回正數盈利！<br>這份值得紀念的翻身頭條已永久收錄至號外收藏圖鑑！';
+        if (balEl) balEl.textContent = `目前公司資金：${formatMoney(state.money)}`;
+        if (btnEl) btnEl.textContent = '📰 翻開轉虧為盈號外報紙';
       } else {
         if (starsEl) starsEl.textContent = '🏆👑💼';
         if (ribbonEl) ribbonEl.textContent = '🎉 資產突破十億（$1B）大關 🎉';
@@ -4742,6 +4753,34 @@
           col2: '全球物流界為之沸騰，學界已開始研究這場神級操作背後的思維奧秘。恭喜你，真正的傳奇大師！',
           strip: `${dateText} · 第 10 版（181-200）全完美通關`
         },
+        milestone_profit: {
+          extraTag: '喜訊號外',
+          paperName: '都市財經快報',
+          edition: '翻身紀念',
+          headline: '郵政中心奇蹟翻身！<br>正式轉虧為盈',
+          subhead: '清償 -$100M 歷史赤字　帳簿首次迎來久違正數',
+          stamp: '轉虧為盈',
+          icons: '📈💚🎉',
+          caption: '▲ 財務部員工高舉「扭虧為盈」橫額，慶祝結餘終於重返正數',
+          isGood: true,
+          col1: '【本報財經喜訊】本地郵政分揀中心今日迎來歷史性時刻！從接手時背負 -$100M 巨額赤字起步，負責人憑藉穩健分揀調度與精明營運，終於成功將公司帳目由負轉正，正式宣告「轉虧為盈」！',
+          col2: '財經評論員大讚：「能在高壓虧損下穩住陣腳不倒閉已經不易，如今更見盈利曙光，實在令人振奮！」下一步，眾人正拭目以待中心能否挑戰十億商業奇才神話。',
+          strip: `${dateText} · 里程碑：首次轉虧為盈`
+        },
+        milestone_relapse: {
+          extraTag: '突發號外',
+          paperName: '都市財經快報',
+          edition: '打臉特刊',
+          headline: '好景不常！<br>轉盈即刻再見紅',
+          subhead: '慶功宴香檳未飲完　帳簿火速跌回負數',
+          stamp: '打臉速報',
+          icons: '🤡📉💸',
+          caption: '▲ 財務部員工默默除下「扭虧為盈」橫額，重新換回紅色警示燈',
+          isGood: false,
+          col1: '【本報財經突發】本地郵政分揀中心日前才風光慶祝「轉虧為盈」，豈料管理層轉頭又連環失手、大額開支與罰款接踵而來，帳目結餘火速跌回負數，堪稱本年度最速打臉紀錄！',
+          col2: '財經分析員哭笑不得：「我們份慶功特刊連油墨都未乾，就要連夜改稿出打臉號外！」業界勸喻負責人戒掉衝動花費，以免真的變成十億清盤常客。',
+          strip: `${dateText} · 里程碑：由盈轉虧`
+        },
         milestone_1b: {
           extraTag: '榮耀特刊',
           paperName: '都市財經快報',
@@ -4822,6 +4861,12 @@
       const pill = document.getElementById('archive-count-pill');
       if (!grid || !pill) return;
       const archive = loadNewsArchive();
+      if (state.milestoneProfitShown && !archive.milestone_profit) {
+        unlockNewsArchive('milestone_profit');
+      }
+      if (state.milestoneRelapseShown && !archive.milestone_relapse) {
+        unlockNewsArchive('milestone_relapse');
+      }
       if (state.milestone1BShown && !archive.milestone_1b) {
         unlockNewsArchive('milestone_1b');
       }
@@ -4889,6 +4934,8 @@
       selectedIdx: null,
       isAnimating: false,
       isBankrupt: false,
+      milestoneProfitShown: false,
+      milestoneRelapseShown: false,
       milestone1BShown: false,
       history: [],
       moves: 0,
@@ -5289,6 +5336,19 @@
       updateMoneyUI();
       saveProgress();
 
+      if (state.money > BANKRUPT_LIMIT && !state.isBankrupt && state.milestoneProfitShown && !state.milestoneRelapseShown && state.money < 0) {
+        state.milestoneRelapseShown = true;
+        unlockNewsArchive('milestone_relapse');
+        saveProgress();
+        const relArchive = loadNewsArchive();
+        setTimeout(() => {
+          if (!state.isBankrupt) {
+            SoundFX.dangerAlarm(false);
+            openNewsArchivePreview('milestone_relapse', relArchive.milestone_relapse, { lockSeconds: 3, fromAchievement: true });
+          }
+        }, 260);
+      }
+
       if (state.money <= BANKRUPT_LIMIT) {
         state.isBankrupt = true;
         SoundFX.bankrupt();
@@ -5384,6 +5444,8 @@
           level: state.level,
           money: state.money,
           levelStartMoney: state.levelStartMoney,
+          milestoneProfitShown: state.milestoneProfitShown,
+          milestoneRelapseShown: state.milestoneRelapseShown,
           milestone1BShown: state.milestone1BShown,
           seenFeatures: state.seenFeatures,
           clearedLevels: state.clearedLevels
@@ -5408,6 +5470,12 @@
             state.levelStartMoney = parsed.levelStartMoney <= BANKRUPT_LIMIT ? INITIAL_FUNDS : parsed.levelStartMoney;
           } else {
             state.levelStartMoney = state.money;
+          }
+          if (parsed && typeof parsed.milestoneProfitShown === 'boolean') {
+            state.milestoneProfitShown = parsed.milestoneProfitShown;
+          }
+          if (parsed && typeof parsed.milestoneRelapseShown === 'boolean') {
+            state.milestoneRelapseShown = parsed.milestoneRelapseShown;
           }
           if (parsed && typeof parsed.milestone1BShown === 'boolean') {
             state.milestone1BShown = parsed.milestone1BShown;
@@ -5519,9 +5587,23 @@
       const progress = (clampedLvl - 1) / (MAX_LEVEL - 1);
       const maxKinds = PARCEL_KEYS.length; // 18 種國家
 
-      // 1. 總國家/顏色數（參考 Sort Factory 設定）：第 1 版 3 色起，每一版 +1 色，至第 6 版達 8 色封頂
+      // 1. 總國家/顏色數：第 1 版由 3 色平滑升至 6 色（無鎖無倒數仍輕鬆療癒），第 2 版 6 色、第 3 版 7 色、第 4 版起 8 色封頂
       const tierNum = Math.floor((clampedLvl - 1) / 20) + 1;
-      const totalKinds = Math.min(maxKinds, 2 + tierNum);
+      let totalKinds;
+      if (clampedLvl <= 3) {
+        totalKinds = 3;
+      } else if (clampedLvl <= 8) {
+        totalKinds = 4;
+      } else if (clampedLvl <= 14) {
+        totalKinds = 5;
+      } else if (clampedLvl <= 40) {
+        totalKinds = 6;
+      } else if (clampedLvl <= 60) {
+        totalKinds = 7;
+      } else {
+        totalKinds = 8;
+      }
+      totalKinds = Math.min(maxKinds, totalKinds);
 
       // 2. 大貨櫃數量：精簡版面設計（第 1 版 0 個；第 2-6 版 1 個；第 7-10 版 1-2 個；第 200 關 2 個）
       let tallTypes = 0;
@@ -5589,7 +5671,7 @@
         standardTypes,
         tallTypes,
         tallLockChance,
-        extraEmptyCenter: clampedLvl <= 10 ? 3 : 2,
+        extraEmptyCenter: clampedLvl <= 8 ? 3 : 2,
         mysteryRate,
         dedicatedCount,
         lockedCount,
@@ -6697,6 +6779,13 @@
         if (victoryModalEl) victoryModalEl.classList.add('open');
       });
 
+      // 首次轉虧為盈（資金 > $0）：排隊彈出喜訊視窗，按鍵後緊接翻開號外報紙
+      if (!state.milestoneProfitShown && state.money > 0) {
+        state.milestoneProfitShown = true;
+        unlockNewsArchive('milestone_profit');
+        saveProgress();
+        queueAchievementCelebration('milestone_profit');
+      }
       // 首次突破十億（$1B）資金：排隊彈出「商業奇才」成就視窗，按鍵後緊接彈出頭條報紙
       if (!state.milestone1BShown && state.money >= MILESTONE_1B) {
         state.milestone1BShown = true;
@@ -7936,7 +8025,7 @@
           const tier = Math.floor((state.level - 1) / 20) + 1;
           const stage = ((state.level - 1) % 20) + 1;
           fullResetDesc.innerHTML =
-            `確定要重設資金並由第 1 關重新出發嗎？（目前 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）<br>公司資金會重設為 <strong style="color:#fca5a5;">-$100M</strong>（負債起步）；<strong style="color:#93c5fd;">各關通關紀錄與報紙圖鑑會繼續保存</strong>。`;
+            `確定要<strong>清空所有資料</strong>並由第 1 關重新出發嗎？（目前 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）<br>公司資金會重設為 <strong style="color:#fca5a5;">-$100M</strong>，並<strong style="color:#fca5a5;">一併清除所有關卡通關進度、完美紀錄及號外報紙成就圖鑑</strong>（無法復原）。`;
         }
         if (fullResetModal) fullResetModal.classList.add('open');
       };
@@ -7964,15 +8053,24 @@
         document.getElementById('fire-modal')?.classList.remove('open');
         SoundFX.unlockAudio();
         state.money = INITIAL_FUNDS;
+        state.levelStartMoney = INITIAL_FUNDS;
         state.isBankrupt = false;
+        state.milestoneProfitShown = false;
+        state.milestoneRelapseShown = false;
         state.milestone1BShown = false;
         state.seenFeatures = [];
+        state.clearedLevels = {};
         pendingFeatureQueue = [];
+        pendingAchievementQueue = [];
+        activeAchievementNewsId = null;
+        try { localStorage.removeItem(NEWS_ARCHIVE_KEY); } catch (e) {}
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         startLevel(1, true);
         updateTitleScreenSummary();
+        renderNewsArchiveModal();
         if (titleScreenEl) titleScreenEl.classList.add('hidden');
         setTimeout(() => renderBoard(), 60);
-        showToast('🚀 已重設資金為 -$100M，從第 1 關重新出發（通關紀錄已保存）！');
+        showToast('🗑️ 已清空所有進度與成就，重設資金為 -$100M 從第 1 關出發！');
       });
 
       setupPwaInstall();
