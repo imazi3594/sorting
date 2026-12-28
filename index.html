@@ -2002,6 +2002,54 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.16);
     }
 
+    @keyframes hintPulseSrc {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.95), 0 0 16px rgba(250, 204, 21, 0.65); }
+      50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 1), 0 0 24px rgba(251, 191, 36, 0.95); }
+    }
+
+    @keyframes hintPulseDst {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.95), 0 0 16px rgba(16, 185, 129, 0.65); }
+      50% { box-shadow: 0 0 0 4px rgba(110, 231, 183, 1), 0 0 24px rgba(16, 185, 129, 0.95); }
+    }
+
+    .lane-slot.hint-src .conveyor-track {
+      animation: hintPulseSrc 1.05s ease-in-out infinite;
+      border-color: #facc15 !important;
+    }
+
+    .lane-slot.hint-dst .conveyor-track {
+      animation: hintPulseDst 1.05s ease-in-out infinite;
+      border-color: #34d399 !important;
+    }
+
+    .lane-slot.hint-src::after,
+    .lane-slot.hint-dst::after {
+      content: '起點 ▲';
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      background: #facc15;
+      color: #1e293b;
+      border: 1.5px solid #fef08a;
+    }
+
+    .lane-slot.hint-dst::after {
+      content: '放這裡 ▼';
+      background: #10b981;
+      color: #022c22;
+      border-color: #a7f3d0;
+    }
+
     .powerup-btn {
       position: relative;
       border: 2px solid #34d399;
@@ -3297,20 +3345,20 @@
           <span class="powerup-badge" id="badge-undo">-$0.5M</span>
         </button>
 
-        <button class="powerup-btn" id="btn-shuffle" title="重新分撥打亂中央未完成貨櫃的包裹（每局上限 3 次，價錢按使用次數遞增，過關重置）">
-          <svg viewBox="0 0 24 24">
-            <path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
-          </svg>
-          <span class="powerup-label" id="label-shuffle">洗牌 (0/3)</span>
-          <span class="powerup-badge" id="badge-shuffle">-$1.5M</span>
-        </button>
-
         <button class="powerup-btn" id="btn-add-lane" title="加開一個空貨櫃（每局上限 3 次，價錢按使用次數遞增，過關重置）">
           <svg viewBox="0 0 24 24">
             <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
           </svg>
           <span class="powerup-label" id="label-add">加貨櫃 (0/3)</span>
           <span class="powerup-badge" id="badge-add">-$2.5M</span>
+        </button>
+
+        <button class="powerup-btn" id="btn-hint" title="付費聘請顧問標示最佳下一步（每局上限 3 次，價錢按使用次數遞增，過關重置；計入道具會失去完美通關）">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/>
+          </svg>
+          <span class="powerup-label" id="label-hint">提示 (0/3)</span>
+          <span class="powerup-badge" id="badge-hint">-$3.0M</span>
         </button>
       </div>
     </footer>
@@ -3334,7 +3382,7 @@
         <ul class="howto-list">
           <li>點擊貨櫃選取最頂端包裹，搬入同國籍包裹上方或空貨櫃；裝滿同國包裹即自動完成封櫃。</li>
           <li>共 200 關（每版 20 關），第 1 版 3 色起每版 +1 色，至第 6 版 8 色封頂，全 200 關均保證可免道具過關。</li>
-          <li>只有分錯國籍或放錯空長櫃／專用櫃才計失誤；撤銷、洗牌、加貨櫃每局上限各 <strong>3 次</strong>（價錢隨關卡遞增，第 101 關起指數飆升）；重玩本關不另收費，並會沿用目前資金結餘繼續。</li>
+          <li>只有分錯國籍或放錯空長櫃／專用櫃才計失誤；撤銷、加貨櫃、提示每局上限各 <strong>3 次</strong>（價錢隨關卡遞增，第 101 關起指數飆升）；重玩本關不另收費，並會沿用目前資金結餘繼續。</li>
           <li>資金達 <strong>$1B（十億）</strong> 榮獲「商業奇才」；<strong style="color:#fca5a5;">切勿虧蝕超過十億（-$1B）！</strong>否則中心將會按最後致命一擊登上報紙頭條！</li>
         </ul>
       </div>
@@ -3423,20 +3471,20 @@
   <div class="modal-backdrop" id="full-reset-modal" style="z-index: 150;">
     <div class="modal-card" style="max-width: 350px; border-color: rgba(248, 113, 113, 0.65);">
       <div class="modal-header">
-        <div class="modal-title" style="color: #fca5a5;">⚠️ 確認重新開始？</div>
+        <div class="modal-title" style="color: #fca5a5;">⚠️ 三思！真的要全部重設？</div>
         <button class="close-btn" id="close-full-reset" aria-label="關閉">✕</button>
       </div>
-      <p id="full-reset-desc" style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.58; margin-bottom: 16px;">
-        確定要清除所有進度並重新開始嗎？公司資金將會重設為 <strong style="color:#6ee7b7;">$10M</strong>，並由第 1 關重新出發，此操作無法復原。
+      <p id="full-reset-desc" style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.62; margin-bottom: 16px;">
+        誠心建議您不要按下這個按鈕！<strong style="color:#fde68a;">虧蝕並不可怕</strong>，即使帳面一直見紅，繼續經營下去也總會有意想不到的事情發生。<br>若現在全部重設，資金將回到 <strong style="color:#fca5a5;">-$100M</strong>，所有通關進度、完美紀錄與成就都會一併清空，無法復原。不過如果您堅持要重新開始，那也沒辦法……
       </p>
       <div class="action-row" style="margin-bottom: 0;">
-        <button class="btn-secondary" id="btn-cancel-full-reset">取消</button>
-        <button class="btn-danger-solid" id="btn-confirm-full-reset">🗑️ 確認重設</button>
+        <button class="btn-primary" id="btn-cancel-full-reset">先留下繼續</button>
+        <button class="btn-danger-solid" id="btn-confirm-full-reset">🗑️ 堅持重設</button>
       </div>
     </div>
   </div>
 
-  <!-- 號外收藏圖鑑 Modal（永久保存，不受全部重設影響） -->
+  <!-- 號外收藏圖鑑 Modal（全部重設時會一併清空） -->
   <div class="modal-backdrop" id="archive-modal" style="z-index: 98;">
     <div class="modal-card">
       <div class="modal-header">
@@ -4260,7 +4308,7 @@
       { id: 'bankrupt_mistake',  icon: '📦', title: '亂放包裹倒閉', desc: '因亂放包裹慘遭重罰蝕滿十億',             hint: '提示：如果把包裹胡亂塞進錯櫃，最後會怎樣？' },
       { id: 'bankrupt_express',  icon: '⏰', title: '急件超時倒閉', desc: '壓軸超時急件索賠蝕滿十億',               hint: '提示：別讓限時快遞成為最後一根稻草……' },
       { id: 'bankrupt_undo',     icon: '↩️', title: '手滑撤銷倒閉', desc: '按下撤銷一步蝕滿十億',                   hint: '提示：世上沒有免費的後悔藥，尤其在破產邊緣。' },
-      { id: 'bankrupt_shuffle',  icon: '🔀', title: '狂按洗牌倒閉', desc: '狂按洗牌救場失敗蝕滿十億',               hint: '提示：運氣不好時，不斷重洗真的能翻身嗎？' },
+      { id: 'bankrupt_hint',     icon: '💡', title: '問路破產倒閉', desc: '狂買付費提示蝕滿十億',                   hint: '提示：顧問費越問越貴，財力不足小心反被問到清盤。' },
       { id: 'bankrupt_add',      icon: '➕', title: '豪擲加櫃倒閉', desc: '加開空貨櫃終至蝕滿十億',                 hint: '提示：空間不夠就盲目擴建，小心資金先撐不住。' },
       { id: 'bankrupt_fire',     icon: '🧯', title: '火警罰款倒閉', desc: '火警善後罰款蝕滿十億',                   hint: '提示：一場意外後的善後帳單，或會壓垮最後防線。' }
     ];
@@ -4544,15 +4592,6 @@
           col1: '【本報訊】本地郵政分揀中心今日離奇倒閉！內部紀錄顯示，管理層於生死攸關一刻手滑按下「撤銷上一步」，結果單筆高額道具費直接把公司結餘推落十億赤字深淵，令全場目瞪口呆。',
           col2: '財經評論員笑稱：「本來只想退回一步，誰知一步退進清盤程序！」該局自 -$100M 負債起步後屢屢依賴外援補救，如今連「後悔藥」也吃到破產，坊間熱議當局會否立即解僱高層止蝕。'
         },
-        bankrupt_shuffle: {
-          ...bankruptBase,
-          stamp: '越洗越窮',
-          icons: '🔀🌀💸',
-          caption: '▲ 貨櫃區包裹被反覆翻攪重排，現場宛如大型抽獎箱，唯獨財政越洗越空',
-          subhead: '狂按洗牌救場失敗反告爆廠　預算耗盡宣告清盤',
-          col1: '【本報訊】本地郵政分揀中心今日正式宣告破產！消息指管理層面對僵局束手無策，竟不斷豪擲公帑按下「洗牌」企圖博取奇蹟盤面，豈料包裹越洗越亂、帳目越洗越紅，終衝破十億赤字底線。',
-          col2: '有前線員工大吐苦水：「我們剛搬好的包裹一秒又被洗散，還要倒貼幾百萬！」業界直言該局由 -$100M 負債起步本就危機四伏，如此豪賭式管理終令資金徹底歸零，只剩解僱高層一途。'
-        },
         bankrupt_add: {
           ...bankruptBase,
           stamp: '盲目擴建',
@@ -4561,6 +4600,15 @@
           subhead: '豪擲重金加開空貨櫃　未及救場先告即時清盤',
           col1: '【本報訊】本地郵政分揀中心今日因過度擴張而轟然倒閉！核數報告揭露，管理層為求多騰出一個空位，不惜以天價緊急加購空貨櫃，結果貨櫃尚未派上用場，公司資金已率先跌穿十億赤字紅線。',
           col2: '物流學者點評此舉屬典型「大白象工程」：「連舊貨都未清完就急著加開新櫃，難怪入不敷支。」隨著封條貼滿大門，該局由 -$100M 爛攤子演變成十億巨債，全城關注高層去向。'
+        },
+        bankrupt_hint: {
+          ...bankruptBase,
+          stamp: '顧問破產',
+          icons: '💡📋💸',
+          caption: '▲ 天價顧問團剛剛指完「下一步」，清盤官隨即宣佈公司正式破產',
+          subhead: '狂聘顧問指點迷津　天價問路費壓垮最後防線',
+          col1: '【本報訊】本地郵政分揀中心今日寫下史上最昂貴的「問路」紀錄！管理層面對複雜盤面屢次重金聘請外部顧問提示下一步，惟顧問費層層遞增，最終這筆天價諮詢帳單令資金跌破十億大關。',
+          col2: '清盤官嘆言：「路線是看懂了，可惜公司也關門了。」坊間戲稱管理層倒不如先背熟路線再重新開局挑戰完美通關，避免讓顧問費成為壓垮財政的最後一根稻草。'
         },
         bankrupt_fire: {
           ...bankruptBase,
@@ -4922,8 +4970,8 @@
     const MAX_BOARD_CELLS = 15; // 最多 3 行 × 5 欄，加貨櫃只填現有空位、絕不撐爆版面
     const TOOL_CONFIG = {
       undo:    { base: 500_000,   step: 500_000 },
-      shuffle: { base: 1_500_000, step: 1_000_000 },
-      add:     { base: 2_500_000, step: 1_500_000 }
+      add:     { base: 2_500_000, step: 1_500_000 },
+      hint:    { base: 3_000_000, step: 2_000_000 }
     };
 
     let state = {
@@ -4942,10 +4990,11 @@
       mistakes: 0,
       expressFinesCount: 0,
       fireOccurred: false,
+      hintPair: null,
       toolUses: {
         undo: 0,
-        shuffle: 0,
-        add: 0
+        add: 0,
+        hint: 0
       },
       seenFeatures: [],
       clearedLevels: {}
@@ -4991,7 +5040,7 @@
         ? 1_000_000 + Math.min(1_200_000, movesSaved * 100_000)
         : 0;
 
-      const totalToolsUsed = state.toolUses.undo + state.toolUses.shuffle + state.toolUses.add;
+      const totalToolsUsed = (state.toolUses.undo || 0) + (state.toolUses.add || 0) + (state.toolUses.hint || 0);
       const noToolsBonus = totalToolsUsed === 0 ? 1_200_000 + (tier - 1) * 400_000 : 0;
       const noMistakesBonus = state.mistakes === 0 ? 1_000_000 + (tier - 1) * 300_000 : 0;
       const hasFineMechanic = cfg.expressCount > 0;
@@ -5044,7 +5093,7 @@
     function getToolCost(toolKey) {
       const cfg = TOOL_CONFIG[toolKey];
       const mult = getToolCostMultiplier(state.level);
-      const raw = (cfg.base + state.toolUses[toolKey] * cfg.step) * mult;
+      const raw = (cfg.base + (state.toolUses[toolKey] || 0) * cfg.step) * mult;
       // 四捨五入到小數點後 1 位 M（$0.1M），保持按鈕顯示整潔
       return Math.round(raw / 100_000) * 100_000;
     }
@@ -5361,10 +5410,10 @@
         let archiveId = 'bankrupt_mistake';
         if (cleanReason.includes('撤銷')) {
           archiveId = 'bankrupt_undo';
-        } else if (cleanReason.includes('打亂')) {
-          archiveId = 'bankrupt_shuffle';
         } else if (cleanReason.includes('加開')) {
           archiveId = 'bankrupt_add';
+        } else if (cleanReason.includes('顧問') || cleanReason.includes('提示')) {
+          archiveId = 'bankrupt_hint';
         } else if (cleanReason.includes('急件超時')) {
           archiveId = 'bankrupt_express';
         } else if (cleanReason.includes('火警')) {
@@ -5683,7 +5732,7 @@
     }
 
     // 嚴格完美通關驗證器：確保 0 道具、0 失誤、0 急件超時罰款、0 危險包裹爆炸，並嚴格遵守盲盒揭露規則
-    function isBoardSolvable(initLanes, maxNodes = 1800) {
+    function isBoardSolvable(initLanes, maxNodes = 1800, returnFirstMove = false) {
       const totalByKind = {};
       const dedicatedKinds = new Set();
       for (const l of initLanes) {
@@ -5738,7 +5787,7 @@
       };
 
       const visited = new Set();
-      let frontier = [{ lanes: clone(initLanes), moves: 0, sc: 0 }];
+      let frontier = [{ lanes: clone(initLanes), moves: 0, sc: 0, firstMove: null }];
       let expanded = 0;
 
       while (frontier.length > 0 && expanded < maxNodes) {
@@ -5747,7 +5796,7 @@
           if (frontier[i].sc > frontier[bestIdx].sc) bestIdx = i;
         }
         const cur = frontier.splice(bestIdx, 1)[0];
-        if (isWin(cur.lanes)) return true;
+        if (isWin(cur.lanes)) return returnFirstMove ? (cur.firstMove || true) : true;
         const h = hash(cur.lanes);
         if (visited.has(h)) continue;
         visited.add(h);
@@ -5826,7 +5875,7 @@
             }
             if (failedTimer) continue;
 
-            frontier.push({ lanes: nxt, moves: cur.moves + 1, sc: score(nxt, cur.moves + 1) });
+            frontier.push({ lanes: nxt, moves: cur.moves + 1, sc: score(nxt, cur.moves + 1), firstMove: cur.firstMove || { src: i, dst: j, kind: top.k, count: move } });
           }
         }
         if (frontier.length > 420) {
@@ -5834,7 +5883,7 @@
           frontier = frontier.slice(0, 220);
         }
       }
-      return false;
+      return returnFirstMove ? null : false;
     }
 
     function generateLevel(lvl) {
@@ -6583,6 +6632,7 @@
 
       state.history.push(historyEntry);
       state.selectedIdx = null;
+      state.hintPair = null;
 
       const totalAnimTime = (moveCount - 1) * staggerMs + flightDuration + 15;
       setTimeout(() => {
@@ -6820,57 +6870,11 @@
 
       state.toolUses.undo++;
       state.selectedIdx = null;
+      state.hintPair = null;
       SoundFX.deselect();
       renderBoard();
       updatePowerupUI();
       spendMoney(cost, '↩️ 已撤銷上一步');
-    }
-
-    function useShuffle() {
-      if (state.isAnimating || state.isBankrupt) return;
-      if (state.toolUses.shuffle >= MAX_TOOL_USES) {
-        SoundFX.error();
-        showToast(`⚠️ 本局洗牌已達上限（${MAX_TOOL_USES}/${MAX_TOOL_USES}）`);
-        return;
-      }
-
-      const targetLanes = state.lanes.filter(
-        l => l.type === 'standard' && l.items.length > 0 && !l.sealed && l.lockRemaining === 0 && !l.dedicatedKind
-      );
-      if (targetLanes.length < 2) {
-        showToast('中央可調度貨櫃不足，無需洗牌！');
-        return;
-      }
-
-      const cost = getToolCost('shuffle');
-      const pool = [];
-      targetLanes.forEach(l => {
-        l.items.forEach(p => {
-          if (!p.isHazard) pool.push(p.kind);
-        });
-      });
-
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-
-      let cursor = 0;
-      targetLanes.forEach(l => {
-        for (let i = 0; i < l.items.length; i++) {
-          if (!l.items[i].isHazard) {
-            l.items[i].kind = pool[cursor++];
-          }
-        }
-      });
-
-      state.toolUses.shuffle++;
-      state.selectedIdx = null;
-      state.history = [];
-      SoundFX.scanReveal();
-      renderBoard();
-      updatePowerupUI();
-      spendMoney(cost, '🔀 已重新打亂中央未完成貨櫃包裹');
     }
 
     function getBaseBoardCells() {
@@ -6916,10 +6920,72 @@
 
       state.toolUses.add++;
       state.selectedIdx = null;
+      state.hintPair = null;
       SoundFX.laneSealed();
       renderBoard();
       updatePowerupUI();
       spendMoney(cost, '➕ 已加開一個空貨櫃');
+    }
+
+    function getFreeLevelTip() {
+      const hasHazard = state.lanes.some(l => !l.sealed && l.items.some(p => p.isHazard));
+      const hasExpress = state.lanes.some(l => !l.sealed && l.items.some(p => typeof p.expressSteps === 'number' && p.expressSteps > 0));
+      const hasLock = state.lanes.some(l => !l.sealed && l.lockRemaining > 0);
+      const hasTall = state.lanes.some(l => !l.sealed && l.type === 'tall');
+      const hasDedicated = state.lanes.some(l => !l.sealed && !!l.dedicatedKind);
+      const hasHidden = state.lanes.some(l => !l.sealed && l.items.some(p => p.hidden));
+      const tips = [];
+      if (hasHazard) {
+        const urgentHz = state.lanes.some(l => !l.sealed && l.items.some(p => p.isHazard && p.hazardSteps <= 4));
+        tips.push(urgentHz
+          ? '免費提示：優先挪走壓在黃黑危險包裹上的貨箱，只要露頂就會自動棄置！'
+          : '免費提示：留意黃黑危險包裹的倒數步數，先規劃把它上面的貨箱清空。');
+      }
+      if (hasExpress) {
+        tips.push('免費提示：急件包裹一經成功移動至其他貨櫃即免除倒數，避免硬等扣款。');
+      }
+      if (hasLock) {
+        tips.push('免費提示：海關鎖定貨櫃無法進出，優先湊滿其他容易完成的貨櫃來解鎖。');
+      }
+      if (hasTall) {
+        tips.push('免費提示：大貨櫃只進不出，先騰出空位集中同色包裹，再整批裝車發貨。');
+      }
+      if (hasDedicated) {
+        tips.push('免費提示：專用櫃限定對應國家包裹，先把該國包裹集中過去會省下大量空位。');
+      }
+      if (hasHidden) {
+        tips.push('免費提示：塗污面單紙箱移開頂層貨箱就會自動掃描，先開盲盒再決定去向更穩妥。');
+      }
+      if (tips.length === 0) {
+        tips.push('免費提示：盡量保留至少一個空貨櫃作中轉站，先清出底層數量最多的同色包裹。');
+      }
+      return tips[(state.level + (state.mistakes || 0)) % tips.length];
+    }
+
+    function useHint() {
+      if (state.isAnimating || state.isBankrupt) return;
+      const hintUsed = state.toolUses.hint || 0;
+      if (hintUsed >= MAX_TOOL_USES) {
+        SoundFX.error();
+        showToast(`⚠️ 本局提示已達上限（${MAX_TOOL_USES}/${MAX_TOOL_USES}）`);
+        return;
+      }
+      const move = isBoardSolvable(state.lanes, 5500, true);
+      if (!move || typeof move !== 'object') {
+        SoundFX.error();
+        showToast('⚠️ 目前盤面暫無保證通關路線，建議先撤銷、加貨櫃或重玩！（未扣款）', 3600);
+        return;
+      }
+      const cost = getToolCost('hint');
+      state.toolUses.hint = hintUsed + 1;
+      state.selectedIdx = null;
+      state.hintPair = { src: move.src, dst: move.dst };
+      SoundFX.select();
+      renderBoard();
+      updatePowerupUI();
+      const meta = PARCEL_TYPES[move.kind];
+      const label = meta ? `${meta.flag} ${meta.code}` : '包裹';
+      spendMoney(cost, `💡 顧問提示：建議將 ${label} 移至綠色標示貨櫃`);
     }
 
     /* -------------------------------------------------------------------------
@@ -6989,7 +7055,7 @@
     }
 
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, duration = 2400) {
       const el = document.getElementById('toast');
       if (!el) return;
       el.textContent = msg;
@@ -6997,7 +7063,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.remove('show');
-      }, 2400);
+      }, duration);
     }
 
     /* -------------------------------------------------------------------------
@@ -7027,6 +7093,10 @@
 
       if (lane.type === 'tall') slot.classList.add('tall');
       if (state.selectedIdx === idx) slot.classList.add('selected');
+      if (state.hintPair && !lane.sealed) {
+        if (state.hintPair.src === idx) slot.classList.add('hint-src');
+        if (state.hintPair.dst === idx) slot.classList.add('hint-dst');
+      }
       if (lane.sealed) slot.classList.add('sealed');
       if (opts.sealedLane === idx) slot.classList.add('just-sealed');
       if (lane.lockRemaining > 0) slot.classList.add('locked');
@@ -7423,35 +7493,36 @@
 
     function updatePowerupUI() {
       const btnUndo = document.getElementById('btn-undo');
-      const btnShuffle = document.getElementById('btn-shuffle');
       const btnAdd = document.getElementById('btn-add-lane');
+      const btnHint = document.getElementById('btn-hint');
 
       const undoUsed = state.toolUses.undo || 0;
-      const shuffleUsed = state.toolUses.shuffle || 0;
+      const hintUsed = state.toolUses.hint || 0;
       const undoMaxed = undoUsed >= MAX_TOOL_USES;
-      const shuffleMaxed = shuffleUsed >= MAX_TOOL_USES;
+      const hintMaxed = hintUsed >= MAX_TOOL_USES;
       const extraAdded = state.lanes.filter(l => l.isExtraAdded).length;
       const maxAdd = Math.min(MAX_TOOL_USES, getMaxExtraLanesForCurrentLevel());
       const addMaxed = maxAdd <= 0 || extraAdded >= maxAdd;
       const labelUndo = document.getElementById('label-undo');
-      const labelShuffle = document.getElementById('label-shuffle');
       const labelAdd = document.getElementById('label-add');
+      const labelHint = document.getElementById('label-hint');
 
       if (labelUndo) labelUndo.textContent = `撤銷 (${undoUsed}/${MAX_TOOL_USES})`;
-      if (labelShuffle) labelShuffle.textContent = `洗牌 (${shuffleUsed}/${MAX_TOOL_USES})`;
       if (labelAdd) {
         labelAdd.textContent = maxAdd <= 0 ? '加貨櫃 (滿位)' : `加貨櫃 (${extraAdded}/${maxAdd})`;
       }
+      if (labelHint) labelHint.textContent = `提示 (${hintUsed}/${MAX_TOOL_USES})`;
 
       document.getElementById('badge-undo').textContent = undoMaxed ? '已用完' : formatMoney(-getToolCost('undo'));
-      document.getElementById('badge-shuffle').textContent = shuffleMaxed ? '已用完' : formatMoney(-getToolCost('shuffle'));
       document.getElementById('badge-add').textContent = maxAdd <= 0
         ? '無空位'
         : (extraAdded >= MAX_TOOL_USES ? '已用完' : (addMaxed ? '已滿位' : formatMoney(-getToolCost('add'))));
+      const badgeHint = document.getElementById('badge-hint');
+      if (badgeHint) badgeHint.textContent = hintMaxed ? '已用完' : formatMoney(-getToolCost('hint'));
 
       btnUndo.disabled = state.isBankrupt || undoMaxed || state.history.length === 0;
-      btnShuffle.disabled = state.isBankrupt || shuffleMaxed;
       btnAdd.disabled = state.isBankrupt || addMaxed;
+      if (btnHint) btnHint.disabled = state.isBankrupt || hintMaxed;
     }
 
     /* -------------------------------------------------------------------------
@@ -7591,8 +7662,9 @@
       state.expressFinesCount = 0;
       state.fireOccurred = false;
 
+      state.hintPair = null;
       if (resetToolPrices) {
-        state.toolUses = { undo: 0, shuffle: 0, add: 0 };
+        state.toolUses = { undo: 0, add: 0, hint: 0 };
         state.levelStartMoney = state.money;
       }
 
@@ -7677,8 +7749,8 @@
 
     function bindEvents() {
       document.getElementById('btn-undo').addEventListener('click', useUndo);
-      document.getElementById('btn-shuffle').addEventListener('click', useShuffle);
       document.getElementById('btn-add-lane').addEventListener('click', useAddLane);
+      document.getElementById('btn-hint').addEventListener('click', useHint);
 
       document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
       document.getElementById('level-badge').addEventListener('click', openSettingsModal);
@@ -7826,7 +7898,7 @@
             showToast(`🔄 已轉往第 ${tTier}-${tStage} 關（沿用結餘 ${formatMoney(state.money)}）`);
           } else {
             resetCurrentLevel();
-            showToast(`🔄 已重玩本關（沿用結餘 ${formatMoney(state.money)}）`);
+            showToast(`🔄 已重玩本關！${getFreeLevelTip()}`, 4800);
           }
         });
       }
@@ -7892,9 +7964,7 @@
       document.getElementById('btn-replay-level').addEventListener('click', () => {
         closeModalAfterBoardReady('victory-modal', () => {
           resetCurrentLevel();
-          const tier = Math.floor((state.level - 1) / 20) + 1;
-          const stage = ((state.level - 1) % 20) + 1;
-          showToast(`🔄 重玩第 ${tier}-${stage} 關（結餘 ${formatMoney(state.money)}）`);
+          showToast(`🔄 已重玩本關！${getFreeLevelTip()}`, 4800);
         });
       });
 
@@ -7911,7 +7981,7 @@
           updateMoneyUI();
           updatePowerupUI();
           saveProgress();
-          showToast(`💼 已解僱高層救亡！獲注資 +$100M 繼續本局，目前結餘 ${formatMoney(state.money)}`);
+          showToast(`💼 已解僱高層救亡 +$100M！${getFreeLevelTip()}`, 4800);
         });
       });
 
@@ -7931,6 +8001,9 @@
           updateStatsUI();
           updatePowerupUI();
           spendMoney(FIRE_FINE, '🚒 火警善後罰款！本關無法完美通關');
+          if (!state.isBankrupt) {
+            setTimeout(() => showToast(`🚒 已繳 -$50M 善後！${getFreeLevelTip()}`, 4800), 300);
+          }
           if (!state.isBankrupt && !state.isLevelWon && checkWin()) {
             state.isLevelWon = true;
             state.isAnimating = true;
@@ -8025,7 +8098,7 @@
           const tier = Math.floor((state.level - 1) / 20) + 1;
           const stage = ((state.level - 1) % 20) + 1;
           fullResetDesc.innerHTML =
-            `確定要<strong>清空所有資料</strong>並由第 1 關重新出發嗎？（目前 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）<br>公司資金會重設為 <strong style="color:#fca5a5;">-$100M</strong>，並<strong style="color:#fca5a5;">一併清除所有關卡通關進度、完美紀錄及號外報紙成就圖鑑</strong>（無法復原）。`;
+            `誠心建議您不要按下這個按鈕！（目前 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> · 資金 <strong style="color:#6ee7b7;">${formatMoney(state.money)}</strong>）<br>其實<strong style="color:#fde68a;">虧蝕並不可怕</strong>，就算帳面見紅甚至不斷受挫，也大可放膽繼續經營下去，說不定會遇到意想不到的經歷。<br><span style="color:#fca5a5;">一旦全部重設，資金將重設為 <strong>-$100M</strong>，並一併清空所有通關進度、完美紀錄及成就圖鑑（無法復原）。</span>但如果您堅持要重新開始，那也沒辦法……`;
         }
         if (fullResetModal) fullResetModal.classList.add('open');
       };
