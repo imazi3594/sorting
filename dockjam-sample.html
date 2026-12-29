@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>月台調度場 — Bus Jam 特別關 Sample</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0b1220;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      user-select: none;
+    }
+    .app {
+      width: 100%; height: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex; flex-direction: column;
+      background: linear-gradient(180deg, #0f172a 0%, #111c33 100%);
+    }
+    .hud {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px 6px;
+      background: rgba(15,23,42,0.92);
+      border-bottom: 1px solid rgba(148,163,184,0.16);
+      flex-shrink: 0;
+    }
+    .hud-title { font-weight: 900; font-size: 0.92rem; display: flex; align-items: center; gap: 6px; }
+    .tag-pill {
+      font-size: 0.62rem; font-weight: 900;
+      padding: 2px 6px; border-radius: 999px;
+      background: rgba(16,185,129,0.2); color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.45);
+    }
+    .stage-tabs { display: flex; gap: 5px; }
+    .stage-tab {
+      border: 1px solid rgba(148,163,184,0.3);
+      background: #1e293b; color: #cbd5e1;
+      font-size: 0.72rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px;
+      cursor: pointer;
+    }
+    .stage-tab.active {
+      background: #10b981; color: #052e16; border-color: #34d399;
+    }
+    .status-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 12px;
+      background: rgba(2,6,23,0.65);
+      border-bottom: 1px solid rgba(148,163,184,0.12);
+      font-size: 0.74rem; color: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .badges { display: flex; gap: 6px; align-items: center; }
+    .badge {
+      font-weight: 900; font-size: 0.72rem;
+      padding: 2px 8px; border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.28);
+      background: #1e293b; color: #e2e8f0;
+    }
+    .badge.cash {
+      background: rgba(245,158,11,0.18);
+      border-color: rgba(250,204,21,0.5);
+      color: #fde047;
+    }
+    .canvas-wrap {
+      flex: 1; position: relative; min-height: 0; width: 100%;
+    }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .footer {
+      display: flex; gap: 8px; padding: 8px 12px 10px;
+      background: rgba(15,23,42,0.95);
+      border-top: 1px solid rgba(148,163,184,0.16);
+      flex-shrink: 0;
+    }
+    .btn {
+      flex: 1;
+      border: none; border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.8rem; font-weight: 900;
+      cursor: pointer;
+      background: #10b981; color: #052e16;
+    }
+    .btn.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148,163,184,0.28); }
+    .btn.warn { background: #f59e0b; color: #451a03; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .toast {
+      position: fixed; left: 50%; top: 58px;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15,23,42,0.95); color: #fef08a;
+      border: 1.5px solid #f59e0b;
+      padding: 7px 14px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 800;
+      opacity: 0; pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 60; white-space: nowrap;
+      max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(2,6,23,0.78);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 80;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 340px;
+      border-radius: 20px; padding: 20px 18px;
+      text-align: center;
+      background: #0f172a; border: 2px solid #10b981;
+      box-shadow: 0 22px 48px rgba(0,0,0,0.72);
+    }
+    .modal-card.fail { background: #fef3c7; color: #1c1917; border: 3px solid #991b1b; }
+    .paper-tag {
+      display: inline-block; background: #991b1b; color: #fff;
+      font-size: 0.68rem; font-weight: 900;
+      padding: 2px 8px; border-radius: 4px; letter-spacing: 1px; margin-bottom: 8px;
+    }
+    .modal-card h2 { margin: 4px 0 8px; font-size: 1.18rem; }
+    .modal-card p { margin: 0 0 14px; font-size: 0.82rem; line-height: 1.5; color: #cbd5e1; }
+    .modal-card.fail p { color: #44403c; }
+    .modal-actions { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="hud-title">🚚 月台調度場 <span class="tag-pill">BUS JAM</span></div>
+      <div class="stage-tabs">
+        <button class="stage-tab active" data-stage="0">關 1</button>
+        <button class="stage-tab" data-stage="1">關 2</button>
+        <button class="stage-tab" data-stage="2">關 3</button>
+      </div>
+    </header>
+
+    <div class="status-strip">
+      <span id="status-msg">看清隊首顏色與車身大細，精準派車！</span>
+      <div class="badges">
+        <span class="badge cash" id="cash-badge">+$0M</span>
+        <span class="badge" id="progress-badge">剩車 0</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="game"></canvas>
+    </div>
+
+    <footer class="footer">
+      <button class="btn secondary" id="btn-retry">🔄 重玩</button>
+      <button class="btn warn" id="btn-add-bay">➕ 開 VIP 位</button>
+      <button class="btn secondary" id="btn-hint">💡 提示</button>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-bg" id="result-modal">
+    <div class="modal-card" id="result-card">
+      <div class="paper-tag" id="result-tag" style="display:none;">號外</div>
+      <h2 id="result-title">🎉 調度大成功！</h2>
+      <p id="result-desc"></p>
+      <div class="modal-actions">
+        <button class="btn secondary" id="btn-modal-retry">🔄 重玩</button>
+        <button class="btn" id="btn-modal-next">下一關 ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PARCEL_TYPES = {
+      cn: { code: 'CN', bg: '#ef4444', side: '#991b1b', light: '#fca5a5' }, // 紅
+      de: { code: 'DE', bg: '#facc15', side: '#a16207', light: '#fef08a' }, // 黃
+      uk: { code: 'GB', bg: '#3b82f6', side: '#1e3a8a', light: '#93c5fd' }, // 藍
+      br: { code: 'BR', bg: '#22c55e', side: '#166534', light: '#86efac' }, // 綠
+      in: { code: 'IN', bg: '#a855f7', side: '#6b21a8', light: '#d8b4fe' }, // 紫
+      jp: { code: 'JP', bg: '#f97316', side: '#9a3412', light: '#fdba74' }, // 橙
+      au: { code: 'AU', bg: '#06b6d4', side: '#155e75', light: '#67e8f9' }, // 青藍
+      fr: { code: 'FR', bg: '#ec4899', side: '#9d174d', light: '#f9a8d4' }  // 粉紅
+    };
+
+    const DIRS = {
+      up:    { dr: -1, dc: 0, angle: -Math.PI / 2 },
+      down:  { dr: 1,  dc: 0, angle: Math.PI / 2 },
+      left:  { dr: 0,  dc: -1, angle: Math.PI },
+      right: { dr: 0,  dc: 1, angle: 0 }
+    };
+
+    const GRID_SIZE = 9;
+    const STAGE_CFGS = [
+      { name: '入門 · 5 色精準算', seed: 11, count: 20, mystery: 0, kinds: ['cn', 'de', 'uk', 'br', 'in'], prefix: 't' },
+      { name: '進階 · 6 色盲盒陣', seed: 22, count: 24, mystery: 3, kinds: ['cn', 'de', 'uk', 'br', 'in', 'jp'], prefix: 'a' },
+      { name: '挑戰 · 8 色滿盤亂', seed: 33, count: 30, mystery: 5, kinds: ['cn', 'de', 'uk', 'br', 'in', 'jp', 'au', 'fr'], prefix: 'b' }
+    ];
+
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function simCells(t) {
+      const out = [];
+      for (let i = 0; i < t.len; i++) {
+        out.push({ r: t.orient === 'v' ? t.r + i : t.r, c: t.orient === 'h' ? t.c + i : t.c });
+      }
+      return out;
+    }
+
+    function simBlocked(t, active) {
+      const d = DIRS[t.dir];
+      const occ = new Set();
+      for (const o of active) {
+        if (o.id === t.id) continue;
+        for (const c of simCells(o)) occ.add(`${c.r},${c.c}`);
+      }
+      const cs = simCells(t);
+      const head = (t.dir === 'up' || t.dir === 'left') ? cs[0] : cs[cs.length - 1];
+      let r = head.r + d.dr, c = head.c + d.dc;
+      while (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+        if (occ.has(`${r},${c}`)) return true;
+        r += d.dr; c += d.dc;
+      }
+      return false;
+    }
+
+    function simWaves(list) {
+      let rem = list.slice(), waves = 0;
+      while (rem.length > 0) {
+        const free = rem.filter(t => !simBlocked(t, rem));
+        if (!free.length) return -1;
+        waves++;
+        const ids = new Set(free.map(t => t.id));
+        rem = rem.filter(t => !ids.has(t.id));
+      }
+      return waves;
+    }
+
+    function buildBusJamStage(cfg) {
+      const rng = mulberry32(cfg.seed);
+      let trucks = [];
+
+      // 1) 生成無死局、3 種大細 (1格=4, 2格=8, 3格=12) 混排嘅 9x9 停車場
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const occ = new Set();
+        const list = [];
+        for (let tries = 0; tries < 1400 && list.length < cfg.count; tries++) {
+          const orient = rng() < 0.5 ? 'h' : 'v';
+          const lr = rng();
+          const len = lr < 0.30 ? 1 : lr < 0.72 ? 2 : 3;
+          const dir = orient === 'h' ? (rng() < 0.5 ? 'left' : 'right') : (rng() < 0.5 ? 'up' : 'down');
+          const r = Math.floor(rng() * (orient === 'v' ? GRID_SIZE - len + 1 : GRID_SIZE));
+          const c = Math.floor(rng() * (orient === 'h' ? GRID_SIZE - len + 1 : GRID_SIZE));
+          const t = { id: `${cfg.prefix}${list.length + 1}`, r, c, len, dir, orient, mystery: false };
+          const cells = simCells(t);
+          if (cells.some(pt => occ.has(`${pt.r},${pt.c}`))) continue;
+          if (simWaves([...list, t]) === -1) continue;
+          cells.forEach(pt => occ.add(`${pt.r},${pt.c}`));
+          t.cap = len === 1 ? 4 : len === 2 ? 8 : 12;
+          list.push(t);
+        }
+        if (list.length >= cfg.count && simWaves(list) >= 4) {
+          trucks = list;
+          break;
+        }
+      }
+
+      // 2) 依「波次順序」分配顏色，同時刻意唔好令每隻色連續排，製造真實策略選擇
+      let rem = trucks.slice();
+      const peelOrder = [];
+      while (rem.length > 0) {
+        const free = rem.filter(t => !simBlocked(t, rem));
+        for (let i = free.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [free[i], free[j]] = [free[j], free[i]];
+        }
+        peelOrder.push(...free);
+        const ids = new Set(free.map(t => t.id));
+        rem = rem.filter(t => !ids.has(t.id));
+      }
+
+      // Assign colors cleanly in scrambled balanced rotation
+      const colorPool = peelOrder.map((_, i) => cfg.kinds[i % cfg.kinds.length]);
+      for (let i = colorPool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [colorPool[i], colorPool[j]] = [colorPool[j], colorPool[i]];
+      }
+      peelOrder.forEach((t, i) => { t.kind = colorPool[i]; });
+
+      // Mark some middle/blocked trucks as '?' mystery vehicles (revealed once unblocked!)
+      let mLeft = cfg.mystery;
+      for (let i = peelOrder.length - 1; i >= 0 && mLeft > 0; i--) {
+        if (simBlocked(peelOrder[i], trucks)) {
+          peelOrder[i].mystery = true;
+          mLeft--;
+        }
+      }
+
+      // 3) 嚴格依「可解順序」建立單一隊列（保證 100% 公平可通關），但將同色包裹切塊交錯：
+      //    每隻顏色總數 1:1 對齊車隊總容量，並令玩家必須睇準車身大細 (4/8/12) 先唔會塞死車位！
+      const queue = [];
+      let cursor = 0;
+      while (cursor < peelOrder.length) {
+        // 每次取一組 2-3 架開通中嘅車，交錯其包裹，令大細選擇同車位調度變成真正考驗！
+        const group = peelOrder.slice(cursor, cursor + 3);
+        const temp = group.map(t => ({ kind: t.kind, left: t.cap }));
+        while (temp.some(g => g.left > 0)) {
+          const alive = temp.filter(g => g.left > 0);
+          const pick = alive[Math.floor(rng() * alive.length)];
+          const take = Math.min(pick.left, pick.left >= 8 ? 4 : pick.left);
+          for (let k = 0; k < take; k++) queue.push(pick.kind);
+          pick.left -= take;
+        }
+        cursor += group.length;
+      }
+
+      return { name: cfg.name, trucks, queue };
+    }
+
+    const STAGES = STAGE_CFGS.map(buildBusJamStage);
+
+    // =========================================
+    // Audio (lightweight Web Audio SFX)
+    // =========================================
+    let actx = null;
+    function beep(freq, dur = 0.08, type = 'sine', vol = 0.08) {
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = actx.createOscillator();
+        const g = actx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, actx.currentTime);
+        g.gain.setValueAtTime(vol, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        osc.connect(g); g.connect(actx.destination);
+        osc.start(); osc.stop(actx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    // =========================================
+    // Canvas & State
+    // =========================================
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('canvas-wrap');
+
+    let W = 390, H = 640, DPR = 1;
+    let layout = {};
+    const LOOP_SLOTS = 16;
+    const LOOP_SPEED = 0.09; // revolutions per second (smooth & readable)
+    let snakePts = [];
+    let snakeLen = 1;
+    let loopSlots = [];     // length LOOP_SLOTS, null or parcel kind string
+    let loopPhase = 0;      // [0, 1) continuous clockwise rotation
+    let feedCooldown = 0;
+
+    let stageIdx = 0;
+    let trucks = [];
+    let queue = [];         // exact FIFO waiting queue on the left feeding the spinning loop
+    let bays = [null, null, null, null, null]; // 4 base bays + 1 unlockable VIP bay
+    let maxBays = 4;
+    let drivingTrucks = [];
+    let flyingParcels = [];
+    let particles = [];
+    let floatingTexts = [];
+    let bonusCash = 0;
+    let boardTimer = 0;
+    let boardCooldown = 0;
+    let jamTimer = 0;
+    let gameOver = false;
+    let hintTruckId = null;
+    let hintTimer = 0;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function computeLayout() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(300, wrap.clientWidth);
+      H = Math.max(440, wrap.clientHeight);
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      // 三層清晰結構：
+      // 1) 上方：左邊 FIFO 預備列隊 + 中間旋轉環形輸送帶 (Loop)
+      // 2) 中間：4 個候車位 (+1 VIP)
+      // 3) 下方：9x9 密集多尺寸停車場 + 外環行車線
+      const queueH = Math.max(114, Math.min(138, H * 0.215));
+      const bayH = Math.max(76, Math.min(92, H * 0.145));
+      const roadW = 18;
+      const roadTop = 24;
+      const bayY = queueH + 10;
+      const lotTop = bayY + bayH + roadTop;
+      const availH = H - lotTop - roadW - 6;
+      const availW = W - roadW * 2 - 12;
+      // Unified high-angle 2.5D diorama projection (loop, bays, road & 9x9 lot all share ONE camera!)
+      const lotSize = Math.max(210, Math.min(availW, availH, 344));
+      const lotX = (W - lotSize) / 2;
+      const lotY = lotTop + Math.max(0, (availH - lotSize) / 2);
+      const cell = lotSize / GRID_SIZE;
+      const bayGap = 7;
+      const bayW = Math.max(42, Math.min(54, Math.round(cell + 10)));
+      const bayAreaW = bayW * 5 + bayGap * 4;
+      const bayX = (W - bayAreaW) / 2;
+
+      // Left waiting queue zone + center-right compact oval loop
+      const leftZoneW = Math.max(82, Math.min(118, W * 0.27));
+      const loopAreaX = leftZoneW + 8;
+      const loopAreaW = W - loopAreaX - 18;
+      const loopR = Math.max(22, Math.min(30, queueH * 0.24));
+      const loopHalfStraight = Math.max(24, Math.min(72, loopAreaW * 0.5 - loopR - 6));
+      const loopCx = loopAreaX + loopAreaW * 0.5;
+      const loopCy = queueH * 0.52;
+      const loopPerim = 2 * (loopHalfStraight * 2) + 2 * Math.PI * loopR;
+
+      layout = {
+        queueH,
+        gate: { x: loopCx, y: loopCy + loopR + 6 },
+        loop: {
+          cx: loopCx, cy: loopCy,
+          halfStraight: loopHalfStraight, r: loopR, perim: loopPerim,
+          inletX: loopCx - loopHalfStraight - loopR, inletY: loopCy
+        },
+        bay: { x: bayX, y: bayY, w: bayW, h: bayH, gap: bayGap },
+        lot: { x: lotX, y: lotY, size: lotSize, cell },
+        road: {
+          w: roadW,
+          leftX: lotX - roadW * 0.55,
+          rightX: lotX + lotSize + roadW * 0.55,
+          topY: (bayY + bayH + lotY) / 2,
+          bottomY: lotY + lotSize + roadW * 0.55
+        }
+      };
+
+      // Left FIFO waiting queue snake (index 0 enters directly into the left inlet of the loop!)
+      const ix = layout.loop.inletX - 6;
+      const iy = loopCy;
+      const lx = 20;
+      const midX = Math.max(lx + 24, ix - 26);
+      const topY = 26;
+      const botY = queueH - 22;
+      const rawPts = [
+        { x: ix, y: iy },
+        { x: midX, y: iy },
+        { x: midX - 8, y: botY },
+        { x: lx + 8, y: botY },
+        { x: lx, y: botY - 12 },
+        { x: lx, y: topY + 10 },
+        { x: lx + 8, y: topY },
+        { x: midX, y: topY }
+      ];
+      snakePts = [];
+      snakeLen = 0;
+      for (let i = 0; i < rawPts.length - 1; i++) {
+        const a = rawPts[i], b = rawPts[i + 1];
+        const l = Math.hypot(b.x - a.x, b.y - a.y);
+        snakePts.push({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, len: l, cum: snakeLen, ang: Math.atan2(b.y - a.y, b.x - a.x) });
+        snakeLen += l;
+      }
+    }
+
+    // Sample position on the clockwise stadium/oval loop for normalized u in [0, 1)
+    // u = 0 is the LEFT inlet center (going up -> top straight -> right arc -> bottom straight -> left arc)
+    function sampleLoop(u) {
+      const lp = layout.loop;
+      const hs = lp.halfStraight, r = lp.r;
+      const sLen = hs * 2;
+      const aLen = Math.PI * r;
+      const perim = lp.perim;
+      let d = ((u % 1) + 1) % 1 * perim;
+      // Offset so u=0 sits at exact leftmost point (angle = PI on left arc)
+      d = (d + aLen * 0.5) % perim;
+      if (d < aLen) {
+        // Left semicircle (bottom PI/2 -> left PI -> top 3PI/2) clockwise
+        const ang = Math.PI * 0.5 + (d / aLen) * Math.PI;
+        return { x: lp.cx - hs + Math.cos(ang) * r, y: lp.cy + Math.sin(ang) * r, ang: ang + Math.PI * 0.5 };
+      }
+      d -= aLen;
+      if (d < sLen) {
+        // Top straight (left -> right)
+        return { x: lp.cx - hs + d, y: lp.cy - r, ang: 0 };
+      }
+      d -= sLen;
+      if (d < aLen) {
+        // Right semicircle (top -PI/2 -> right 0 -> bottom PI/2)
+        const ang = -Math.PI * 0.5 + (d / aLen) * Math.PI;
+        return { x: lp.cx + hs + Math.cos(ang) * r, y: lp.cy + Math.sin(ang) * r, ang: ang + Math.PI * 0.5 };
+      }
+      d -= aLen;
+      // Bottom straight (right -> left)
+      return { x: lp.cx + hs - d, y: lp.cy + r, ang: Math.PI };
+    }
+
+    function sampleSnake(dist) {
+      const d = Math.max(0, Math.min(snakeLen, dist));
+      for (let i = 0; i < snakePts.length; i++) {
+        const s = snakePts[i];
+        if (d <= s.cum + s.len || i === snakePts.length - 1) {
+          const u = s.len > 0 ? (d - s.cum) / s.len : 0;
+          return { x: s.x0 + (s.x1 - s.x0) * u, y: s.y0 + (s.y1 - s.y0) * u, ang: s.ang };
+        }
+      }
+      return { x: layout.gate.x, y: layout.gate.y, ang: 0 };
+    }
+
+    function getBayRect(i) {
+      return {
+        x: layout.bay.x + i * (layout.bay.w + layout.bay.gap),
+        y: layout.bay.y,
+        w: layout.bay.w,
+        h: layout.bay.h
+      };
+    }
+
+    function getTruckRect(t) {
+      const c = layout.lot.cell, pad = 2;
+      return {
+        x: layout.lot.x + t.c * c + pad,
+        y: layout.lot.y + t.r * c + pad,
+        w: (t.orient === 'h' ? t.len : 1) * c - pad * 2,
+        h: (t.orient === 'v' ? t.len : 1) * c - pad * 2
+      };
+    }
+
+    function getBlockerInfo(t) {
+      const d = DIRS[t.dir];
+      const occ = new Map();
+      for (const o of trucks) {
+        if (o.id === t.id || o.gone) continue;
+        for (const pt of simCells(o)) occ.set(`${pt.r},${pt.c}`, o);
+      }
+      const cs = simCells(t);
+      const head = (t.dir === 'up' || t.dir === 'left') ? cs[0] : cs[cs.length - 1];
+      let r = head.r + d.dr, c = head.c + d.dc, gapCells = 0;
+      while (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+        const key = `${r},${c}`;
+        if (occ.has(key)) return { blocker: occ.get(key), gapCells };
+        gapCells++;
+        r += d.dr; c += d.dc;
+      }
+      return null;
+    }
+
+    function isBlocked(t) { return getBlockerInfo(t) !== null; }
+
+    function buildPolyline(pts) {
+      const segs = []; let total = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const l = Math.hypot(b.x - a.x, b.y - a.y);
+        if (l < 0.5) continue;
+        segs.push({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, len: l, cum: total, ang: Math.atan2(b.y - a.y, b.x - a.x) });
+        total += l;
+      }
+      return { segs, total: Math.max(1, total) };
+    }
+
+    function samplePoly(poly, dist) {
+      const d = Math.max(0, Math.min(poly.total, dist));
+      for (let i = 0; i < poly.segs.length; i++) {
+        const s = poly.segs[i];
+        if (d <= s.cum + s.len || i === poly.segs.length - 1) {
+          const u = s.len > 0 ? Math.max(0, Math.min(1, (d - s.cum) / s.len)) : 1;
+          return { x: s.x0 + (s.x1 - s.x0) * u, y: s.y0 + (s.y1 - s.y0) * u, ang: s.ang };
+        }
+      }
+      return { x: 0, y: 0, ang: 0 };
+    }
+
+    function buildRoadPath(t, sx, sy, ex, ey) {
+      const rd = layout.road;
+      const pts = [{ x: sx, y: sy }];
+      if (t.dir === 'up') {
+        pts.push({ x: sx, y: rd.topY }, { x: ex, y: rd.topY });
+      } else if (t.dir === 'left') {
+        pts.push({ x: rd.leftX, y: sy }, { x: rd.leftX, y: rd.topY }, { x: ex, y: rd.topY });
+      } else if (t.dir === 'right') {
+        pts.push({ x: rd.rightX, y: sy }, { x: rd.rightX, y: rd.topY }, { x: ex, y: rd.topY });
+      } else {
+        pts.push({ x: sx, y: rd.bottomY });
+        const viaLeft = Math.abs(sx - rd.leftX) + Math.abs(ex - rd.leftX);
+        const viaRight = Math.abs(rd.rightX - sx) + Math.abs(rd.rightX - ex);
+        const sideX = viaLeft <= viaRight ? rd.leftX : rd.rightX;
+        pts.push({ x: sideX, y: rd.bottomY }, { x: sideX, y: rd.topY }, { x: ex, y: rd.topY });
+      }
+      pts.push({ x: ex, y: ey });
+      return buildPolyline(pts);
+    }
+
+    function spawnSparks(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 45 + Math.random() * 105;
+        particles.push({
+          x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          life: 0.4 + Math.random() * 0.2, maxLife: 0.6,
+          r: 2.2 + Math.random() * 2.2, color: i % 3 === 0 ? '#ffffff' : color
+        });
+      }
+    }
+
+    function addCash(amountM, x, y) {
+      bonusCash += amountM;
+      floatingTexts.push({ text: `+$${amountM}M`, x, y, vy: -50, life: 1.0, maxLife: 1.0 });
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const rem = trucks.filter(t => !t.gone).length;
+      document.getElementById('progress-badge').textContent = `剩車 ${rem}`;
+      document.getElementById('cash-badge').textContent = `+$${bonusCash}M`;
+    }
+
+    function revealUnblockedMysteries() {
+      for (const t of trucks) {
+        if (!t.gone && t.mystery && !isBlocked(t)) {
+          t.mystery = false;
+          const r = getTruckRect(t);
+          spawnSparks(r.x + r.w / 2, r.y + r.h / 2, PARCEL_TYPES[t.kind].bg, 10);
+          beep(600, 0.08, 'sine', 0.07);
+        }
+      }
+    }
+
+    function loadStage(idx) {
+      stageIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+      const st = STAGES[stageIdx];
+      trucks = st.trucks.map(t => ({ ...t, gone: false, shake: 0, bump: null }));
+      queue = st.queue.slice();
+      loopSlots = Array(LOOP_SLOTS).fill(null);
+      loopPhase = 0;
+      feedCooldown = 0;
+      for (let i = 0; i < LOOP_SLOTS && queue.length > 0; i++) {
+        loopSlots[i] = queue.shift();
+      }
+      bays = [null, null, null, null, null];
+      maxBays = 4;
+      drivingTrucks = [];
+      flyingParcels = [];
+      particles = [];
+      floatingTexts = [];
+      bonusCash = 0;
+      boardCooldown = 0;
+      jamTimer = 0;
+      gameOver = false;
+      hintTruckId = null;
+      hintTimer = 0;
+
+      document.getElementById('result-modal').classList.remove('open');
+      document.querySelectorAll('.stage-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.stage) === stageIdx));
+      const addBtn = document.getElementById('btn-add-bay');
+      addBtn.disabled = false;
+      addBtn.textContent = '➕ 開 VIP 位';
+      updateBadges();
+    }
+
+    function unlockVipBay() {
+      if (maxBays >= 5 || gameOver) return;
+      maxBays = 5;
+      jamTimer = 0;
+      beep(660, 0.12, 'sine', 0.09);
+      const addBtn = document.getElementById('btn-add-bay');
+      addBtn.disabled = true;
+      addBtn.textContent = 'VIP 已開';
+      const br = getBayRect(4);
+      spawnSparks(br.x + br.w / 2, br.y + br.h / 2, '#facc15', 14);
+      showToast('➕ 已加開第 5 號 VIP 車位！');
+    }
+
+    function showSmartHint() {
+      if (gameOver) return;
+      const counts = {};
+      for (const s of loopSlots) if (s) counts[s] = (counts[s] || 0) + 1;
+      const kinds = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+      const targetKind = kinds[0] || queue[0];
+      if (!targetKind) return;
+      const free = trucks.filter(t => !t.gone && !isBlocked(t));
+      if (!free.length) return showToast('目前無可駛出嘅車！');
+      const match = free.find(t => !t.mystery && t.kind === targetKind) || free[0];
+      hintTruckId = match.id;
+      hintTimer = 2.6;
+      showToast(match.kind === targetKind
+        ? '💡 呢架車啱轉盤上最多嘅顏色，優先派佢！'
+        : '💡 轉盤色仲被擋住，建議先開走呢架清路！');
+    }
+
+    function handlePointerDown(ev) {
+      if (gameOver) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+
+      // Tap locked VIP bay
+      if (maxBays < 5) {
+        const b5 = getBayRect(4);
+        if (x >= b5.x && x <= b5.x + b5.w && y >= b5.y && y <= b5.y + b5.h) {
+          unlockVipBay();
+          return;
+        }
+      }
+
+      // Tap parking lot truck
+      for (const t of trucks) {
+        if (t.gone || t.bump) continue;
+        const r = getTruckRect(t);
+        if (x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) continue;
+
+        const info = getBlockerInfo(t);
+        if (info) {
+          t.bump = {
+            t: 0,
+            dur: Math.min(0.48, 0.28 + info.gapCells * 0.05),
+            maxDist: info.gapCells * layout.lot.cell + 4,
+            hitDone: false,
+            blockerId: info.blocker.id
+          };
+          beep(190, 0.07, 'triangle', 0.07);
+          return;
+        }
+
+        const emptyBay = bays.slice(0, maxBays).findIndex(b => b === null);
+        if (emptyBay === -1) {
+          t.shake = 0.28;
+          beep(140, 0.14, 'square', 0.08);
+          showToast('⚠️ 候車位已全滿！');
+          return;
+        }
+
+        // Dispatch truck!
+        t.gone = true;
+        t.mystery = false;
+        if (hintTruckId === t.id) hintTruckId = null;
+        revealUnblockedMysteries();
+        updateBadges();
+
+        const rawLen = t.orient === 'h' ? r.w : r.h;
+        const rawThick = t.orient === 'h' ? r.h : r.w;
+        const maxH = layout.bay.h - 10;
+        const maxW = layout.bay.w - 8;
+        const sc = Math.min(1, maxH / rawLen, maxW / rawThick);
+        const targetLen = rawLen * sc, targetThick = rawThick * sc;
+
+        bays[emptyBay] = {
+          kind: t.kind, cap: t.cap, loaded: 0, pending: 0,
+          incoming: true, full: false, bounce: 0,
+          lenPx: targetLen, thickPx: targetThick
+        };
+        jamTimer = 0;
+
+        const bayR = getBayRect(emptyBay);
+        const sx = r.x + r.w / 2, sy = r.y + r.h / 2;
+        const ex = bayR.x + bayR.w / 2, ey = bayR.y + bayR.h / 2;
+        const poly = buildRoadPath(t, sx, sy, ex, ey);
+        drivingTrucks.push({
+          kind: t.kind, cap: t.cap, bayIdx: emptyBay,
+          mode: 'park', x: sx, y: sy, ex, ey, path: poly, dist: 0,
+          startLen: rawLen, startThick: rawThick, targetLen, targetThick,
+          lenPx: rawLen, thickPx: rawThick,
+          speed: Math.max(400, poly.total * 1.8), ang: DIRS[t.dir].angle
+        });
+        beep(360, 0.07, 'triangle', 0.08);
+        return;
+      }
+    }
+
+    canvas.addEventListener('pointerdown', handlePointerDown);
+
+    // =========================================
+    // Drawing Helpers
+    // =========================================
+    function rrect(x, y, w, h, r) {
+      r = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawParcel(x, y, size, kind, scale = 1) {
+      const m = PARCEL_TYPES[kind];
+      const w = size, h = size * 0.78;
+      const depth = Math.max(3.6, size * 0.38);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      // Grounded 2.5D contact shadow (down-right)
+      ctx.fillStyle = 'rgba(15,23,42,0.32)';
+      rrect(-w / 2 + 1.8, -h / 2 + depth + 1.2, w, h, 2.4);
+      ctx.fill();
+      // Extruded 2.5D front/side wall
+      ctx.fillStyle = m.side;
+      rrect(-w / 2, -h / 2 + depth, w, h, 2.0);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.38)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      // Dark front shading strip
+      ctx.fillStyle = 'rgba(15,23,42,0.20)';
+      ctx.fillRect(-w / 2 + 0.8, h / 2 - 0.5, w - 1.6, depth);
+      // Raised glossy top face
+      ctx.fillStyle = m.bg;
+      rrect(-w / 2, -h / 2, w, h, 2.0);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      // Top specular highlight & packing tape
+      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      rrect(-w / 2 + 1.5, -h / 2 + 1.1, w - 3.0, h * 0.30, 1.2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(-1.2, -h / 2 + 0.6, 2.4, h - 1.2);
+      ctx.restore();
+    }
+
+    // Stacked mini-cluster so each logical slot reads as an abundant pile of parcels
+    function drawParcelCluster(x, y, size, kind, scale = 1, dense = false) {
+      const s = size * 0.80;
+      const ox = s * 0.42;
+      const oy = s * 0.30;
+      if (dense) {
+        drawParcel(x - ox, y + oy * 0.6, s, kind, scale * 0.92);
+        drawParcel(x + ox, y + oy * 0.4, s, kind, scale * 0.92);
+        drawParcel(x - ox * 0.25, y - oy * 0.75, s, kind, scale * 0.96);
+        drawParcel(x + ox * 0.35, y - oy * 0.15, s, kind, scale * 1.0);
+      } else {
+        drawParcel(x - ox * 0.72, y + oy * 0.55, s, kind, scale * 0.94);
+        drawParcel(x + ox * 0.72, y + oy * 0.25, s, kind, scale * 0.94);
+        drawParcel(x, y - oy * 0.55, s, kind, scale * 1.02);
+      }
+    }
+
+    function drawTruck(cx, cy, w, h, kind, angle, opts = {}) {
+      const { mystery = false, fillRatio = null, isReady = false, isHint = false } = opts;
+      const m = PARCEL_TYPES[kind];
+      // Uniform proportional scaling: short trucks are sleek compact vans, never fat cubes
+      const ratio = w / Math.max(1, h);
+      const isShort = ratio < 1.38;
+      const visH = isShort ? Math.min(h * 0.84, w / 1.48) : h * 0.90;
+      const visW = isShort ? Math.max(w, visH * 1.48) * 0.98 : w;
+      const hw = visW / 2, hh = visH / 2;
+      const cabLen = isShort
+        ? visW * 0.35
+        : Math.min(visH * 0.62, Math.max(11.5, visW * 0.24));
+      const gap = isShort ? 1.0 : 1.6;
+      const cargoW = Math.max(8, visW - cabLen - gap);
+      const cabX = -hw + cargoW + gap;
+      const ink = isHint ? '#facc15' : 'rgba(15,23,42,0.82)';
+      const cr = Math.min(5.2, visH * 0.24);
+      const liftY = isShort ? 5.2 : 6.4; // 2.5D vertical body height!
+
+      // World-space shift so extrusion ALWAYS drops straight down on screen regardless of heading angle
+      const bodyTopX = cx;
+      const bodyTopY = cy - liftY * 0.38;
+      const bodyBaseX = cx;
+      const bodyBaseY = cy + liftY * 0.62;
+
+      const drawWheelsAt = (ox, oy) => {
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.rotate(angle);
+        ctx.fillStyle = '#1e293b';
+        const tw = isShort ? Math.max(5.2, visW * 0.16) : 8.2;
+        const tH = Math.max(3.0, visH * 0.16);
+        const txs = isShort
+          ? [-hw + cargoW * 0.36, cabX + cabLen * 0.48]
+          : [-hw + cargoW * 0.25, -hw + cargoW * 0.72, cabX + cabLen * 0.48];
+        for (const tx of txs) {
+          rrect(tx - tw / 2, -hh - tH * 0.55, tw, tH, 1.4); ctx.fill();
+          rrect(tx - tw / 2, hh - tH * 0.45, tw, tH, 1.4); ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      // 1. Soft directional drop shadow on the asphalt (screen-space down-right)
+      ctx.save();
+      ctx.translate(bodyBaseX + 2.5, bodyBaseY + 3.8);
+      ctx.rotate(angle);
+      ctx.fillStyle = 'rgba(15,23,42,0.28)';
+      rrect(-hw - 1, -hh - 1, visW + 2, visH + 2, cr + 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. 3D rubber wheels tucked at base
+      drawWheelsAt(bodyBaseX, bodyBaseY);
+
+      // 3. Extruded 2.5D lower chassis/body skirt (gives real miniature-toy height!)
+      const layers = 3;
+      for (let li = 0; li < layers; li++) {
+        const f = li / layers;
+        const ly = bodyBaseY + (bodyTopY - bodyBaseY) * f;
+        ctx.save();
+        ctx.translate(bodyBaseX, ly);
+        ctx.rotate(angle);
+        // Darkened side wall for cargo box
+        ctx.fillStyle = mystery ? '#0f172a' : m.side;
+        rrect(-hw, -hh, cargoW, visH, Math.min(4.2, cr));
+        ctx.fill();
+        // Darkened side wall for cab
+        ctx.fillStyle = mystery ? '#1e293b' : '#cbd5e1';
+        rrect(cabX, -hh + 0.9, cabLen, visH - 1.8, Math.min(4.4, cr));
+        ctx.fill();
+        if (li === 0) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = isHint ? 2.4 : 1.1;
+          rrect(-hw, -hh, cargoW, visH, Math.min(4.2, cr));
+          ctx.stroke();
+          rrect(cabX, -hh + 0.9, cabLen, visH - 1.8, Math.min(4.4, cr));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4. Glossy raised 2.5D roof deck
+      ctx.save();
+      ctx.translate(bodyTopX, bodyTopY);
+      ctx.rotate(angle);
+
+      // Cargo box top
+      ctx.fillStyle = mystery ? '#334155' : m.bg;
+      rrect(-hw, -hh, cargoW, visH, Math.min(4.2, cr));
+      ctx.fill();
+      if (!mystery) {
+        // Soft glossy daylight top highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.32)';
+        rrect(-hw + 2.0, -hh + 1.6, cargoW - 4.0, Math.max(3.2, visH * 0.28), 2.0);
+        ctx.fill();
+        // Recessed cargo roof ribs
+        ctx.fillStyle = 'rgba(15,23,42,0.10)';
+        const ribStep = isShort ? 5.2 : 7.0;
+        for (let rx = -hw + ribStep; rx < -hw + cargoW - 3; rx += ribStep) {
+          ctx.fillRect(rx, -hh + 2.2, 1.3, visH - 4.4);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        for (let rx = -hw + ribStep + 1.3; rx < -hw + cargoW - 3; rx += ribStep) {
+          ctx.fillRect(rx, -hh + 2.2, 0.9, visH - 4.4);
+        }
+      }
+      ctx.strokeStyle = isHint ? '#fde047' : 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = isHint ? 2.4 : 1.0;
+      rrect(-hw, -hh, cargoW, visH, Math.min(4.2, cr));
+      ctx.stroke();
+
+      // White sculpted cab roof
+      ctx.fillStyle = mystery ? '#475569' : '#f8fafc';
+      rrect(cabX, -hh + 1.0, cabLen, visH - 2.0, Math.min(4.4, cr));
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      rrect(cabX + 1.2, -hh + 2.0, cabLen * 0.42, visH * 0.26, 1.6);
+      ctx.fill();
+      ctx.strokeStyle = isHint ? '#fde047' : 'rgba(15,23,42,0.45)';
+      ctx.lineWidth = isHint ? 2.2 : 1.1;
+      ctx.stroke();
+
+      // Side mirrors
+      ctx.fillStyle = mystery ? '#334155' : '#94a3b8';
+      ctx.fillRect(cabX + cabLen * 0.42, -hh - 1.2, 2.2, 2.2);
+      ctx.fillRect(cabX + cabLen * 0.42, hh - 1.0, 2.2, 2.2);
+
+      // Tinted 2.5D windshield with diagonal glass glare
+      const wsPadY = Math.max(2.6, visH * 0.16);
+      const wsX = cabX + cabLen * 0.34, wsW = cabLen * 0.46, wsH = visH - wsPadY * 2;
+      ctx.fillStyle = '#0f172a';
+      rrect(wsX, -hh + wsPadY, wsW, wsH, 1.8);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(125,211,252,0.52)';
+      rrect(wsX + 0.8, -hh + wsPadY + 0.8, wsW * 0.48, wsH * 0.65, 1.0);
+      ctx.fill();
+
+      // Headlights glow when ready to exit
+      if (isReady && !mystery) {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(cabX + cabLen - 1.4, -hh + wsPadY, 2.0, Math.max(2.6, visH * 0.17));
+        ctx.fillRect(cabX + cabLen - 1.4, hh - wsPadY - Math.max(2.6, visH * 0.17), 2.0, Math.max(2.6, visH * 0.17));
+      }
+
+      // Mystery '?' OR mini pie chart fullness inside bay
+      ctx.save();
+      ctx.translate(-hw + cargoW / 2, 0);
+      ctx.rotate(-angle);
+      if (mystery) {
+        ctx.fillStyle = '#fde047';
+        ctx.font = `900 ${Math.max(10, Math.min(14.5, visH * 0.58))}px system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('?', 0, 0.5);
+      } else if (fillRatio !== null) {
+        const pr = Math.min(8.5, Math.max(5.2, Math.min(cargoW, visH) * 0.36));
+        ctx.fillStyle = 'rgba(15,23,42,0.84)';
+        ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2); ctx.fill();
+        if (fillRatio > 0) {
+          ctx.fillStyle = fillRatio >= 1 ? '#34d399' : '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, pr - 1.1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, fillRatio));
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // =========================================
+    // Update & Render
+    // =========================================
+    function update(dt) {
+      if (hintTimer > 0) { hintTimer -= dt; if (hintTimer <= 0) hintTruckId = null; }
+
+      // 1. Spinning Loop: rotate continuously, refill empty slots from left FIFO queue at inlet, and drop matching parcels into bays!
+      if (!gameOver) {
+        loopPhase = (loopPhase + dt * LOOP_SPEED) % 1;
+      }
+
+      // Auto-feed empty slot passing near left inlet (u close to 0) from left waiting queue
+      feedCooldown -= dt;
+      if (!gameOver && queue.length > 0 && feedCooldown <= 0) {
+        let bestIdx = -1, bestDist = 0.09;
+        for (let i = 0; i < LOOP_SLOTS; i++) {
+          if (loopSlots[i] !== null) continue;
+          const u = (i / LOOP_SLOTS + loopPhase) % 1;
+          const d = Math.min(u, 1 - u);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+        if (bestIdx !== -1) {
+          loopSlots[bestIdx] = queue.shift();
+          feedCooldown = 0.07;
+        }
+      }
+
+      // Pickup matching parcels riding on the bottom pickup zone of the spinning loop
+      boardCooldown -= dt;
+      if (!gameOver && boardCooldown <= 0 && layout.loop) {
+        let picked = false;
+        for (let i = 0; i < LOOP_SLOTS; i++) {
+          const pKind = loopSlots[i];
+          if (!pKind) continue;
+          const u = (i / LOOP_SLOTS + loopPhase) % 1;
+          const pos = sampleLoop(u);
+          // Bottom pickup half of the loop (closest to waiting bays)
+          if (pos.y < layout.loop.cy - 2) continue;
+          const bi = bays.slice(0, maxBays).findIndex(b =>
+            b && !b.incoming && !b.full && b.kind === pKind && (b.loaded + b.pending) < b.cap
+          );
+          if (bi !== -1) {
+            const b = bays[bi];
+            loopSlots[i] = null;
+            b.pending++;
+            const br = getBayRect(bi);
+            flyingParcels.push({
+              kind: pKind, bayIdx: bi,
+              x0: pos.x, y0: pos.y,
+              x1: br.x + br.w / 2, y1: br.y + br.h * 0.45,
+              t: 0
+            });
+            boardCooldown = 0.09;
+            beep(520 + (b.loaded + b.pending) * 26, 0.045, 'sine', 0.06);
+            picked = true;
+            break;
+          }
+        }
+      }
+
+      // 2. Flying parcels into parked trucks
+      for (let i = flyingParcels.length - 1; i >= 0; i--) {
+        const f = flyingParcels[i];
+        f.t += dt * 5.8;
+        if (f.t >= 1) {
+          const b = bays[f.bayIdx];
+          if (b) {
+            b.pending = Math.max(0, b.pending - 1);
+            b.loaded++;
+            b.bounce = 1;
+            const br = getBayRect(f.bayIdx);
+            spawnSparks(br.x + br.w / 2, br.y + br.h * 0.4, PARCEL_TYPES[f.kind].bg, 3);
+            if (b.loaded >= b.cap && !b.full) {
+              b.full = true;
+              addCash(b.cap, br.x + br.w / 2, br.y + 4);
+              spawnSparks(br.x + br.w / 2, br.y + br.h / 2, '#34d399', 15);
+              beep(780, 0.12, 'triangle', 0.1);
+              setTimeout(() => beep(1040, 0.11, 'sine', 0.08), 70);
+              const leavePath = buildPolyline([
+                { x: br.x + br.w / 2, y: br.y + br.h / 2 },
+                { x: br.x + br.w / 2, y: layout.road.topY },
+                { x: W + 90, y: layout.road.topY }
+              ]);
+              drivingTrucks.push({
+                kind: b.kind, cap: b.cap, bayIdx: f.bayIdx,
+                mode: 'leave', x: br.x + br.w / 2, y: br.y + br.h / 2,
+                path: leavePath, dist: 0,
+                lenPx: b.lenPx, thickPx: b.thickPx,
+                speed: 450, ang: -Math.PI / 2
+              });
+              bays[f.bayIdx] = null;
+              jamTimer = 0;
+            }
+          }
+          flyingParcels.splice(i, 1);
+        }
+      }
+
+      // 3. Driving trucks along open outer ring road
+      for (let i = drivingTrucks.length - 1; i >= 0; i--) {
+        const dtc = drivingTrucks[i];
+        dtc.dist += dt * dtc.speed;
+        const u = Math.min(1, dtc.dist / dtc.path.total);
+        const pos = samplePoly(dtc.path, dtc.dist);
+        dtc.x = pos.x; dtc.y = pos.y;
+        let da = pos.ang - dtc.ang;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        dtc.ang += da * Math.min(1, dt * 18);
+        if (dtc.mode === 'park') {
+          const k = Math.min(1, u * 1.3);
+          dtc.lenPx = dtc.startLen + (dtc.targetLen - dtc.startLen) * k;
+          dtc.thickPx = dtc.startThick + (dtc.targetThick - dtc.startThick) * k;
+        }
+        if (u >= 1) {
+          if (dtc.mode === 'park') {
+            const b = bays[dtc.bayIdx];
+            if (b) { b.incoming = false; b.bounce = 0.7; }
+            spawnSparks(dtc.ex, dtc.ey, '#6ee7b7', 8);
+          }
+          drivingTrucks.splice(i, 1);
+        }
+      }
+
+      // 4. Bumps, shakes, bounce, particles, floating cash
+      for (const b of bays) if (b && b.bounce > 0) b.bounce = Math.max(0, b.bounce - dt * 5);
+      for (const t of trucks) {
+        if (t.shake > 0) t.shake = Math.max(0, t.shake - dt);
+        if (t.bump) {
+          t.bump.t += dt / t.bump.dur;
+          if (!t.bump.hitDone && t.bump.t >= 0.48) {
+            t.bump.hitDone = true;
+            const blk = trucks.find(o => o.id === t.bump.blockerId);
+            if (blk) blk.shake = 0.25;
+            const r = getTruckRect(t), d = DIRS[t.dir];
+            const lp = t.orient === 'h' ? r.w : r.h;
+            spawnSparks(r.x + r.w / 2 + d.dc * (t.bump.maxDist + lp / 2), r.y + r.h / 2 + d.dr * (t.bump.maxDist + lp / 2), '#fbbf24', 8);
+            beep(130, 0.11, 'sawtooth', 0.09);
+          }
+          if (t.bump.t >= 1) t.bump = null;
+        }
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt; ft.vy *= 0.94; ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      // 5. Classic Bus Jam Win / Lose check!
+      if (!gameOver) {
+        const loopActiveCount = loopSlots.filter(Boolean).length;
+        const totalParcelsLeft = queue.length + loopActiveCount;
+        const allCleared = totalParcelsLeft === 0 && flyingParcels.length === 0 && trucks.every(t => t.gone) && bays.slice(0, maxBays).every(b => b === null) && drivingTrucks.length === 0;
+        if (allCleared) {
+          gameOver = true;
+          beep(880, 0.22, 'triangle', 0.11);
+          const card = document.getElementById('result-card');
+          card.classList.remove('fail');
+          document.getElementById('result-tag').style.display = 'none';
+          document.getElementById('result-title').textContent = '🎉 調度大成功！';
+          document.getElementById('result-desc').textContent = `《${STAGES[stageIdx].name}》全部清空！本關實收 Bonus +$${bonusCash}M！`;
+          document.getElementById('btn-modal-next').style.display = stageIdx < STAGES.length - 1 ? 'inline-block' : 'none';
+          document.getElementById('result-modal').classList.add('open');
+        } else if (totalParcelsLeft > 0 && flyingParcels.length === 0) {
+          const active = bays.slice(0, maxBays);
+          const allFull = active.every(b => b && !b.incoming && !b.full);
+          const loopMatchesAny = loopSlots.some(p => p && active.some(b => b && b.kind === p));
+          const hasEmptySlotWaiting = loopSlots.some(s => s === null) && queue.length > 0;
+          if (allFull && !loopMatchesAny && !hasEmptySlotWaiting) {
+            jamTimer += dt;
+            if (jamTimer > 1.2) {
+              gameOver = true;
+              beep(130, 0.35, 'sawtooth', 0.11);
+              const card = document.getElementById('result-card');
+              card.classList.add('fail');
+              const tag = document.getElementById('result-tag');
+              tag.style.display = 'inline-block';
+              tag.textContent = '突發號外 · 車位爆滿';
+              document.getElementById('result-title').textContent = '候車位全滿！轉盤包裹無車接收！';
+              document.getElementById('result-desc').textContent = '所有車位都泊滿唔啱轉盤顏色嘅貨車！下次要睇準轉盤色同車身大細 (4 / 8 / 12)，或者留一個空位做緩衝！';
+              document.getElementById('btn-modal-next').style.display = 'none';
+              document.getElementById('result-modal').classList.add('open');
+            }
+          } else {
+            jamTimer = 0;
+          }
+        }
+      }
+    }
+
+    function draw() {
+      // Bright sunlit 2.5D diorama concrete courtyard background
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#e5ebf4');
+      bgGrad.addColorStop(0.32, '#d6dfec');
+      bgGrad.addColorStop(1, '#c5d0df');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle architectural concrete tile checkerboard
+      const tile = 28;
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (let gy = 0; gy < H; gy += tile) {
+        for (let gx = ((gy / tile) % 2) * tile; gx < W; gx += tile * 2) {
+          ctx.fillRect(gx, gy, tile, tile);
+        }
+      }
+
+      // 1. Left FIFO Waiting Queue + Center Spinning Stadium Loop
+      if (snakePts.length > 0) {
+        const traceSnake = () => {
+          ctx.beginPath();
+          ctx.moveTo(snakePts[0].x0, snakePts[0].y0);
+          for (const s of snakePts) ctx.lineTo(s.x1, s.y1);
+        };
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // 2.5D extruded belt shadow + raised side wall + brushed metallic rails
+        ctx.save(); ctx.translate(0, 5);
+        traceSnake(); ctx.strokeStyle = 'rgba(15,23,42,0.24)'; ctx.lineWidth = 34; ctx.stroke();
+        traceSnake(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 30; ctx.stroke();
+        ctx.restore();
+        traceSnake(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 30; ctx.stroke();
+        traceSnake(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 25; ctx.stroke();
+        traceSnake(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 20; ctx.stroke();
+        ctx.restore();
+
+        // Draw abundant packed stockpile on the left FIFO queue (dense clusters!)
+        const spacing = 9.2;
+        const maxDraw = Math.min(queue.length, Math.floor(snakeLen / spacing));
+        for (let i = maxDraw - 1; i >= 0; i--) {
+          const pos = sampleSnake(i * spacing);
+          drawParcelCluster(pos.x, pos.y, i === 0 ? 12.8 : 11.6, queue[i], i === 0 ? 1.04 : 0.96, i > 2 && i % 2 === 0);
+        }
+
+        // Left queue label
+        ctx.fillStyle = '#334155';
+        ctx.font = '900 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`預備列隊 (${queue.length})`, Math.max(46, layout.loop.inletX * 0.48), 14);
+      }
+
+      // Draw spinning stadium/oval conveyor loop in the middle
+      if (layout.loop) {
+        const lp = layout.loop;
+        const traceLoop = () => {
+          ctx.beginPath();
+          ctx.moveTo(lp.cx - lp.halfStraight, lp.cy - lp.r);
+          ctx.lineTo(lp.cx + lp.halfStraight, lp.cy - lp.r);
+          ctx.arc(lp.cx + lp.halfStraight, lp.cy, lp.r, -Math.PI * 0.5, Math.PI * 0.5);
+          ctx.lineTo(lp.cx - lp.halfStraight, lp.cy + lp.r);
+          ctx.arc(lp.cx - lp.halfStraight, lp.cy, lp.r, Math.PI * 0.5, Math.PI * 1.5);
+          ctx.closePath();
+        };
+
+        ctx.save();
+        // 2.5D extruded loop shadow + raised concrete/metal skirt
+        ctx.save(); ctx.translate(0, 6);
+        traceLoop(); ctx.strokeStyle = 'rgba(15,23,42,0.28)'; ctx.lineWidth = 40; ctx.stroke();
+        traceLoop(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 36; ctx.stroke();
+        ctx.restore();
+
+        // Brushed outer metallic rim + inner dark rubber belt
+        traceLoop(); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 36; ctx.stroke();
+        traceLoop(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 31; ctx.stroke();
+        traceLoop(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 25; ctx.stroke();
+
+        // Animated glossy tread slats spinning clockwise
+        traceLoop();
+        ctx.strokeStyle = 'rgba(226,232,240,0.34)';
+        ctx.lineWidth = 18;
+        ctx.setLineDash([4, 14]);
+        ctx.lineDashOffset = -(loopPhase * lp.perim);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Bottom pickup zone yellow loading strip
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(lp.cx - lp.halfStraight - 4, lp.cy + lp.r + 17);
+        ctx.lineTo(lp.cx + lp.halfStraight + 4, lp.cy + lp.r + 17);
+        ctx.stroke();
+
+        // 2.5D raised center hub pedestal
+        const ix = lp.cx - lp.halfStraight - 4, iy = lp.cy - (lp.r - 12);
+        const iw = lp.halfStraight * 2 + 8, ih = (lp.r - 12) * 2;
+        ctx.fillStyle = '#94a3b8';
+        rrect(ix, iy + 3.5, iw, ih, 10); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        rrect(ix, iy, iw, ih, 10); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        const loopCount = loopSlots.filter(Boolean).length;
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`轉盤 ${loopCount}/${LOOP_SLOTS}`, lp.cx, lp.cy + 0.5);
+        ctx.restore();
+
+        // Inlet feed arrow connecting left queue -> loop
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(lp.inletX - 4, lp.inletY - 4);
+        ctx.lineTo(lp.inletX + 3, lp.inletY);
+        ctx.lineTo(lp.inletX - 4, lp.inletY + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Empty slot markers + parcels riding around the spinning loop
+        for (let i = 0; i < LOOP_SLOTS; i++) {
+          const u = (i / LOOP_SLOTS + loopPhase) % 1;
+          const pos = sampleLoop(u);
+          if (loopSlots[i] === null) {
+            ctx.fillStyle = 'rgba(148,163,184,0.16)';
+            ctx.beginPath(); ctx.arc(pos.x, pos.y, 4, 0, Math.PI * 2); ctx.fill();
+          } else {
+            const inPickup = pos.y >= lp.cy - 2;
+            drawParcelCluster(pos.x, pos.y, inPickup ? 13.4 : 12.0, loopSlots[i], inPickup ? 1.06 : 0.98, true);
+          }
+        }
+      }
+
+      // 2. Waiting Bays 2.5D Asphalt Apron (4 base + 1 VIP)
+      const apronX = layout.bay.x - 12, apronY = layout.bay.y - 6;
+      const apronW = layout.bay.w * 5 + layout.bay.gap * 4 + 24, apronH = layout.bay.h + 12;
+      ctx.save();
+      ctx.fillStyle = 'rgba(15,23,42,0.16)';
+      rrect(apronX, apronY + 4, apronW, apronH, 12); ctx.fill();
+      ctx.fillStyle = '#64748b';
+      rrect(apronX, apronY, apronW, apronH, 12); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      for (let i = 0; i < 5; i++) {
+        const br = getBayRect(i);
+        ctx.save();
+        if (i >= maxBays) {
+          ctx.fillStyle = 'rgba(245,158,11,0.22)';
+          ctx.strokeStyle = '#fde047';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 2.0;
+          rrect(br.x, br.y, br.w, br.h, 8);
+          ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = '900 9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('VIP', br.x + br.w / 2, br.y + br.h / 2 - 4);
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(br.x + br.w / 2, br.y + br.h / 2 + 11, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 13px system-ui, sans-serif';
+          ctx.fillText('+', br.x + br.w / 2, br.y + br.h / 2 + 15.5);
+        } else {
+          ctx.fillStyle = '#475569';
+          ctx.strokeStyle = bays[i] ? '#34d399' : 'rgba(248,250,252,0.72)';
+          ctx.setLineDash(bays[i] ? [] : [5, 4]);
+          ctx.lineWidth = 2.0;
+          rrect(br.x, br.y, br.w, br.h, 8);
+          ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+          // Concrete wheel-stop curb bumper
+          ctx.fillStyle = '#facc15';
+          rrect(br.x + 9, br.y + 4, br.w - 18, 3.5, 1.5); ctx.fill();
+          const b = bays[i];
+          if (b && !b.incoming) {
+            const bob = Math.sin(b.bounce * Math.PI) * 2.5;
+            drawTruck(br.x + br.w / 2, br.y + br.h / 2 - bob + 1, b.lenPx, b.thickPx, b.kind, -Math.PI / 2, {
+              fillRatio: b.cap > 0 ? b.loaded / b.cap : 0
+            });
+          } else {
+            ctx.fillStyle = 'rgba(248,250,252,0.58)';
+            ctx.font = '900 14px system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(b && b.incoming ? '…' : 'P', br.x + br.w / 2, br.y + br.h / 2 + 3);
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Outer Open Ring Road (unified high-angle 2.5D camera!)
+      const lot = layout.lot, rd = layout.road;
+      ctx.save();
+      ctx.fillStyle = 'rgba(15,23,42,0.18)';
+      rrect(lot.x - rd.w, rd.topY - rd.w * 0.5 + 4, lot.size + rd.w * 2, (rd.bottomY + rd.w * 0.5) - (rd.topY - rd.w * 0.5), 16);
+      ctx.fill();
+      ctx.fillStyle = '#475569';
+      rrect(lot.x - rd.w, rd.topY - rd.w * 0.5, lot.size + rd.w * 2, (rd.bottomY + rd.w * 0.5) - (rd.topY - rd.w * 0.5), 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(248,250,252,0.44)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath(); ctx.moveTo(rd.leftX, rd.topY); ctx.lineTo(rd.rightX, rd.topY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rd.leftX, rd.topY); ctx.lineTo(rd.leftX, rd.bottomY); ctx.lineTo(rd.rightX, rd.bottomY); ctx.lineTo(rd.rightX, rd.topY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 4. Unified 2.5D Raised 9x9 Parking Lot Platform
+      ctx.save();
+      ctx.fillStyle = '#64748b';
+      rrect(lot.x - 4, lot.y + 4, lot.size + 8, lot.size + 5, 13);
+      ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.0;
+      rrect(lot.x - 4, lot.y - 3, lot.size + 8, lot.size + 6, 13);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(148,163,184,0.16)';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = (r % 2); c < GRID_SIZE; c += 2) {
+          ctx.fillRect(lot.x + c * lot.cell, lot.y + r * lot.cell, lot.cell, lot.cell);
+        }
+      }
+      ctx.strokeStyle = 'rgba(100,116,139,0.22)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < GRID_SIZE; i++) {
+        ctx.beginPath(); ctx.moveTo(lot.x + i * lot.cell, lot.y); ctx.lineTo(lot.x + i * lot.cell, lot.y + lot.size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lot.x, lot.y + i * lot.cell); ctx.lineTo(lot.x + lot.size, lot.y + i * lot.cell); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 5. Static 2.5D lot trucks sorted back-to-front by Y (unified perspective with loop & bays!)
+      const sortedTrucks = trucks.filter(t => !t.gone).sort((a, b) => {
+        const ra = getTruckRect(a), rb = getTruckRect(b);
+        return (ra.y + ra.h) - (rb.y + rb.h);
+      });
+      for (const t of sortedTrucks) {
+        const r = getTruckRect(t);
+        const ready = !isBlocked(t);
+        const d = DIRS[t.dir];
+        const sx = t.shake > 0 ? Math.sin(t.shake * 55) * 3.5 : 0;
+        let bx = 0, by = 0;
+        if (t.bump) {
+          const u = t.bump.t;
+          const f = u < 0.48 ? Math.sin((u / 0.48) * Math.PI * 0.5) : Math.cos(((u - 0.48) / 0.52) * Math.PI * 0.5);
+          bx = d.dc * f * t.bump.maxDist; by = d.dr * f * t.bump.maxDist;
+        }
+        drawTruck(r.x + r.w / 2 + sx + bx, r.y + r.h / 2 + by,
+          t.orient === 'h' ? r.w : r.h,
+          t.orient === 'h' ? r.h : r.w,
+          t.kind, d.angle,
+          { mystery: t.mystery, isReady: ready, isHint: hintTruckId === t.id }
+        );
+      }
+
+      // 6. Flying parcels
+      for (const f of flyingParcels) {
+        const u = Math.min(1, f.t);
+        const x = f.x0 + (f.x1 - f.x0) * u;
+        const y = f.y0 + (f.y1 - f.y0) * u - Math.sin(u * Math.PI) * 18;
+        drawParcel(x, y, 12.5, f.kind, 1.15 - u * 0.25);
+      }
+
+      // 7. Driving trucks
+      for (const dtc of drivingTrucks) {
+        drawTruck(dtc.x, dtc.y, dtc.lenPx, dtc.thickPx, dtc.kind, dtc.ang, {
+          fillRatio: dtc.mode === 'leave' ? 1 : null, isReady: true
+        });
+      }
+
+      // 8. Particles & floating cash popups
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / ft.maxLife * 1.4));
+        ctx.font = '900 14px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.strokeStyle = 'rgba(15,23,42,0.95)'; ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    let lastTs = 0;
+    function frame(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      update(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    document.querySelectorAll('.stage-tab').forEach(btn => {
+      btn.onclick = () => loadStage(Number(btn.dataset.stage));
+    });
+    document.getElementById('btn-retry').onclick = () => loadStage(stageIdx);
+    document.getElementById('btn-modal-retry').onclick = () => loadStage(stageIdx);
+    document.getElementById('btn-modal-next').onclick = () => loadStage(stageIdx + 1);
+    document.getElementById('btn-add-bay').onclick = unlockVipBay;
+    document.getElementById('btn-hint').onclick = showSmartHint;
+
+    window.addEventListener('resize', computeLayout);
+    computeLayout();
+    loadStage(0);
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

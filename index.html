@@ -6071,6 +6071,172 @@
       return returnFirstMove ? null : false;
     }
 
+    // A* 最少步數提示搜尋器（只於玩家點擊「提示」時觸發，不影響關卡生成效能）
+    function findShortestHintMove(initLanes, maxNodes = 18000) {
+      const totalByKind = {};
+      const dedicatedKinds = new Set();
+      for (const l of initLanes) {
+        const dk = l.dedicatedKind ?? l.ded;
+        if (dk) dedicatedKinds.add(dk);
+        for (const p of l.items) {
+          if (!p.isHazard) totalByKind[p.kind] = (totalByKind[p.kind] || 0) + 1;
+        }
+      }
+      const clone = lanes => lanes.map(l => ({
+        type: l.type,
+        cap: l.capacity ?? l.cap,
+        sealed: l.sealed,
+        lock: l.lockRemaining ?? l.lock,
+        ded: l.dedicatedKind ?? l.ded,
+        items: l.items.map(p => ({
+          k: p.kind ?? p.k,
+          hz: !!(p.isHazard ?? p.hz),
+          hd: !!(p.hidden ?? p.hd),
+          ex: (p.expressSteps !== undefined ? p.expressSteps : p.ex) ?? null,
+          hs: (p.hazardSteps !== undefined ? p.hazardSteps : p.hs) ?? null
+        }))
+      }));
+      const isWin = lanes => lanes.some(l => l.sealed) && lanes.every(l => l.items.length === 0 || l.sealed);
+      const hash = lanes => lanes
+        .map(l => `${l.type[0]}${l.cap}:${l.ded || ''}:${l.sealed ? 1 : 0}:${l.lock}:${l.items.map(p => `${p.k}${p.hd ? '?' : ''}${p.ex ? `e${p.ex}` : ''}${p.hs ? `h${p.hs}` : ''}`).join(',')}`)
+        .sort()
+        .join('|');
+      // 可容許下界啟發式 h(n)：不高估真實剩餘最少步數
+      const heuristic = lanes => {
+        let transitions = 0;
+        const colorLanes = {};
+        for (let li = 0; li < lanes.length; li++) {
+          const l = lanes[li];
+          if (l.sealed || l.items.length === 0) continue;
+          let prev = null;
+          for (const p of l.items) {
+            if (p.hz) continue;
+            if (prev !== null && p.k !== prev) transitions++;
+            prev = p.k;
+            if (!colorLanes[p.k]) colorLanes[p.k] = new Set();
+            colorLanes[p.k].add(li);
+          }
+        }
+        let merges = 0;
+        for (const k in colorLanes) {
+          if (colorLanes[k].size > 1) merges += colorLanes[k].size - 1;
+        }
+        return Math.max(transitions, merges);
+      };
+
+      const bestG = new Map();
+      const startLanes = clone(initLanes);
+      const startH = heuristic(startLanes);
+      const frontier = [{ lanes: startLanes, g: 0, f: startH, firstMove: null }];
+      bestG.set(hash(startLanes), 0);
+      let expanded = 0;
+
+      while (frontier.length > 0 && expanded < maxNodes) {
+        let bestIdx = 0;
+        for (let i = 1; i < frontier.length; i++) {
+          if (frontier[i].f < frontier[bestIdx].f || (frontier[i].f === frontier[bestIdx].f && frontier[i].g > frontier[bestIdx].g)) {
+            bestIdx = i;
+          }
+        }
+        const cur = frontier.splice(bestIdx, 1)[0];
+        if (isWin(cur.lanes)) {
+          if (!cur.firstMove) return null;
+          return { ...cur.firstMove, totalSteps: cur.g, optimal: true };
+        }
+        const ch = hash(cur.lanes);
+        if (bestG.has(ch) && bestG.get(ch) < cur.g) continue;
+        expanded++;
+
+        const L = cur.lanes;
+        for (let i = 0; i < L.length; i++) {
+          const src = L[i];
+          if (src.type === 'tall' || src.sealed || src.lock > 0 || src.items.length === 0) continue;
+          const top = src.items[src.items.length - 1];
+          if (top.hz) continue;
+          let cnt = 0;
+          for (let k = src.items.length - 1; k >= 0; k--) {
+            if (src.items[k].k === top.k && !src.items[k].hz && !src.items[k].hd) cnt++;
+            else break;
+          }
+          if (cnt === 0) continue;
+          const srcPure = cnt === src.items.length;
+
+          for (let j = 0; j < L.length; j++) {
+            if (i === j) continue;
+            const dst = L[j];
+            if (dst.sealed || dst.lock > 0 || dst.items.length >= dst.cap) continue;
+            if (dst.ded && dst.ded !== top.k) continue;
+            if (dst.items.length === 0) {
+              if (dst.type === 'tall' && totalByKind[top.k] !== dst.cap) continue;
+              if (dst.type === 'standard' && !dst.ded && srcPure && !src.ded && !top.ex) continue;
+            } else if (dst.items[dst.items.length - 1].k !== top.k) {
+              continue;
+            }
+
+            const move = Math.min(cnt, dst.cap - dst.items.length);
+            const nxt = clone(L);
+            for (let m = 0; m < move; m++) {
+              const item = nxt[i].items.pop();
+              item.ex = null;
+              nxt[j].items.push(item);
+            }
+            if (nxt[i].items.length > 0) nxt[i].items[nxt[i].items.length - 1].hd = false;
+            for (const ln of nxt) {
+              if (ln.sealed || ln.lock > 0) continue;
+              while (ln.items.length > 0 && ln.items[ln.items.length - 1].hz) {
+                ln.items.pop();
+                if (ln.items.length > 0) ln.items[ln.items.length - 1].hd = false;
+              }
+            }
+            const d = nxt[j];
+            if (d.items.length === d.cap && d.items.every(p => p.k === d.items[0].k && !p.hz && !p.hd) && d.cap === totalByKind[d.items[0].k] && (!dedicatedKinds.has(d.items[0].k) || d.ded === d.items[0].k)) {
+              d.sealed = true;
+              for (const p of d.items) p.ex = null;
+              for (const ln of nxt) if (ln.lock > 0) ln.lock--;
+              for (const ln of nxt) {
+                if (ln.sealed || ln.lock > 0) continue;
+                while (ln.items.length > 0 && ln.items[ln.items.length - 1].hz) {
+                  ln.items.pop();
+                  if (ln.items.length > 0) ln.items[ln.items.length - 1].hd = false;
+                }
+              }
+            }
+            let failedTimer = false;
+            for (const ln of nxt) {
+              if (ln.sealed) continue;
+              for (const p of ln.items) {
+                if (typeof p.ex === 'number' && p.ex > 0) {
+                  p.ex--;
+                  if (p.ex <= 0) { failedTimer = true; break; }
+                }
+                if (p.hz && typeof p.hs === 'number' && p.hs > 0) {
+                  p.hs--;
+                  if (p.hs <= 0) { failedTimer = true; break; }
+                }
+              }
+              if (failedTimer) break;
+            }
+            if (failedTimer) continue;
+
+            const ng = cur.g + 1;
+            const nh = hash(nxt);
+            if (bestG.has(nh) && bestG.get(nh) <= ng) continue;
+            bestG.set(nh, ng);
+            frontier.push({
+              lanes: nxt,
+              g: ng,
+              f: ng + heuristic(nxt),
+              firstMove: cur.firstMove || { src: i, dst: j, kind: top.k, count: move }
+            });
+          }
+        }
+      }
+      // 超過節點上限時退回快速 Best-First Search，確保仍能給出保證通關步驟
+      const fallback = isBoardSolvable(initLanes, 8000, true);
+      if (fallback && typeof fallback === 'object') return { ...fallback, totalSteps: null, optimal: false };
+      return null;
+    }
+
     function generateLevel(lvl) {
       let fallback = null;
       for (let attempt = 0; attempt < 25; attempt++) {
@@ -7249,7 +7415,7 @@
         showToast(`⚠️ 本局提示已達上限（${MAX_TOOL_USES}/${MAX_TOOL_USES}）`);
         return;
       }
-      const move = isBoardSolvable(state.lanes, 5500, true);
+      const move = findShortestHintMove(state.lanes, 18000);
       if (!move || typeof move !== 'object') {
         SoundFX.error();
         showToast('⚠️ 目前盤面暫無保證通關路線，建議先撤銷、加貨櫃或重玩！（未扣款）', 3600);
@@ -7264,7 +7430,8 @@
       updatePowerupUI();
       const meta = PARCEL_TYPES[move.kind];
       const label = meta ? `${meta.flag} ${meta.code}` : '包裹';
-      spendMoney(cost, `💡 顧問提示：建議將 ${label} 移至綠色標示貨櫃`);
+      const stepNote = move.optimal && move.totalSteps ? `（最少 ${move.totalSteps} 步通關）` : '（保證通關路線）';
+      spendMoney(cost, `💡 顧問提示：將 ${label} 移至綠色標示貨櫃 ${stepNote}`);
     }
 
     /* -------------------------------------------------------------------------
@@ -7969,9 +8136,16 @@
 
     function resetCurrentLevel() {
       state.isBankrupt = false;
-      // 重玩不扣費亦不重置資金，直接沿用現有資金結餘繼續
+      let rescued = false;
+      if (state.money <= BANKRUPT_LIMIT) {
+        // 倒閉後重玩保底至 -$900M（脫離破產死區，防止無限循環倒閉）
+        state.money = BANKRUPT_LIMIT + 100_000_000;
+        updateMoneyUI();
+        rescued = true;
+      }
       startLevel(state.level, true);
       saveProgress();
+      return rescued;
     }
 
     function renderLevelGrid() {
@@ -8146,9 +8320,12 @@
           if (resetTitle) resetTitle.textContent = '🔄 確認重玩本關？';
           if (btnConfirmReset) btnConfirmReset.textContent = '🔄 確認重玩本關';
           if (resetDesc) {
+            const willRescue = state.money <= BANKRUPT_LIMIT;
             resetDesc.innerHTML =
               `確定要重玩 <strong style="color:#fde68a;">第 ${tier}-${stage} 關</strong> 嗎？<br>` +
-              `盤面與道具次數將會重置，不另收費，並沿用目前資金結餘（<strong style="color:${state.money < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(state.money)}</strong>）繼續。`;
+              (willRescue
+                ? `盤面與道具次數將會重置，並自動保底資金至 <strong style="color:#fde68a;">${formatMoney(BANKRUPT_LIMIT + 100_000_000)}</strong> 以免陷入倒閉循環。`
+                : `盤面與道具次數將會重置，不另收費，並沿用目前資金結餘（<strong style="color:${state.money < 0 ? '#fca5a5' : '#6ee7b7'};">${formatMoney(state.money)}</strong>）繼續。`);
           }
         }
         resetModal.classList.add('open');
@@ -8178,8 +8355,13 @@
             const tStage = ((targetLvl - 1) % 20) + 1;
             showToast(`🔄 已轉往第 ${tTier}-${tStage} 關（沿用結餘 ${formatMoney(state.money)}）`);
           } else {
-            resetCurrentLevel();
-            showToast(`🔄 已重玩本關！${getFreeLevelTip()}`, 4800);
+            const rescued = resetCurrentLevel();
+            showToast(
+              rescued
+                ? `🔄 已重玩本關（保底資金至 ${formatMoney(state.money)}）！${getFreeLevelTip()}`
+                : `🔄 已重玩本關！${getFreeLevelTip()}`,
+              4800
+            );
           }
         });
       }
