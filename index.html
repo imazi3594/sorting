@@ -6563,13 +6563,23 @@
         }
       }
 
-      // 機制 3：急件倒數紙箱（避開已被海關鎖定之大貨櫃所屬國籍，避免不公平超時）
+      // 機制 3：急件倒數紙箱（第 1–5 版強制禁止任何海關鎖定貨櫃內之國籍作為急件；第 6–10 版避開海關大貨櫃國籍）
       if (cfg.expressCount > 0) {
+        const lockedAnyKinds = new Set(lockedTallKinds);
+        if (lvl <= 100) {
+          lanes.forEach(lane => {
+            if (lane.lockRemaining > 0) {
+              if (lane.dedicatedKind) lockedAnyKinds.add(lane.dedicatedKind);
+              lane.items.forEach(p => { if (p && !p.isHazard) lockedAnyKinds.add(p.kind); });
+            }
+          });
+        }
+        const blockedExpressKinds = lvl <= 100 ? lockedAnyKinds : lockedTallKinds;
         const candidates = [];
         lanes.forEach(lane => {
           if (lane.type !== 'standard' || lane.lockRemaining > 0 || lane.items.length === 0) return;
           lane.items.forEach((p, idx) => {
-            if (!p.hidden && !p.isHazard && idx >= 1 && !lockedTallKinds.has(p.kind)) {
+            if (!p.hidden && !p.isHazard && idx >= 1 && !blockedExpressKinds.has(p.kind)) {
               candidates.push(p);
             }
           });
