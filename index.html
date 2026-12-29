@@ -2050,6 +2050,155 @@
       border-color: #a7f3d0;
     }
 
+    @keyframes tutHandBounce {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(-50%, -9px) scale(1.06); }
+    }
+
+    .tut-hand-guide {
+      position: absolute;
+      left: 50%;
+      top: 28%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+      animation: tutHandBounce 0.95s ease-in-out infinite;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
+    }
+
+    .tut-hand-emoji {
+      font-size: 1.95rem;
+      line-height: 1;
+    }
+
+    .tut-hand-pill {
+      background: #fef08a;
+      color: #1e293b;
+      border: 1.5px solid #f59e0b;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .tut-hand-guide.dst .tut-hand-pill {
+      background: #a7f3d0;
+      color: #064e3b;
+      border-color: #10b981;
+    }
+
+    .lane-slot.tut-target .conveyor-track {
+      box-shadow: 0 0 0 2.5px rgba(250, 204, 21, 0.9), 0 0 18px rgba(250, 204, 21, 0.55);
+    }
+
+    .lane-slot.tut-target-dst .conveyor-track {
+      box-shadow: 0 0 0 2.5px rgba(52, 211, 153, 0.95), 0 0 18px rgba(16, 185, 129, 0.6);
+    }
+
+    .deduct-marquee.tut-mode {
+      height: auto;
+      min-height: 24px;
+      padding: 3px 10px;
+      border-color: rgba(250, 204, 21, 0.8);
+      background: rgba(30, 41, 59, 0.92);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+
+    .hud-tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: rgba(2, 6, 23, 0.58);
+      display: none;
+      touch-action: manipulation;
+    }
+
+    .hud-tour-overlay.open {
+      display: block;
+    }
+
+    .hud-tour-ring {
+      position: fixed;
+      border-radius: 12px;
+      border: 3px solid #facc15;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35), 0 0 22px rgba(250, 204, 21, 0.85), 0 0 0 9999px rgba(2, 6, 23, 0.45);
+      pointer-events: none;
+      transition: all 0.24s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .hud-tour-card {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 340px);
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid #facc15;
+      border-radius: 16px;
+      padding: 13px 15px 12px;
+      color: #f8fafc;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .hud-tour-title {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 5px;
+    }
+
+    .hud-tour-desc {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 11px;
+    }
+
+    .hud-tour-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-tour-skip {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .hud-tour-next {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 7px 14px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(250, 204, 21, 0.35);
+    }
+
+    .deduct-marquee.tut-mode .marquee-track.static-idle {
+      color: #fef08a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: normal;
+      text-align: center;
+      width: 100%;
+    }
+
     .powerup-btn {
       position: relative;
       border: 2px solid #34d399;
@@ -4286,6 +4435,7 @@
 
     const NEWS_ARCHIVE_CATALOG = [
       // ── 榮耀與喜訊報紙（排於上方）──
+      { id: 'milestone_first_truck', icon: '🚚', title: '首車啟航號外', desc: '成功發出公司第一架貨車',             hint: '提示：先把同一國籍的包裹集齊在同一貨櫃，就會有好消息！' },
       { id: 'milestone_profit',  icon: '📈', title: '轉虧為盈特刊', desc: '公司資金首次由赤字翻身轉正',             hint: '提示：從負債 -$100M 起步，只要努力終能見到正數。' },
       { id: 'milestone_1b',      icon: '👑', title: '商業奇才特刊', desc: '公司資金首次突破十億大關',               hint: '提示：從巨額赤字起步，傳說有人能賺破天文數字。' },
       { id: 'tier_1to5_clear',   icon: '🌟', title: '頭五版全通關', desc: '完成第 1–5 版全部 100 關',              hint: '提示：完成前半程第 1 至 100 關的所有班次。' },
@@ -4475,6 +4625,13 @@
           if (balEl) balEl.textContent = `達成紀錄：第 ${tier} 版 20 / 20 關全通關`;
           if (btnEl) btnEl.textContent = `📰 翻開第 ${tier} 版通關特刊`;
         }
+      } else if (newsId === 'milestone_first_truck') {
+        if (starsEl) starsEl.textContent = '🚚🎉📰';
+        if (ribbonEl) ribbonEl.textContent = '🎉 里程碑達成：首架貨車成功啟航 🎉';
+        if (titleEl) titleEl.textContent = '第一單順利出發！';
+        if (quoteEl) quoteEl.innerHTML = '你已掌握核心玩法：集齊同國籍包裹即可自動發貨！<br>這份《首車啟航號外》已收錄進報紙圖鑑——聽說公司裡還有好多奇特頭條等你發掘。';
+        if (balEl) balEl.textContent = `目前公司資金：${formatMoney(state.money)}`;
+        if (btnEl) btnEl.textContent = '📰 翻開首車啟航號外報紙';
       } else if (newsId === 'milestone_profit') {
         if (starsEl) starsEl.textContent = '📈🎉💚';
         if (ribbonEl) ribbonEl.textContent = '🎉 里程碑達成：公司首次轉虧為盈 🎉';
@@ -4801,6 +4958,20 @@
           col2: '全球物流界為之沸騰，學界已開始研究這場神級操作背後的思維奧秘。恭喜你，真正的傳奇大師！',
           strip: `${dateText} · 第 10 版（181-200）全完美通關`
         },
+        milestone_first_truck: {
+          extraTag: '喜訊號外',
+          paperName: '都市財經快報',
+          edition: '創刊紀念',
+          headline: '歷史性一刻！<br>首架貨車順利啟航',
+          subhead: '同國籍包裹全數集齊　分揀中心正式開張營運',
+          stamp: '首車出發',
+          icons: '🚚📦🎉',
+          caption: '▲ 滿載同國籍包裹的第一架貨車鳴笛駛離月台，揭開中心營運新篇章',
+          isGood: true,
+          col1: '【本報快訊】本地郵政分揀中心迎來里程碑——第一架滿載單一國籍包裹的貨車已順利完成裝車並正式發貨！新任負責人迅速掌握分揀要領，場內氣氛一片歡騰。',
+          col2: '業界人士笑稱：「雖然公司目前仍是負債起步，但萬事起頭難，發出第一架車就已經是個好開始！」本報將持續貼身追蹤這間分揀中心未來的每一宗驚喜——以及意外。',
+          strip: `${dateText} · 里程碑：首架貨車成功啟航`
+        },
         milestone_profit: {
           extraTag: '喜訊號外',
           paperName: '都市財經快報',
@@ -4909,6 +5080,9 @@
       const pill = document.getElementById('archive-count-pill');
       if (!grid || !pill) return;
       const archive = loadNewsArchive();
+      if (state.milestoneFirstTruckShown && !archive.milestone_first_truck) {
+        unlockNewsArchive('milestone_first_truck');
+      }
       if (state.milestoneProfitShown && !archive.milestone_profit) {
         unlockNewsArchive('milestone_profit');
       }
@@ -4982,6 +5156,8 @@
       selectedIdx: null,
       isAnimating: false,
       isBankrupt: false,
+      milestoneFirstTruckShown: false,
+      hudTourShown: false,
       milestoneProfitShown: false,
       milestoneRelapseShown: false,
       milestone1BShown: false,
@@ -4991,6 +5167,7 @@
       expressFinesCount: 0,
       fireOccurred: false,
       hintPair: null,
+      tutorialMove: null,
       toolUses: {
         undo: 0,
         add: 0,
@@ -5493,6 +5670,8 @@
           level: state.level,
           money: state.money,
           levelStartMoney: state.levelStartMoney,
+          milestoneFirstTruckShown: state.milestoneFirstTruckShown,
+          hudTourShown: state.hudTourShown,
           milestoneProfitShown: state.milestoneProfitShown,
           milestoneRelapseShown: state.milestoneRelapseShown,
           milestone1BShown: state.milestone1BShown,
@@ -5519,6 +5698,12 @@
             state.levelStartMoney = parsed.levelStartMoney <= BANKRUPT_LIMIT ? INITIAL_FUNDS : parsed.levelStartMoney;
           } else {
             state.levelStartMoney = state.money;
+          }
+          if (parsed && typeof parsed.milestoneFirstTruckShown === 'boolean') {
+            state.milestoneFirstTruckShown = parsed.milestoneFirstTruckShown;
+          }
+          if (parsed && typeof parsed.hudTourShown === 'boolean') {
+            state.hudTourShown = parsed.hudTourShown;
           }
           if (parsed && typeof parsed.milestoneProfitShown === 'boolean') {
             state.milestoneProfitShown = parsed.milestoneProfitShown;
@@ -6443,11 +6628,92 @@
       }
     }
 
+    function updateTutorialHand() {
+      document.querySelectorAll('#board-grid .tut-hand-guide').forEach(el => el.remove());
+      document.querySelectorAll('#board-grid .lane-slot').forEach(el => {
+        el.classList.remove('tut-target', 'tut-target-dst');
+      });
+      const oldFloat = document.getElementById('tut-banner');
+      if (oldFloat) oldFloat.remove();
+
+      const marqueeBar = document.getElementById('deduct-marquee');
+      const marqueeText = document.getElementById('deduct-marquee-text');
+      const titleScreenEl = document.getElementById('title-screen');
+      const titleOpen = titleScreenEl && !titleScreenEl.classList.contains('hidden');
+
+      if (state.level !== 1 || state.isBankrupt || state.isLevelWon || titleOpen) {
+        if (marqueeBar && marqueeBar.classList.contains('tut-mode')) {
+          marqueeBar.classList.remove('tut-mode');
+          if (marqueeText) marqueeText.textContent = '📡 分揀中心運作正常';
+        }
+        return;
+      }
+
+      // 顯示第 1 關過關目標於跑馬燈列（零遮擋包裹）
+      const kindSet = new Set();
+      let sealedCount = 0;
+      state.lanes.forEach(l => {
+        if (l.sealed) sealedCount++;
+        l.items.forEach(p => { if (!p.isHazard) kindSet.add(p.kind); });
+      });
+      const totalKinds = kindSet.size;
+      let bannerText = '🎯 目標：同國籍包裹集齊一櫃即發貨，全部清完即贏！';
+      if (sealedCount > 0 && sealedCount < totalKinds) {
+        bannerText = `✅ 已發貨 ${sealedCount}/${totalKinds} 櫃！換你自己集齊其餘國籍就贏了！`;
+      } else if (state.selectedIdx !== null && state.tutorialMove && state.selectedIdx === state.tutorialMove.src) {
+        bannerText = '👆 再點綠色「放這裡」貨櫃即可搬過去！';
+      }
+
+      if (marqueeBar && marqueeText && !marqueeBar.classList.contains('alert') && !marqueeBar.classList.contains('warn')) {
+        marqueeBar.classList.add('tut-mode');
+        marqueeText.classList.add('static-idle');
+        marqueeText.textContent = bannerText;
+      }
+
+      // 成功發出第一架貨車後，手指教學自動消失，讓玩家自行完成餘下關卡
+      if (state.isAnimating || sealedCount >= 1) return;
+
+      if (!state.tutorialMove || typeof state.tutorialMove !== 'object') {
+        const mv = isBoardSolvable(state.lanes, 4000, true);
+        if (mv && typeof mv === 'object') {
+          state.tutorialMove = { src: mv.src, dst: mv.dst };
+        } else {
+          return;
+        }
+      }
+
+      const { src, dst } = state.tutorialMove;
+      let targetIdx = null;
+      let labelText = '';
+      let isDst = false;
+
+      if (state.selectedIdx === null) {
+        targetIdx = src;
+        labelText = sealedCount === 0 && state.moves === 0 ? '先點這裡' : '點這裡';
+      } else if (state.selectedIdx === src) {
+        targetIdx = dst;
+        labelText = '放這裡';
+        isDst = true;
+      } else {
+        return;
+      }
+
+      const targetEl = document.querySelector(`#board-grid .lane-slot[data-lane-idx="${targetIdx}"]`);
+      if (!targetEl) return;
+
+      targetEl.classList.add(isDst ? 'tut-target-dst' : 'tut-target');
+      const guide = document.createElement('div');
+      guide.className = isDst ? 'tut-hand-guide dst' : 'tut-hand-guide';
+      guide.innerHTML = `<span class="tut-hand-emoji">👆</span><span class="tut-hand-pill">${labelText}</span>`;
+      targetEl.appendChild(guide);
+    }
+
     function syncSelectionUI() {
       document.querySelectorAll('#board-grid .lane-slot').forEach((el) => {
         const idx = Number(el.dataset.laneIdx);
         el.classList.toggle('selected', state.selectedIdx === idx);
       });
+      updateTutorialHand();
     }
 
     function executeTransfer(srcIdx, dstIdx) {
@@ -6633,6 +6899,7 @@
       state.history.push(historyEntry);
       state.selectedIdx = null;
       state.hintPair = null;
+      state.tutorialMove = null;
 
       const totalAnimTime = (moveCount - 1) * staggerMs + flightDuration + 15;
       setTimeout(() => {
@@ -6694,6 +6961,16 @@
           updateStatsUI();
           state.isAnimating = false;
           updatePowerupUI();
+          updateTutorialHand();
+          if (sealedNow && !state.milestoneFirstTruckShown && !state.isBankrupt) {
+            state.milestoneFirstTruckShown = true;
+            unlockNewsArchive('milestone_first_truck');
+            saveProgress();
+            queueAchievementCelebration('milestone_first_truck');
+            if (!checkWin()) {
+              flushNextAchievementCelebration(420);
+            }
+          }
           if (!state.isBankrupt && !state.isLevelWon && checkWin()) {
             state.isLevelWon = true;
             state.isAnimating = true;
@@ -6871,6 +7148,7 @@
       state.toolUses.undo++;
       state.selectedIdx = null;
       state.hintPair = null;
+      state.tutorialMove = null;
       SoundFX.deselect();
       renderBoard();
       updatePowerupUI();
@@ -6921,6 +7199,7 @@
       state.toolUses.add++;
       state.selectedIdx = null;
       state.hintPair = null;
+      state.tutorialMove = null;
       SoundFX.laneSealed();
       renderBoard();
       updatePowerupUI();
@@ -7489,6 +7768,7 @@
       }
           gridEl.replaceChildren(frag);
       updateCrisisMarquee();
+      updateTutorialHand();
     }
 
     function updatePowerupUI() {
@@ -7663,6 +7943,7 @@
       state.fireOccurred = false;
 
       state.hintPair = null;
+      state.tutorialMove = null;
       if (resetToolPrices) {
         state.toolUses = { undo: 0, add: 0, hint: 0 };
         state.levelStartMoney = state.money;
@@ -8030,6 +8311,76 @@
         document.getElementById('good-ending-modal')?.classList.remove('open');
       });
 
+      const HUD_TOUR_STEPS = [
+        {
+          targetId: 'btn-hud-archive',
+          title: '🏆 報紙號外圖鑑',
+          desc: '剛才的報紙收在這裡！隨時點上方獎盃按鈕，就能重溫所有已解鎖的號外與收集進度。'
+        },
+        {
+          targetId: 'btn-hud-reset',
+          title: '🔄 重玩本關',
+          desc: '不小心卡關或想重新挑戰完美通關？按這裡可免費重玩本關（會沿用現有資金結餘）。'
+        },
+        {
+          targetId: 'btn-settings',
+          title: '⚙️ 設定與選關',
+          desc: '調整音效、背景音樂、跳關選單，以及清空所有進度的「全部重設」都在這裡。'
+        }
+      ];
+      let hudTourIndex = 0;
+
+      const renderHudTourStep = () => {
+        const overlay = document.getElementById('hud-tour-overlay');
+        const ring = document.getElementById('hud-tour-ring');
+        const titleEl = document.getElementById('hud-tour-title');
+        const descEl = document.getElementById('hud-tour-desc');
+        const nextBtn = document.getElementById('hud-tour-next');
+        if (!overlay || !ring || !titleEl || !descEl || !nextBtn) return;
+        const step = HUD_TOUR_STEPS[hudTourIndex];
+        const target = document.getElementById(step.targetId);
+        if (!step || !target) {
+          overlay.classList.remove('open');
+          return;
+        }
+        const rect = target.getBoundingClientRect();
+        const pad = 5;
+        ring.style.left = `${Math.max(2, rect.left - pad)}px`;
+        ring.style.top = `${Math.max(2, rect.top - pad)}px`;
+        ring.style.width = `${rect.width + pad * 2}px`;
+        ring.style.height = `${rect.height + pad * 2}px`;
+        titleEl.textContent = step.title;
+        descEl.textContent = step.desc;
+        nextBtn.textContent = hudTourIndex >= HUD_TOUR_STEPS.length - 1 ? '知道了！' : `下一步 (${hudTourIndex + 1}/${HUD_TOUR_STEPS.length})`;
+      };
+
+      const startHudTour = () => {
+        const overlay = document.getElementById('hud-tour-overlay');
+        if (!overlay || state.hudTourShown) return;
+        state.hudTourShown = true;
+        saveProgress();
+        hudTourIndex = 0;
+        overlay.classList.add('open');
+        renderHudTourStep();
+      };
+
+      document.getElementById('hud-tour-skip')?.addEventListener('click', () => {
+        document.getElementById('hud-tour-overlay')?.classList.remove('open');
+      });
+      document.getElementById('hud-tour-next')?.addEventListener('click', () => {
+        if (hudTourIndex >= HUD_TOUR_STEPS.length - 1) {
+          document.getElementById('hud-tour-overlay')?.classList.remove('open');
+        } else {
+          hudTourIndex++;
+          renderHudTourStep();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (document.getElementById('hud-tour-overlay')?.classList.contains('open')) {
+          renderHudTourStep();
+        }
+      });
+
       const newsPreviewModal = document.getElementById('news-preview-modal');
       const closeNewsPreview = () => {
         if (!newsPreviewModal) return;
@@ -8037,7 +8388,11 @@
         isPreviewFromAchievement = false;
         newsPreviewModal.classList.remove('open');
         if (wasAchievement) {
-          flushNextAchievementCelebration(240);
+          if (state.milestoneFirstTruckShown && !state.hudTourShown) {
+            setTimeout(() => startHudTour(), 260);
+          } else {
+            flushNextAchievementCelebration(240);
+          }
         }
       };
       document.getElementById('btn-close-news-preview')?.addEventListener('click', closeNewsPreview);
@@ -8087,6 +8442,7 @@
           updateTitleScreenSummary();
           titleScreenEl.classList.remove('hidden');
           updateCrisisMarquee();
+          updateTutorialHand();
         });
       }
 
@@ -8128,6 +8484,8 @@
         state.money = INITIAL_FUNDS;
         state.levelStartMoney = INITIAL_FUNDS;
         state.isBankrupt = false;
+        state.milestoneFirstTruckShown = false;
+        state.hudTourShown = false;
         state.milestoneProfitShown = false;
         state.milestoneRelapseShown = false;
         state.milestone1BShown = false;
@@ -8325,5 +8683,17 @@
       initGame();
     }
   </script>
+  <!-- 首張報紙關閉後：上方按鍵導覽（獎盃／重玩／設定） -->
+  <div class="hud-tour-overlay" id="hud-tour-overlay" aria-live="polite">
+    <div class="hud-tour-ring" id="hud-tour-ring"></div>
+    <div class="hud-tour-card" id="hud-tour-card">
+      <div class="hud-tour-title" id="hud-tour-title"></div>
+      <div class="hud-tour-desc" id="hud-tour-desc"></div>
+      <div class="hud-tour-actions">
+        <button class="hud-tour-skip" id="hud-tour-skip">略過</button>
+        <button class="hud-tour-next" id="hud-tour-next">下一步</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
