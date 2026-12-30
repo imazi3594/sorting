@@ -4995,7 +4995,7 @@
                   chord.pad[2] * 2,
                   chord.pad[1] * 2
                 ];
-                const halfStepSec = (track.stepMs * 0.80) / 2000;
+                const halfStepSec = track.stepMs / 2000;
                 const f1 = arpPool[(beatInBar * 2) % arpPool.length];
                 const f2 = arpPool[(beatInBar * 2 + 1) % arpPool.length];
                 playChurchOrgan(f1, Math.max(0.1, halfStepSec * 1.15), 0.052, 0);
@@ -5011,7 +5011,7 @@
             // 大危機時依目前播放的音樂風格疊加專屬特色襯底
             if (crisisLevel >= 2) {
               const effStyle = getEffectiveStyle();
-              const halfSec = (track.stepMs * 0.80) / 2000;
+              const halfSec = track.stepMs / 2000;
               if (effStyle === 'cn') {
                 // 中國絲竹：古箏快速五聲掃弦襯底
                 if (beatInBar === 0 || beatInBar === 4) {
@@ -5071,7 +5071,7 @@
               }
             }
 
-            // 主旋律（緊張與大危機統一以柔和弦樂輕疊，大危機只額外加密節拍與加速）
+            // 主旋律（緊張與大危機統一以柔和弦樂輕疊，大危機只額外加密節拍與襯底）
             const mel = track.melody[step];
             if (mel) {
               playBgmNote(mel, melDur, 0.118, track.melWave, 0.015, 0, crisisLevel, true);
@@ -5120,11 +5120,9 @@
           }
         }
         if (bgmRunning) {
-          const crisis = getBgmCrisisLevel();
-          const tempoScale = crisis >= 2 ? 0.80 : (crisis === 1 ? 0.90 : 1);
           const nextTracks = getActiveTracks();
           const safeIdx = bgmTrackIdx < nextTracks.length ? bgmTrackIdx : 0;
-          bgmTimer = setTimeout(tickBgm, Math.round(nextTracks[safeIdx].stepMs * tempoScale));
+          bgmTimer = setTimeout(tickBgm, Math.round(nextTracks[safeIdx].stepMs));
         }
       }
 
