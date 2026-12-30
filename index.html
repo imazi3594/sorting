@@ -1626,9 +1626,46 @@
       to   { opacity: 1; }
     }
 
+    .board-wrapper.explosion-spotlight {
+      overflow: visible !important;
+    }
+
     .lane-slot.exploding-lane {
       position: relative;
       z-index: 55 !important;
+      overflow: visible !important;
+    }
+
+    .lane-slot.exploding-lane .conveyor-track {
+      overflow: visible !important;
+    }
+
+    body.blast-chaos .board-wrapper,
+    body.blast-chaos .lane-slot,
+    body.blast-chaos .conveyor-track {
+      overflow: visible !important;
+    }
+
+    .parcel-box.parcel-blast-away {
+      position: relative;
+      z-index: 58 !important;
+      pointer-events: none !important;
+      animation: parcelBlastAway 0.78s cubic-bezier(0.18, 0.72, 0.32, 1) var(--blast-delay, 0ms) forwards !important;
+    }
+
+    @keyframes parcelBlastAway {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      18% {
+        transform: translate3d(calc(var(--blast-x, 120px) * 0.25), calc(var(--blast-y, -160px) * 0.25), 0) rotate(calc(var(--blast-rot, 180deg) * 0.2)) scale(1.1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--blast-x, 260px), var(--blast-y, -420px), 0) rotate(var(--blast-rot, 420deg)) scale(0.72);
+        opacity: 0;
+      }
     }
 
     .parcel-box.hazard-exploding {
@@ -2352,6 +2389,8 @@
     #toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+      cursor: pointer;
     }
 
     /* =========================================
@@ -4665,36 +4704,36 @@
         jp: {
           label: '🇯🇵 日本和風',
           tracks: [
-            buildTrack('櫻花茶屋', 360, 'sine', 'triangle', 4,
-              [62, 64, 67, 69, 71, 74, 76, 79, 81],
-              [[38,45,50,52],[43,47,50,55],[40,47,50,52],[38,45,50,57],[45,50,52,57],[43,47,52,55],[40,45,47,52],[38,45,50,55]],
-              [5,null,6,null,7,null,6,null, 5,null,4,null,3,null,null,null, 4,null,5,null,6,null,5,4, 3,null,2,null,3,null,null,null,
-               5,null,7,null,8,null,7,null, 6,null,5,null,4,null,3,null, 4,null,5,null,3,null,2,null, 3,null,null,5,5,null,null,null],
-              { melDur: 0.72, harmonicGain: 0.018 }),
-            buildTrack('京都夜庭', 390, 'sine', 'triangle', 2,
-              [62, 63, 67, 69, 70, 74, 75, 79, 81],
+            buildTrack('櫻花茶屋', 380, 'sine', 'triangle', 4,
+              [57, 58, 62, 64, 65, 69, 70, 74, 76, 77],
+              [[45,52,57,58],[46,53,58,62],[50,57,62,64],[45,52,57,64],[46,53,58,65],[45,52,57,58],[50,57,62,65],[45,52,57,64]],
+              [5,null,5,null,6,null,null,null, 5,null,5,null,6,null,null,null, 5,null,6,null,7,null,6,5, 6,null,5,null,4,null,null,null,
+               3,null,4,null,3,null,1,null, 0,null,1,null,3,null,null,null, 4,null,3,null,1,null,0,null, 1,null,0,null,0,null,null,null],
+              { melDur: 0.86, harmonicGain: 0.015 }),
+            buildTrack('京都夜庭', 395, 'sine', 'triangle', 2,
+              [62, 63, 67, 69, 70, 74, 75, 79, 81, 82],
               [[38,45,50,51],[39,46,50,51],[43,45,50,55],[38,45,50,57],[46,50,53,57],[45,50,52,57],[39,46,50,55],[38,45,50,57]],
-              [5,null,6,null,5,null,3,null, 4,null,3,null,2,null,null,null, 5,null,7,null,8,null,7,null, 6,null,5,null,3,null,null,null,
-               4,null,5,null,6,null,5,null, 3,null,2,null,1,null,0,null, 2,null,3,null,4,null,3,null, 5,null,null,3,0,null,null,null],
-              { melDur: 0.85, harmonicGain: 0.015 }),
-            buildTrack('箱根溫泉', 375, 'sine', 'sine', 4,
-              [67, 69, 72, 74, 76, 79, 81, 84],
-              [[43,50,55,59],[48,55,60,64],[45,52,57,62],[43,50,55,62],[40,47,52,55],[48,55,60,64],[45,52,57,62],[43,50,55,59]],
-              [3,null,4,null,5,null,4,null, 3,null,2,null,1,null,null,null, 5,null,6,null,7,null,6,null, 5,null,4,null,3,null,null,null,
-               4,null,5,null,6,null,5,null, 3,null,4,null,2,null,1,null, 2,null,3,null,4,null,2,null, 3,null,null,1,0,null,null,null],
-              { melDur: 0.8, harmonicGain: 0.016 }),
-            buildTrack('秋日楓林', 345, 'sine', 'triangle', 3,
-              [57, 60, 62, 64, 67, 69, 72, 74],
-              [[45,52,57,60],[40,47,52,55],[41,48,53,57],[45,52,57,60],[38,45,50,53],[43,50,55,59],[40,47,52,55],[45,52,57,60]],
-              [5,null,4,null,3,null,4,null, 5,null,6,null,5,null,null,null, 7,null,6,null,5,null,4,null, 3,null,2,null,0,null,null,null,
-               6,null,5,null,4,null,3,null, 2,null,3,null,4,null,2,null, 3,null,4,null,2,null,1,null, 0,null,null,3,5,null,null,null],
-              { melDur: 0.68, harmonicGain: 0.018 }),
-            buildTrack('東京雪夜', 365, 'sine', 'sine', 4,
-              [60, 62, 64, 67, 69, 72, 74, 76],
-              [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,62],[45,52,57,60],[41,48,53,57],[43,50,55,62],[48,55,60,64]],
-              [7,null,5,null,6,null,4,null, 5,null,3,null,2,null,null,null, 3,null,4,null,5,null,7,null, 6,null,5,null,4,null,null,null,
-               7,null,6,null,5,null,3,null, 4,null,3,null,2,null,1,null, 2,null,3,null,4,null,5,null, 5,null,null,2,0,null,null,null],
-              { melDur: 0.78, harmonicGain: 0.02 })
+              [5,null,6,null,5,null,4,null, 3,null,4,null,3,null,null,null, 5,null,7,null,6,null,5,null, 4,null,3,null,1,null,null,null,
+               4,null,5,null,6,null,5,null, 3,null,1,null,0,null,null,null, 1,null,3,null,4,null,3,null, 5,null,3,null,0,null,null,null],
+              { melDur: 0.88, harmonicGain: 0.014 }),
+            buildTrack('箱根溫泉', 390, 'sine', 'sine', 4,
+              [64, 65, 69, 71, 72, 76, 77, 81, 83],
+              [[40,47,52,53],[41,48,52,53],[45,52,57,59],[40,47,52,59],[48,52,55,59],[45,52,57,60],[41,48,52,57],[40,47,52,59]],
+              [4,null,3,null,2,null,null,null, 4,null,3,null,2,null,1,null, 0,null,1,null,2,null,3,null, 4,null,3,null,2,null,null,null,
+               5,null,6,null,5,null,4,null, 3,null,2,null,1,null,0,null, 1,null,2,null,3,null,2,null, 1,null,0,null,0,null,null,null],
+              { melDur: 0.88, harmonicGain: 0.014 }),
+            buildTrack('秋日楓林', 370, 'sine', 'triangle', 3,
+              [57, 58, 62, 64, 67, 69, 70, 74, 76],
+              [[45,52,57,58],[43,50,55,58],[50,57,62,64],[45,52,57,64],[46,53,58,62],[43,50,55,62],[45,52,57,58],[45,52,57,64]],
+              [5,null,6,null,5,null,3,null, 2,null,3,null,2,null,null,null, 5,null,7,null,8,null,7,null, 6,null,5,null,3,null,null,null,
+               6,null,5,null,3,null,2,null, 1,null,0,null,1,null,null,null, 2,null,3,null,5,null,3,null, 2,null,1,null,0,null,null,null],
+              { melDur: 0.82, harmonicGain: 0.016 }),
+            buildTrack('東京雪夜', 385, 'sine', 'sine', 4,
+              [55, 56, 60, 62, 63, 67, 68, 72, 74],
+              [[43,50,55,56],[44,51,55,56],[48,55,60,62],[43,50,55,62],[51,55,58,62],[48,55,60,63],[44,51,55,60],[43,50,55,62]],
+              [5,null,6,null,5,null,4,null, 3,null,4,null,3,null,null,null, 4,null,5,null,6,null,5,null, 4,null,3,null,1,null,null,null,
+               7,null,6,null,5,null,3,null, 4,null,3,null,1,null,0,null, 1,null,3,null,4,null,3,null, 1,null,0,null,0,null,null,null],
+              { melDur: 0.86, harmonicGain: 0.015 })
           ]
         },
         ar: {
@@ -6061,6 +6100,37 @@
           setTimeout(() => boardWrap.classList.remove('board-shake'), 520);
         }
 
+        // 計算爆炸中心，將場上所有其餘包裹一齊炸飛出畫面
+        let sumX = 0, sumY = 0;
+        targetEls.forEach(el => {
+          const r = el.getBoundingClientRect();
+          sumX += r.left + r.width / 2;
+          sumY += r.top + r.height / 2;
+        });
+        const blastCX = targetEls.length ? sumX / targetEls.length : window.innerWidth / 2;
+        const blastCY = targetEls.length ? sumY / targetEls.length : window.innerHeight / 2;
+        document.body.classList.add('blast-chaos');
+        document.querySelectorAll('.parcel-box:not(.hazard-exploding)').forEach(box => {
+          const r = box.getBoundingClientRect();
+          const bx = r.left + r.width / 2;
+          const by = r.top + r.height / 2;
+          let dx = bx - blastCX;
+          let dy = by - blastCY;
+          const dist = Math.hypot(dx, dy) || 1;
+          dx /= dist;
+          dy /= dist;
+          const power = 420 + Math.random() * 280;
+          const jitterX = (Math.random() - 0.5) * 180;
+          const jitterY = (Math.random() - 0.5) * 160 - 120; // 略為向上彈開更有炸飛感
+          const rot = (Math.random() < 0.5 ? -1 : 1) * (240 + Math.random() * 400);
+          const delayMs = Math.min(130, Math.round(dist * 0.28));
+          box.style.setProperty('--blast-x', `${Math.round(dx * power + jitterX)}px`);
+          box.style.setProperty('--blast-y', `${Math.round(dy * power + jitterY)}px`);
+          box.style.setProperty('--blast-rot', `${Math.round(rot)}deg`);
+          box.style.setProperty('--blast-delay', `${delayMs}ms`);
+          box.classList.add('parcel-blast-away');
+        });
+
         targetEls.forEach(el => {
           el.classList.add('detonated');
           const rect = el.getBoundingClientRect();
@@ -6087,10 +6157,9 @@
           });
         });
 
-        // 爆完約 1.1 秒先清掉已爆包裹並彈出火警報紙
+        // 爆完約 1.1 秒彈出火警報紙（保留所有包裹被炸飛的混亂狀態，待按「善後」或「重玩」才回復原樣）
         setTimeout(() => {
           document.body.classList.remove('cutscene-freeze');
-          if (boardWrap) boardWrap.classList.remove('explosion-spotlight');
           state.lanes.forEach(lane => {
             lane.items = lane.items.filter(p => !(p.isHazard && (p.exploding || (typeof p.hazardSteps === 'number' && p.hazardSteps <= 0))));
             if (lane.items.length > 0 && lane.items[lane.items.length - 1].hidden) {
@@ -6098,7 +6167,6 @@
             }
           });
           state.isAnimating = false;
-          renderBoard();
 
           const tier = Math.floor((state.level - 1) / 20) + 1;
           const stage = ((state.level - 1) % 20) + 1;
@@ -8194,16 +8262,39 @@
     }
 
     let toastTimer = null;
+    let toastShownAt = 0;
+    function hideToast() {
+      const el = document.getElementById('toast');
+      if (!el || !el.classList.contains('show')) return;
+      el.classList.remove('show');
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
     function showToast(msg, duration = 2400) {
       const el = document.getElementById('toast');
       if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
+      toastShownAt = Date.now();
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.remove('show');
+        toastTimer = null;
       }, duration);
     }
+    document.addEventListener('pointerdown', (e) => {
+      const el = document.getElementById('toast');
+      if (!el || !el.classList.contains('show')) return;
+      // 若點擊浮動提示本身，立即隱藏
+      if (e.target === el || el.contains(e.target)) {
+        hideToast();
+        return;
+      }
+      // 點擊畫面任何位置時隱藏（保留 180ms 緩衝，避免觸發提示嘅同一下點擊即時關走）
+      if (Date.now() - toastShownAt > 180) {
+        hideToast();
+      }
+    }, { capture: true, passive: true });
 
     /* -------------------------------------------------------------------------
        9. 盤面渲染與手機窄身自適應尺寸計算
@@ -8792,6 +8883,8 @@
 
         function startLevel(lvl, resetToolPrices = true) {
       state.level = Math.max(1, Math.min(MAX_LEVEL, Math.floor(lvl)));
+      document.body.classList.remove('blast-chaos', 'cutscene-freeze');
+      document.getElementById('board-wrapper')?.classList.remove('explosion-spotlight');
       state.lanes = generateLevel(state.level);
       state.selectedIdx = null;
       state.isAnimating = false;
@@ -9164,6 +9257,8 @@
 
       document.getElementById('btn-fire-retry').addEventListener('click', () => {
         closeModalAfterBoardReady('fire-modal', () => {
+          document.body.classList.remove('blast-chaos');
+          document.getElementById('board-wrapper')?.classList.remove('explosion-spotlight');
           state.isBankrupt = false;
           state.fireOccurred = true;
           // 清除已引爆的危險包裹，避免下一動再次即時火警
