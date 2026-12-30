@@ -2451,6 +2451,45 @@
       margin-bottom: 0;
     }
 
+    #settings-modal .bgm-style-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 4px 8px 4px 10px;
+    }
+
+    #settings-modal .bgm-style-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    #settings-modal .bgm-style-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    #settings-modal .bgm-style-select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+
     #settings-modal .btn-primary,
     #settings-modal .btn-secondary,
     #settings-modal .btn-danger-outline {
@@ -3684,6 +3723,20 @@
           <button class="btn-secondary" id="btn-toggle-sound">🔊 音效：開啟</button>
           <button class="btn-secondary" id="btn-toggle-bgm">🎵 音樂：開啟</button>
         </div>
+        <div class="bgm-style-row">
+          <label class="bgm-style-label" for="bgm-style-select">🎼 背景音樂風格</label>
+          <select class="bgm-style-select" id="bgm-style-select">
+            <option value="default">🎧 Lo-Fi 預設（5 首）</option>
+            <option value="cn">🇨🇳 中國絲竹（5 首）</option>
+            <option value="de">🇩🇪 德國電子（5 首）</option>
+            <option value="gb">🇬🇧 英倫管風琴（5 首）</option>
+            <option value="br">🇧🇷 巴西森巴（5 首）</option>
+            <option value="th">🇹🇭 泰國宮廷（5 首）</option>
+            <option value="in">🇮🇳 印度神秘（5 首）</option>
+            <option value="jp">🇯🇵 日本和風（5 首）</option>
+            <option value="ar">🇦🇷 阿根廷探戈（5 首）</option>
+          </select>
+        </div>
         <div class="action-row">
           <button class="btn-secondary" id="btn-restart">🔄 重置本關</button>
           <button class="btn-secondary" id="btn-back-title">🏠 主題畫面</button>
@@ -3909,8 +3962,10 @@
       let ctx = null;
       let enabled = true;
       let bgmEnabled = true;
+      let bgmStyle = 'default';
+      const VALID_BGM_STYLES = ['default', 'cn', 'de', 'gb', 'br', 'th', 'in', 'jp', 'ar'];
 
-      // 輕鬆背景音樂狀態 (Web Audio 柔和電鋼琴 + 馬林巴)
+      // 輕鬆背景音樂狀態 (Web Audio 柔和電鋼琴 + 馬林巴 + 多國風格音色)
       let bgmMasterGain = null;
       let bgmFilter = null;
       let crisisNoiseBuf = null;
@@ -3923,11 +3978,14 @@
         const saved = JSON.parse(localStorage.getItem(AUDIO_PREF_KEY) || '{}');
         if (typeof saved.sfx === 'boolean') enabled = saved.sfx;
         if (typeof saved.bgm === 'boolean') bgmEnabled = saved.bgm;
+        if (typeof saved.bgmStyle === 'string' && VALID_BGM_STYLES.includes(saved.bgmStyle)) {
+          bgmStyle = saved.bgmStyle;
+        }
       } catch (_) {}
 
       function savePrefs() {
         try {
-          localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify({ sfx: enabled, bgm: bgmEnabled }));
+          localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify({ sfx: enabled, bgm: bgmEnabled, bgmStyle }));
         } catch (_) {}
       }
 
@@ -4238,13 +4296,338 @@
         }
       ];
 
+      // 精簡音階／和弦產生器（確保每套風格 5 首曲均為 8 小節 × 64 拍，音準清晰、零外部音檔）
+      function midiFreq(m) {
+        return Math.round(440 * Math.pow(2, (m - 69) / 12) * 100) / 100;
+      }
+
+      function buildTrack(name, stepMs, padWave, melWave, offbeat, scaleMidis, chordsMidi, melPattern, opts = {}) {
+        const chords = chordsMidi.map(c => ({
+          bass: midiFreq(c[0]),
+          pad: [midiFreq(c[1]), midiFreq(c[2]), midiFreq(c[3])]
+        }));
+        const melody = [];
+        for (let i = 0; i < 64; i++) {
+          const idx = melPattern[i];
+          melody.push(idx === null || idx === undefined || idx < 0 ? null : midiFreq(scaleMidis[idx % scaleMidis.length]));
+        }
+        return {
+          name,
+          stepMs,
+          padWave,
+          melWave,
+          offbeat,
+          padGain: opts.padGain || 0.088,
+          harmonicMult: opts.harmonicMult || 2,
+          harmonicGain: opts.harmonicGain || 0.02,
+          melDur: opts.melDur || 0.65,
+          chords,
+          melody
+        };
+      }
+
+      // 8 個遊戲登場國家 + 預設 Lo-Fi（共 9 套風格，每套 5 首無限輪播，合計 45 首）
+      const BGM_STYLE_PACKS = {
+        default: {
+          label: '🎧 Lo-Fi 預設',
+          tracks: BGM_TRACKS
+        },
+        cn: {
+          label: '🇨🇳 中國絲竹',
+          tracks: [
+            buildTrack('江南煙雨', 360, 'sine', 'triangle', 4,
+              [60, 62, 64, 67, 69, 72, 74, 76, 79, 81],
+              [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59],[45,52,57,60],[41,48,53,57],[43,50,55,62],[48,55,60,64]],
+              [5,null,6,null,7,null,5,null, 4,null,3,null,2,null,null,null, 3,null,4,null,5,null,4,3, 2,null,0,null,null,null,2,null,
+               5,null,7,null,8,null,7,null, 6,null,5,null,4,null,3,null, 4,null,5,null,6,null,4,null, 5,null,null,3,2,null,null,null],
+              { melDur: 0.78, harmonicGain: 0.018 }),
+            buildTrack('竹林晨露', 340, 'sine', 'triangle', 3,
+              [67, 69, 71, 74, 76, 79, 81, 83],
+              [[55,62,67,71],[52,59,64,67],[50,57,62,67],[55,62,67,71],[48,55,60,67],[50,57,62,67],[52,59,64,67],[55,62,67,71]],
+              [0,null,1,null,2,null,3,null, 4,null,3,null,2,null,null,null, 3,null,4,null,5,null,4,null, 3,null,2,null,1,null,null,null,
+               5,null,6,null,7,null,6,null, 5,null,4,null,3,null,2,null, 3,null,2,null,1,null,0,null, 2,null,null,3,0,null,null,null],
+              { melDur: 0.72, harmonicGain: 0.02 }),
+            buildTrack('長安燈會', 310, 'triangle', 'triangle', 2,
+              [62, 64, 66, 69, 71, 74, 76, 78, 81],
+              [[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,62],[50,57,62,66],[45,52,57,64],[47,54,59,62],[50,57,62,66]],
+              [5,null,4,5,6,null,5,null, 3,null,4,null,5,null,null,null, 6,null,7,null,8,null,7,6, 5,null,4,null,3,null,null,null,
+               5,null,6,7,8,null,6,null, 5,null,4,3,2,null,3,null, 4,null,5,null,3,null,2,null, 3,null,null,5,5,null,null,null],
+              { padGain: 0.075, melDur: 0.56, harmonicGain: 0.022 }),
+            buildTrack('桂林泛舟', 385, 'sine', 'sine', 4,
+              [65, 67, 69, 72, 74, 77, 79, 81],
+              [[41,48,53,57],[46,53,58,62],[43,50,55,60],[41,48,53,57],[45,52,57,60],[46,53,58,62],[48,55,60,65],[41,48,53,57]],
+              [3,null,null,4,5,null,4,null, 3,null,2,null,0,null,null,null, 2,null,3,null,4,null,5,null, 6,null,5,null,4,null,null,null,
+               7,null,6,null,5,null,4,null, 3,null,4,null,5,null,3,null, 2,null,3,null,4,null,2,null, 3,null,null,2,0,null,null,null],
+              { melDur: 0.88, harmonicGain: 0.016 }),
+            buildTrack('月夜聽簫', 395, 'sine', 'sine', 4,
+              [57, 60, 62, 64, 67, 69, 72, 74, 76],
+              [[45,52,57,60],[43,50,55,59],[41,48,53,57],[40,47,52,59],[45,52,57,60],[41,48,53,57],[43,50,55,62],[45,52,57,60]],
+              [5,null,6,null,7,null,6,null, 5,null,4,null,3,null,null,null, 4,null,5,null,6,null,5,4, 3,null,2,null,0,null,null,null,
+               8,null,7,null,6,null,5,null, 4,null,5,null,3,null,2,null, 3,null,4,null,2,null,0,null, 3,null,null,0,5,null,null,null],
+              { melDur: 0.9, harmonicGain: 0.015 })
+          ]
+        },
+        de: {
+          label: '🇩🇪 德國電子',
+          tracks: [
+            buildTrack('柏林鐵路', 290, 'sawtooth', 'triangle', 2,
+              [57, 59, 60, 62, 64, 67, 69, 71, 72],
+              [[45,52,57,60],[41,48,53,57],[43,50,55,59],[40,47,52,56],[45,52,57,60],[41,48,53,57],[43,50,55,59],[45,52,57,60]],
+              [0,null,4,null,6,null,4,null, 2,null,4,null,5,null,4,null, 3,null,5,null,7,null,5,null, 4,null,2,null,0,null,null,null,
+               6,null,7,null,8,null,7,null, 6,null,4,null,3,null,4,null, 5,null,4,null,2,null,4,null, 6,null,null,4,0,null,null,null],
+              { padGain: 0.042, melDur: 0.46, harmonicGain: 0.025 }),
+            buildTrack('萊茵黃昏', 340, 'triangle', 'triangle', 4,
+              [60, 62, 64, 65, 67, 69, 71, 72, 74],
+              [[48,55,60,64],[43,50,55,59],[45,52,57,60],[41,48,53,57],[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]],
+              [4,null,5,null,6,null,7,null, 6,null,4,null,2,null,null,null, 4,null,5,null,6,null,4,null, 3,null,2,null,0,null,null,null,
+               7,null,8,null,7,null,6,null, 5,null,4,null,3,null,2,null, 4,null,3,null,2,null,1,null, 2,null,null,4,7,null,null,null],
+              { padGain: 0.078, melDur: 0.62, harmonicGain: 0.02 }),
+            buildTrack('慕尼黑節拍', 300, 'triangle', 'sine', 2,
+              [65, 67, 69, 70, 72, 74, 76, 77],
+              [[41,48,53,57],[41,48,53,57],[48,55,60,64],[48,55,60,64],[46,53,58,62],[41,48,53,57],[48,55,60,64],[41,48,53,57]],
+              [4,null,2,4,7,null,5,null, 4,null,3,2,4,null,null,null, 5,null,4,3,2,null,4,null, 7,null,5,null,4,null,null,null,
+               7,null,6,5,4,null,2,null, 5,null,4,3,2,null,0,null, 2,null,4,5,4,null,3,null, 4,null,null,2,0,null,null,null],
+              { padGain: 0.08, melDur: 0.45, harmonicGain: 0.024 }),
+            buildTrack('漢堡港燈', 330, 'sawtooth', 'sine', 4,
+              [62, 64, 65, 67, 69, 70, 72, 74],
+              [[38,45,50,53],[46,53,58,62],[43,50,55,58],[45,52,57,61],[38,45,50,53],[46,53,58,62],[48,55,60,64],[38,45,50,53]],
+              [0,null,2,null,4,null,3,null, 2,null,0,null,4,null,null,null, 5,null,4,null,3,null,2,null, 4,null,null,2,0,null,null,null,
+               7,null,6,null,5,null,4,null, 3,null,4,null,5,null,4,null, 6,null,5,null,4,null,3,null, 4,null,null,2,0,null,null,null],
+              { padGain: 0.038, melDur: 0.58, harmonicGain: 0.02 }),
+            buildTrack('阿爾卑斯晨鐘', 350, 'triangle', 'triangle', 4,
+              [67, 69, 71, 72, 74, 76, 78, 79],
+              [[43,50,55,59],[50,57,62,66],[48,55,60,64],[43,50,55,59],[45,52,57,60],[50,57,62,66],[48,55,60,64],[43,50,55,59]],
+              [4,null,5,null,7,null,5,null, 4,null,2,null,0,null,null,null, 3,null,4,null,5,null,4,null, 2,null,1,null,0,null,null,null,
+               7,null,6,null,5,null,4,null, 5,null,4,null,3,null,2,null, 4,null,5,null,6,null,4,null, 7,null,null,4,0,null,null,null],
+              { padGain: 0.08, melDur: 0.7, harmonicMult: 1.5, harmonicGain: 0.024 })
+          ]
+        },
+        gb: {
+          label: '🇬🇧 英倫管風琴',
+          tracks: [
+            buildTrack('倫敦晨鐘', 350, 'sawtooth', 'triangle', 4,
+              [62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 79],
+              [[43,47,50,55],[38,45,50,54],[40,47,52,55],[47,54,59,62],[48,55,60,64],[43,47,50,55],[45,52,57,60],[38,45,50,54]],
+              [10,null,9,null,8,null,7,null, 8,null,7,null,6,null,5,null, 6,null,8,null,10,null,8,null, 7,null,5,null,4,null,null,null,
+               6,null,7,null,8,null,10,null, 9,null,8,null,7,null,5,null, 6,null,5,null,4,null,5,null, 7,null,null,9,10,null,null,null],
+              { padGain: 0.048, harmonicMult: 1.5, harmonicGain: 0.028, melDur: 0.72 }),
+            buildTrack('劍橋茶歇', 330, 'sawtooth', 'triangle', 4,
+              [62, 64, 65, 67, 69, 71, 72, 74, 76],
+              [[38,45,50,53],[48,55,60,64],[43,47,50,55],[38,45,50,53],[41,48,53,57],[48,55,60,64],[45,52,57,60],[38,45,50,53]],
+              [7,null,8,null,5,null,6,null, 4,null,3,null,2,null,1,null, 7,null,6,null,5,null,4,null, 3,null,2,null,0,null,null,null,
+               5,null,6,null,7,null,6,null, 5,null,4,null,3,null,2,null, 2,null,3,null,4,null,2,null, 7,null,null,4,7,null,null,null],
+              { padGain: 0.044, harmonicMult: 2, harmonicGain: 0.022, melDur: 0.65 }),
+            buildTrack('泰晤士微雨', 375, 'sawtooth', 'sine', 4,
+              [60, 62, 64, 65, 67, 69, 71, 72],
+              [[45,52,57,60],[40,47,52,55],[41,48,53,57],[43,50,55,59],[45,52,57,60],[38,45,50,53],[40,47,52,56],[45,52,57,60]],
+              [5,null,4,null,3,null,2,null, 4,null,3,null,2,null,0,null, 1,null,2,null,3,null,5,null, 4,null,3,null,2,null,null,null,
+               7,null,6,null,5,null,4,null, 5,null,3,null,2,null,1,null, 2,null,4,null,3,null,1,null, 5,null,null,2,0,null,null,null],
+              { padGain: 0.04, harmonicMult: 1.5, harmonicGain: 0.024, melDur: 0.78 }),
+            buildTrack('蘇格蘭高地', 345, 'sawtooth', 'triangle', 4,
+              [67, 69, 71, 72, 74, 76, 77, 79],
+              [[43,50,55,59],[41,48,53,57],[48,55,60,64],[43,50,55,59],[45,52,57,60],[41,48,53,57],[48,55,60,64],[43,50,55,59]],
+              [0,null,2,null,4,null,6,null, 7,null,6,null,4,null,2,null, 3,null,4,null,5,null,4,null, 2,null,1,null,0,null,null,null,
+               4,null,5,null,7,null,6,null, 5,null,4,null,3,null,2,null, 4,null,2,null,1,null,2,null, 4,null,null,2,0,null,null,null],
+              { padGain: 0.046, harmonicMult: 1.5, harmonicGain: 0.026, melDur: 0.7 }),
+            buildTrack('牛津午鐘', 360, 'sawtooth', 'triangle', 4,
+              [60, 62, 64, 65, 67, 69, 71, 72, 74],
+              [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59],[40,47,52,55],[45,52,57,60],[41,48,53,57],[43,50,55,59]],
+              [7,null,6,null,5,null,4,null, 5,null,4,null,3,null,2,null, 4,null,5,null,6,null,7,null, 8,null,7,null,6,null,null,null,
+               7,null,5,null,4,null,2,null, 5,null,4,null,3,null,2,null, 3,null,4,null,5,null,6,null, 7,null,null,4,7,null,null,null],
+              { padGain: 0.046, harmonicMult: 1.5, harmonicGain: 0.026, melDur: 0.74 })
+          ]
+        },
+        br: {
+          label: '🇧🇷 巴西森巴',
+          tracks: [
+            buildTrack('里約海風', 300, 'triangle', 'sine', 3,
+              [60, 62, 64, 65, 67, 69, 70, 72, 74, 76],
+              [[41,48,52,57],[43,47,50,53],[43,46,50,53],[48,52,55,58],[45,48,52,55],[38,42,48,50],[43,46,50,53],[48,52,55,58]],
+              [9,null,null,8,7,null,9,null, 8,null,null,5,7,null,8,null, 9,null,8,null,7,null,6,5, 7,null,5,null,4,null,5,null,
+               7,null,null,9,10,null,9,null, 8,null,7,null,5,null,7,null, 8,null,9,null,8,null,7,null, 7,null,5,null,7,null,null,null],
+              { melDur: 0.5, harmonicGain: 0.022 }),
+            buildTrack('嘉年華午後', 280, 'triangle', 'sine', 2,
+              [60, 62, 64, 65, 67, 69, 71, 72, 74, 76],
+              [[48,52,55,59],[45,48,52,55],[38,45,50,53],[43,47,53,57],[40,47,52,55],[45,49,55,57],[38,45,50,53],[43,47,53,57]],
+              [4,null,2,1,0,null,2,null, 4,null,5,null,4,null,2,null, 3,null,1,0,2,null,1,null, 2,null,1,null,0,null,1,null,
+               4,null,2,null,4,5,4,null, 2,null,1,null,1,null,2,null, 3,null,2,1,0,null,1,null, 0,null,2,null,0,null,null,null],
+              { melDur: 0.44, harmonicGain: 0.025 }),
+            buildTrack('伊帕內瑪夕陽', 315, 'triangle', 'sine', 3,
+              [62, 64, 66, 67, 69, 71, 73, 74],
+              [[43,50,54,59],[45,52,57,61],[45,48,52,55],[38,45,50,54],[47,54,59,62],[40,47,52,55],[45,52,57,61],[43,50,54,59]],
+              [3,null,null,4,5,null,4,null, 3,null,2,null,0,null,2,null, 4,null,null,5,6,null,5,null, 4,null,3,null,2,null,null,null,
+               7,null,6,null,5,null,4,null, 5,null,4,null,3,null,2,null, 3,null,4,null,5,null,3,null, 2,null,null,4,7,null,null,null],
+              { melDur: 0.54, harmonicGain: 0.02 }),
+            buildTrack('聖保羅咖啡', 290, 'triangle', 'sine', 3,
+              [62, 64, 66, 67, 69, 71, 73, 74, 76],
+              [[38,45,49,54],[47,54,59,62],[40,47,52,55],[45,52,57,61],[43,50,54,59],[38,45,49,54],[40,47,52,55],[45,52,57,61]],
+              [4,null,3,null,2,null,4,null, 5,null,4,null,2,null,3,null, 4,null,5,null,6,null,5,null, 4,null,2,null,1,null,null,null,
+               7,null,6,null,5,null,4,null, 5,null,4,null,3,null,2,null, 3,null,4,null,5,null,6,null, 7,null,null,5,4,null,null,null],
+              { melDur: 0.46, harmonicGain: 0.024 }),
+            buildTrack('亞馬遜雨點', 325, 'sine', 'triangle', 3,
+              [57, 59, 60, 62, 64, 65, 67, 69],
+              [[45,52,57,60],[38,45,50,53],[43,50,55,59],[48,55,60,64],[41,48,53,57],[38,45,50,53],[40,47,52,56],[45,52,57,60]],
+              [7,null,5,null,4,null,3,null, 2,null,3,null,4,null,null,null, 5,null,4,null,3,null,2,null, 1,null,0,null,2,null,null,null,
+               7,null,6,null,5,null,4,null, 5,null,3,null,2,null,1,null, 2,null,4,null,3,null,2,null, 0,null,null,4,7,null,null,null],
+              { melDur: 0.56, harmonicGain: 0.02 })
+          ]
+        },
+        th: {
+          label: '🇹🇭 泰國宮廷',
+          tracks: [
+            buildTrack('曼谷夜市', 295, 'sine', 'triangle', 2,
+              [67, 69, 71, 74, 76, 79, 81, 83],
+              [[43,50,55,59],[48,55,60,64],[45,52,57,62],[43,50,55,59],[40,47,52,55],[48,55,60,64],[45,52,57,62],[43,50,55,59]],
+              [0,2,3,null,4,3,2,null, 5,null,4,3,2,null,null,null, 3,4,5,null,6,5,4,null, 3,null,2,1,0,null,null,null,
+               5,6,7,null,6,5,4,null, 3,4,5,null,4,2,3,null, 2,3,4,null,5,4,2,null, 0,null,null,3,5,null,null,null],
+              { melDur: 0.42, harmonicMult: 2, harmonicGain: 0.028 }),
+            buildTrack('清邁晨霧', 355, 'sine', 'sine', 4,
+              [60, 62, 64, 67, 69, 72, 74, 76],
+              [[48,55,60,64],[43,50,55,62],[45,52,57,60],[41,48,53,57],[48,55,60,64],[45,52,57,60],[43,50,55,62],[48,55,60,64]],
+              [5,null,4,null,3,null,4,null, 5,null,7,null,5,null,null,null, 4,null,3,null,2,null,3,null, 4,null,3,null,2,null,null,null,
+               7,null,6,null,5,null,4,null, 3,null,4,null,5,null,3,null, 2,null,3,null,4,null,2,null, 0,null,null,3,5,null,null,null],
+              { melDur: 0.68, harmonicMult: 2, harmonicGain: 0.024 }),
+            buildTrack('湄南河畔', 330, 'sine', 'triangle', 3,
+              [62, 64, 66, 69, 71, 74, 76, 78],
+              [[50,57,62,66],[43,50,55,62],[45,52,57,62],[50,57,62,66],[47,54,59,62],[43,50,55,62],[45,52,57,64],[50,57,62,66]],
+              [0,null,2,3,4,null,3,null, 5,null,4,null,2,null,null,null, 3,null,4,5,6,null,5,null, 4,null,3,null,2,null,null,null,
+               5,null,6,7,6,null,5,null, 4,null,3,2,3,null,null,null, 4,null,5,null,4,null,2,null, 0,null,null,2,5,null,null,null],
+              { melDur: 0.55, harmonicMult: 2, harmonicGain: 0.026 }),
+            buildTrack('水燈祈願', 370, 'sine', 'sine', 4,
+              [65, 67, 69, 72, 74, 77, 79, 81],
+              [[41,48,53,57],[46,53,58,62],[48,55,60,64],[41,48,53,57],[45,52,57,60],[46,53,58,62],[48,55,60,64],[41,48,53,57]],
+              [3,null,4,null,5,null,4,null, 3,null,2,null,0,null,null,null, 5,null,6,null,7,null,6,null, 5,null,4,null,3,null,null,null,
+               7,null,5,null,4,null,3,null, 2,null,3,null,4,null,3,null, 2,null,1,null,0,null,2,null, 3,null,null,0,5,null,null,null],
+              { melDur: 0.78, harmonicMult: 2, harmonicGain: 0.02 }),
+            buildTrack('普吉海風', 320, 'sine', 'triangle', 3,
+              [58, 60, 62, 65, 67, 70, 72, 74],
+              [[46,53,58,62],[43,50,55,58],[41,48,53,58],[46,53,58,62],[48,55,60,64],[43,50,55,58],[41,48,53,58],[46,53,58,62]],
+              [5,null,4,null,3,null,4,null, 5,null,6,null,7,null,null,null, 6,null,5,null,4,null,3,null, 2,null,3,null,4,null,null,null,
+               7,null,6,null,5,null,4,null, 3,null,2,null,3,null,4,null, 5,null,4,null,2,null,1,null, 0,null,null,3,5,null,null,null],
+              { melDur: 0.56, harmonicMult: 2, harmonicGain: 0.024 })
+          ]
+        },
+        in: {
+          label: '🇮🇳 印度神秘',
+          tracks: [
+            buildTrack('德里黃昏', 340, 'sawtooth', 'triangle', 4,
+              [62, 63, 66, 67, 69, 70, 72, 74, 75, 78, 79, 81],
+              [[38,45,50,54],[38,45,51,54],[38,45,50,55],[38,45,50,54],[39,46,51,55],[38,45,50,54],[38,45,51,54],[38,45,50,57]],
+              [7,null,8,9,8,null,7,null, 9,null,10,null,11,null,10,9, 8,null,9,8,7,null,5,null, 4,null,7,null,8,null,7,null,
+               9,10,11,null,11,null,10,null, 9,null,8,null,7,null,9,null, 8,null,7,null,5,null,4,null, 7,null,4,null,7,null,null,null],
+              { padGain: 0.045, harmonicMult: 1.5, harmonicGain: 0.022, melDur: 0.72 }),
+            buildTrack('泰姬月影', 370, 'triangle', 'sine', 3,
+              [60, 62, 64, 66, 67, 69, 71, 72, 74, 76, 78, 79],
+              [[36,43,48,52],[36,43,50,54],[36,43,48,54],[36,43,48,55],[38,45,50,54],[36,43,48,52],[36,43,47,54],[36,43,48,55]],
+              [6,null,8,null,9,null,10,null, 11,null,10,9,8,null,7,null, 9,null,10,null,11,null,10,null, 9,null,8,null,7,null,null,null,
+               11,null,10,null,9,null,8,null, 7,null,8,null,9,null,7,null, 6,null,7,null,8,null,6,null, 7,null,4,null,7,null,null,null],
+              { padGain: 0.08, harmonicMult: 1.5, harmonicGain: 0.02, melDur: 0.8 }),
+            buildTrack('恆河晨光', 360, 'sine', 'triangle', 4,
+              [67, 69, 71, 74, 76, 79, 81, 83],
+              [[43,50,55,59],[43,50,55,59],[43,50,55,62],[43,50,55,59],[43,50,55,59],[45,52,57,61],[43,50,55,62],[43,50,55,59]],
+              [0,null,1,2,3,null,2,null, 4,null,3,null,2,null,1,null, 3,null,4,5,6,null,5,null, 4,null,3,null,2,null,null,null,
+               5,null,4,3,2,null,3,null, 4,null,2,1,0,null,null,null, 2,null,3,null,4,null,2,null, 0,null,null,2,5,null,null,null],
+              { padGain: 0.075, harmonicMult: 1.5, harmonicGain: 0.022, melDur: 0.76 }),
+            buildTrack('齋浦爾集市', 310, 'sawtooth', 'triangle', 2,
+              [62, 63, 66, 67, 69, 70, 72, 74],
+              [[38,45,50,54],[38,45,51,54],[38,45,50,55],[38,45,50,54],[39,46,51,55],[38,45,50,54],[38,45,51,54],[38,45,50,54]],
+              [0,1,2,null,3,2,1,null, 4,null,3,2,0,null,null,null, 2,3,4,null,5,4,3,null, 2,null,1,0,2,null,null,null,
+               7,6,5,null,4,3,2,null, 3,4,5,null,4,2,1,null, 2,1,0,null,1,2,3,null, 0,null,null,4,7,null,null,null],
+              { padGain: 0.042, harmonicMult: 1.5, harmonicGain: 0.024, melDur: 0.48 }),
+            buildTrack('喀拉拉椰風', 380, 'sine', 'sine', 3,
+              [65, 67, 69, 70, 72, 74, 75, 77],
+              [[41,48,53,57],[41,48,53,58],[41,48,53,60],[41,48,53,57],[46,53,58,62],[41,48,53,57],[41,48,53,58],[41,48,53,57]],
+              [4,null,5,null,6,null,7,null, 6,null,5,null,4,null,2,null, 3,null,4,null,5,null,4,null, 2,null,1,null,0,null,null,null,
+               7,null,6,null,5,null,4,null, 5,null,4,null,3,null,2,null, 3,null,2,null,1,null,2,null, 4,null,null,2,0,null,null,null],
+              { padGain: 0.075, harmonicMult: 1.5, harmonicGain: 0.02, melDur: 0.84 })
+          ]
+        },
+        jp: {
+          label: '🇯🇵 日本和風',
+          tracks: [
+            buildTrack('櫻花茶屋', 360, 'sine', 'triangle', 4,
+              [62, 64, 67, 69, 71, 74, 76, 79, 81],
+              [[38,45,50,52],[43,47,50,55],[40,47,50,52],[38,45,50,57],[45,50,52,57],[43,47,52,55],[40,45,47,52],[38,45,50,55]],
+              [5,null,6,null,7,null,6,null, 5,null,4,null,3,null,null,null, 4,null,5,null,6,null,5,4, 3,null,2,null,3,null,null,null,
+               5,null,7,null,8,null,7,null, 6,null,5,null,4,null,3,null, 4,null,5,null,3,null,2,null, 3,null,null,5,5,null,null,null],
+              { melDur: 0.72, harmonicGain: 0.018 }),
+            buildTrack('京都夜庭', 390, 'sine', 'triangle', 2,
+              [62, 63, 67, 69, 70, 74, 75, 79, 81],
+              [[38,45,50,51],[39,46,50,51],[43,45,50,55],[38,45,50,57],[46,50,53,57],[45,50,52,57],[39,46,50,55],[38,45,50,57]],
+              [5,null,6,null,5,null,3,null, 4,null,3,null,2,null,null,null, 5,null,7,null,8,null,7,null, 6,null,5,null,3,null,null,null,
+               4,null,5,null,6,null,5,null, 3,null,2,null,1,null,0,null, 2,null,3,null,4,null,3,null, 5,null,null,3,0,null,null,null],
+              { melDur: 0.85, harmonicGain: 0.015 }),
+            buildTrack('箱根溫泉', 375, 'sine', 'sine', 4,
+              [67, 69, 72, 74, 76, 79, 81, 84],
+              [[43,50,55,59],[48,55,60,64],[45,52,57,62],[43,50,55,62],[40,47,52,55],[48,55,60,64],[45,52,57,62],[43,50,55,59]],
+              [3,null,4,null,5,null,4,null, 3,null,2,null,1,null,null,null, 5,null,6,null,7,null,6,null, 5,null,4,null,3,null,null,null,
+               4,null,5,null,6,null,5,null, 3,null,4,null,2,null,1,null, 2,null,3,null,4,null,2,null, 3,null,null,1,0,null,null,null],
+              { melDur: 0.8, harmonicGain: 0.016 }),
+            buildTrack('秋日楓林', 345, 'sine', 'triangle', 3,
+              [57, 60, 62, 64, 67, 69, 72, 74],
+              [[45,52,57,60],[40,47,52,55],[41,48,53,57],[45,52,57,60],[38,45,50,53],[43,50,55,59],[40,47,52,55],[45,52,57,60]],
+              [5,null,4,null,3,null,4,null, 5,null,6,null,5,null,null,null, 7,null,6,null,5,null,4,null, 3,null,2,null,0,null,null,null,
+               6,null,5,null,4,null,3,null, 2,null,3,null,4,null,2,null, 3,null,4,null,2,null,1,null, 0,null,null,3,5,null,null,null],
+              { melDur: 0.68, harmonicGain: 0.018 }),
+            buildTrack('東京雪夜', 365, 'sine', 'sine', 4,
+              [60, 62, 64, 67, 69, 72, 74, 76],
+              [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,62],[45,52,57,60],[41,48,53,57],[43,50,55,62],[48,55,60,64]],
+              [7,null,5,null,6,null,4,null, 5,null,3,null,2,null,null,null, 3,null,4,null,5,null,7,null, 6,null,5,null,4,null,null,null,
+               7,null,6,null,5,null,3,null, 4,null,3,null,2,null,1,null, 2,null,3,null,4,null,5,null, 5,null,null,2,0,null,null,null],
+              { melDur: 0.78, harmonicGain: 0.02 })
+          ]
+        },
+        ar: {
+          label: '🇦🇷 阿根廷探戈',
+          tracks: [
+            buildTrack('布宜諾斯探戈', 305, 'sawtooth', 'triangle', 3,
+              [57, 59, 60, 62, 64, 65, 68, 69, 71, 72],
+              [[45,48,52,57],[38,45,50,53],[40,44,50,52],[45,48,52,57],[41,48,53,57],[38,45,50,53],[40,44,50,52],[45,48,52,57]],
+              [7,null,null,6,5,null,4,null, 5,null,4,null,3,null,null,null, 6,null,null,7,8,null,7,null, 6,null,5,null,4,null,null,null,
+               9,null,8,null,7,null,6,null, 5,null,4,null,3,null,2,null, 6,null,5,null,4,null,2,null, 0,null,null,4,7,null,null,null],
+              { padGain: 0.044, harmonicMult: 2, harmonicGain: 0.022, melDur: 0.5 }),
+            buildTrack('港區夜舞', 315, 'sawtooth', 'triangle', 3,
+              [62, 64, 65, 67, 69, 70, 73, 74],
+              [[38,45,50,53],[43,50,55,58],[45,49,55,57],[38,45,50,53],[46,53,58,62],[43,50,55,58],[45,49,55,57],[38,45,50,53]],
+              [7,null,6,null,5,null,4,null, 6,null,5,null,4,null,2,null, 3,null,4,null,6,null,7,null, 5,null,4,null,2,null,null,null,
+               7,null,5,null,4,null,3,null, 2,null,3,null,4,null,6,null, 7,null,6,null,4,null,2,null, 0,null,null,4,7,null,null,null],
+              { padGain: 0.042, harmonicMult: 2, harmonicGain: 0.022, melDur: 0.52 }),
+            buildTrack('銀色月光', 335, 'sawtooth', 'sine', 3,
+              [64, 66, 67, 69, 71, 72, 75, 76],
+              [[40,47,52,55],[45,52,57,60],[47,51,57,59],[40,47,52,55],[48,55,60,64],[45,52,57,60],[47,51,57,59],[40,47,52,55]],
+              [4,null,null,5,6,null,7,null, 6,null,5,null,4,null,null,null, 3,null,4,null,5,null,4,null, 2,null,1,null,0,null,null,null,
+               7,null,6,null,5,null,4,null, 5,null,4,null,3,null,2,null, 4,null,3,null,2,null,1,null, 0,null,null,2,4,null,null,null],
+              { padGain: 0.04, harmonicMult: 2, harmonicGain: 0.02, melDur: 0.6 }),
+            buildTrack('咖啡館手風琴', 325, 'sawtooth', 'triangle', 2,
+              [55, 57, 58, 60, 62, 63, 66, 67],
+              [[43,50,55,58],[48,55,60,63],[50,54,60,62],[43,50,55,58],[39,46,51,55],[48,55,60,63],[50,54,60,62],[43,50,55,58]],
+              [7,null,6,null,5,null,4,null, 3,null,4,null,5,null,null,null, 6,null,7,null,6,null,5,null, 4,null,2,null,0,null,null,null,
+               7,null,5,null,4,null,3,null, 2,null,4,null,5,null,6,null, 7,null,6,null,4,null,2,null, 0,null,null,4,7,null,null,null],
+              { padGain: 0.044, harmonicMult: 2, harmonicGain: 0.022, melDur: 0.52 }),
+            buildTrack('潘帕斯微風', 350, 'triangle', 'sine', 3,
+              [60, 62, 64, 65, 67, 69, 71, 72],
+              [[45,52,57,60],[38,45,50,53],[43,50,55,59],[48,55,60,64],[41,48,53,57],[45,52,57,60],[40,47,52,56],[45,52,57,60]],
+              [5,null,4,null,3,null,2,null, 4,null,3,null,2,null,0,null, 2,null,3,null,4,null,5,null, 7,null,6,null,5,null,null,null,
+               7,null,5,null,4,null,3,null, 4,null,3,null,2,null,1,null, 2,null,4,null,3,null,2,null, 0,null,null,3,5,null,null,null],
+              { padGain: 0.075, harmonicMult: 1.5, harmonicGain: 0.02, melDur: 0.68 })
+          ]
+        }
+      };
+
+      function getActiveTracks() {
+        const pack = BGM_STYLE_PACKS[bgmStyle] || BGM_STYLE_PACKS.default;
+        return pack.tracks;
+      }
+
       let bgmTrackIdx = 0;
       let bgmTrackLoop = 0;
-      const BGM_LOOPS_PER_TRACK = 2; // 每首播 2 輪（約 42–48 秒）後自動切下一首，5 首無限循環
+      const BGM_LOOPS_PER_TRACK = 2; // 每首播 2 輪後自動切下一首，無限循環
 
       function tickBgm() {
         if (!bgmEnabled || !bgmRunning) return;
-        const track = BGM_TRACKS[bgmTrackIdx];
+        const tracks = getActiveTracks();
+        if (bgmTrackIdx >= tracks.length) bgmTrackIdx = 0;
+        const track = tracks[bgmTrackIdx];
         if (!document.hidden) {
           init();
           if (ctx && ctx.state === 'running') {
@@ -4253,23 +4636,27 @@
             const beatInBar = step % 8;
             const chord = track.chords[bar];
             const crisisLevel = getBgmCrisisLevel();
+            const padGain = track.padGain || 0.092;
+            const harmMult = track.harmonicMult || 2;
+            const harmGain = track.harmonicGain || 0.024;
+            const melDur = track.melDur || 0.62;
 
             // 每小節第 1 拍彈暖和和弦與低音（危機時微微走音）
             if (beatInBar === 0) {
               playBgmNote(chord.bass, 2.6, 0.22, 'sine', 0.08, 0, crisisLevel, false);
               chord.pad.forEach((f, idx) => {
-                playBgmNote(f, 2.5, 0.092, track.padWave, 0.12, idx * 0.035, crisisLevel, false);
+                playBgmNote(f, 2.5, padGain, track.padWave, 0.12, idx * 0.035, crisisLevel, false);
               });
             } else if (beatInBar === track.offbeat) {
               // 中段輕輕補一粒柔和伴奏音
               playBgmNote(chord.pad[1], 1.2, 0.062, 'sine', 0.05, 0, crisisLevel, false);
             }
 
-            // 主旋律馬林巴輕點（嚴重危機時大走音＋飄音）
+            // 主旋律輕點（嚴重危機時大走音＋飄音）
             const mel = track.melody[step];
             if (mel) {
-              playBgmNote(mel, 0.62, 0.118, track.melWave, 0.015, 0, crisisLevel, true);
-              playBgmNote(mel * 2, 0.22, 0.024, 'sine', 0.01, 0, crisisLevel, true);
+              playBgmNote(mel, melDur, 0.118, track.melWave, 0.015, 0, crisisLevel, true);
+              playBgmNote(mel * harmMult, 0.26, harmGain, 'sine', 0.01, 0, crisisLevel, true);
             }
 
             // 大危機時加入緊迫節拍（大鼓＋切分心跳＋軍鼓＋倒數滴答 Hi-Hat）
@@ -4293,7 +4680,7 @@
               bgmTrackLoop++;
               if (bgmTrackLoop >= BGM_LOOPS_PER_TRACK) {
                 bgmTrackLoop = 0;
-                bgmTrackIdx = (bgmTrackIdx + 1) % BGM_TRACKS.length;
+                bgmTrackIdx = (bgmTrackIdx + 1) % tracks.length;
               }
             }
           }
@@ -4301,7 +4688,9 @@
         if (bgmRunning) {
           const crisis = getBgmCrisisLevel();
           const tempoScale = crisis >= 2 ? 0.86 : (crisis === 1 ? 0.94 : 1);
-          bgmTimer = setTimeout(tickBgm, Math.round(BGM_TRACKS[bgmTrackIdx].stepMs * tempoScale));
+          const nextTracks = getActiveTracks();
+          const safeIdx = bgmTrackIdx < nextTracks.length ? bgmTrackIdx : 0;
+          bgmTimer = setTimeout(tickBgm, Math.round(nextTracks[safeIdx].stepMs * tempoScale));
         }
       }
 
@@ -4341,6 +4730,29 @@
       return {
         isEnabled: () => enabled,
         isBgmEnabled: () => bgmEnabled,
+        getBgmStyle: () => bgmStyle,
+        getBgmStyleLabel: (key = bgmStyle) => (BGM_STYLE_PACKS[key] || BGM_STYLE_PACKS.default).label,
+        setBgmStyle(styleKey) {
+          if (!VALID_BGM_STYLES.includes(styleKey)) return bgmStyle;
+          bgmStyle = styleKey;
+          bgmTrackIdx = 0;
+          bgmTrackLoop = 0;
+          bgmStep = 0;
+          savePrefs();
+          if (bgmEnabled) {
+            if (bgmTimer) {
+              clearTimeout(bgmTimer);
+              bgmTimer = null;
+            }
+            if (!bgmRunning) {
+              startBgm();
+            } else {
+              init();
+              tickBgm();
+            }
+          }
+          return bgmStyle;
+        },
         toggle() {
           enabled = !enabled;
           savePrefs();
@@ -8248,6 +8660,7 @@
 
       const btnToggleSound = document.getElementById('btn-toggle-sound');
       const btnToggleBgm = document.getElementById('btn-toggle-bgm');
+      const bgmStyleSelect = document.getElementById('bgm-style-select');
 
       function syncAudioToggleLabels() {
         if (btnToggleSound) {
@@ -8256,8 +8669,20 @@
         if (btnToggleBgm) {
           btnToggleBgm.textContent = SoundFX.isBgmEnabled() ? '🎵 音樂：開啟' : '🔇 音樂：關閉';
         }
+        if (bgmStyleSelect) {
+          bgmStyleSelect.value = SoundFX.getBgmStyle();
+        }
       }
       syncAudioToggleLabels();
+
+      if (bgmStyleSelect) {
+        bgmStyleSelect.addEventListener('change', () => {
+          const nextStyle = SoundFX.setBgmStyle(bgmStyleSelect.value);
+          syncAudioToggleLabels();
+          SoundFX.click();
+          showToast(`🎼 已切換音樂風格：${SoundFX.getBgmStyleLabel(nextStyle)}`);
+        });
+      }
 
       btnToggleSound.addEventListener('click', () => {
         SoundFX.toggle();
@@ -8883,6 +9308,19 @@
       startLevel(state.level, true);
       updateTitleScreenSummary();
       setupDoubleBackExit();
+
+      // 打開遊戲即嘗試播放背景音樂（若瀏覽器限制自動播放，首次觸碰畫面任何位置即自動解鎖）
+      if (SoundFX.isBgmEnabled()) {
+        try { SoundFX.startBgm(); } catch (e) {}
+      }
+      const autoUnlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'];
+      const onFirstGesture = () => {
+        if (SoundFX.isBgmEnabled()) {
+          try { SoundFX.unlockAudio(); } catch (e) {}
+        }
+        autoUnlockEvents.forEach(ev => document.removeEventListener(ev, onFirstGesture, true));
+      };
+      autoUnlockEvents.forEach(ev => document.addEventListener(ev, onFirstGesture, { capture: true, passive: true }));
     }
 
     if (document.readyState === 'loading') {
