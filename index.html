@@ -3726,15 +3726,17 @@
         <div class="bgm-style-row">
           <label class="bgm-style-label" for="bgm-style-select">🎼 背景音樂風格</label>
           <select class="bgm-style-select" id="bgm-style-select">
-            <option value="default">🎧 Lo-Fi 預設（5 首）</option>
-            <option value="cn">🇨🇳 中國絲竹（5 首）</option>
-            <option value="de">🇩🇪 德國電子（5 首）</option>
-            <option value="gb">🇬🇧 英倫管風琴（5 首）</option>
-            <option value="br">🇧🇷 巴西森巴（5 首）</option>
-            <option value="th">🇹🇭 泰國宮廷（5 首）</option>
-            <option value="in">🇮🇳 印度神秘（5 首）</option>
-            <option value="jp">🇯🇵 日本和風（5 首）</option>
-            <option value="ar">🇦🇷 阿根廷探戈（5 首）</option>
+            <option value="auto">🔄 隨版次自動切換（預設）</option>
+            <option value="default">🎧 Lo-Fi（第 1 版｜5 首）</option>
+            <option value="cn">🇨🇳 中國絲竹（第 2 版｜5 首）</option>
+            <option value="de">🇩🇪 德國電子（第 3 版｜5 首）</option>
+            <option value="gb">🇬🇧 英倫管風琴（第 4 版｜5 首）</option>
+            <option value="br">🇧🇷 巴西森巴（第 5 版｜5 首）</option>
+            <option value="th">🇹🇭 泰國宮廷（第 6 版｜5 首）</option>
+            <option value="in">🇮🇳 印度神秘（第 7 版｜5 首）</option>
+            <option value="jp">🇯🇵 日本和風（第 8 版｜5 首）</option>
+            <option value="ar">🇦🇷 阿根廷探戈（第 9 版｜5 首）</option>
+            <option value="gothic">🖤 哥德搖滾（第 10 版｜5 首）</option>
           </select>
         </div>
         <div class="action-row">
@@ -3962,8 +3964,10 @@
       let ctx = null;
       let enabled = true;
       let bgmEnabled = true;
-      let bgmStyle = 'default';
-      const VALID_BGM_STYLES = ['default', 'cn', 'de', 'gb', 'br', 'th', 'in', 'jp', 'ar'];
+      let bgmStyle = 'auto'; // 'auto' = 依版次自動切換；選定單一風格則固定不換
+      let bgmAutoResolvedStyle = 'default'; // auto 模式下當前關卡對應的風格
+      const TIER_BGM_ORDER = ['default', 'cn', 'de', 'gb', 'br', 'th', 'in', 'jp', 'ar', 'gothic'];
+      const VALID_BGM_STYLES = ['auto', ...TIER_BGM_ORDER];
 
       // 輕鬆背景音樂狀態 (Web Audio 柔和電鋼琴 + 馬林巴 + 多國風格音色)
       let bgmMasterGain = null;
@@ -4231,6 +4235,42 @@
         osc.stop(now + duration + 0.05);
       }
 
+      // 大教堂高音管風琴（明亮高音栓，用於哥德搖滾大危機時急速琶音襯底）
+      function playChurchOrgan(freq, duration = 0.16, peakGain = 0.05, delay = 0) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime + delay;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(3200, now);
+        lp.Q.value = 0.85;
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(peakGain, now + 0.008);
+        env.gain.setValueAtTime(peakGain * 0.88, now + Math.max(0.015, duration * 0.65));
+        env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        lp.connect(env);
+        env.connect(bgmMasterGain);
+
+        const stops = [
+          { mult: 1.0, wave: 'sawtooth', g: 0.34 }, // 8' 明亮管音
+          { mult: 2.0, wave: 'triangle', g: 0.42 }, // 4' 高八度主音栓
+          { mult: 3.0, wave: 'sine',     g: 0.18 }  // 2-2/3' 五度閃亮泛音
+        ];
+        stops.forEach((st) => {
+          const osc = ctx.createOscillator();
+          const sg = ctx.createGain();
+          osc.type = st.wave;
+          osc.frequency.setValueAtTime(freq * st.mult, now);
+          sg.gain.value = st.g;
+          osc.connect(sg);
+          sg.connect(lp);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+        });
+      }
+
       // 5 首風格各異的柔和電鋼琴／馬林巴 Lo-Fi 背景音樂（每首循環 2 次後自動無縫接下一首）
       const BGM_TRACKS = [
         {
@@ -4400,6 +4440,7 @@
           harmonicMult: opts.harmonicMult || 2,
           harmonicGain: opts.harmonicGain || 0.02,
           melDur: opts.melDur || 0.65,
+          isGothic: !!opts.isGothic,
           chords,
           melody
         };
@@ -4690,11 +4731,56 @@
                7,null,5,null,4,null,3,null, 4,null,3,null,2,null,1,null, 2,null,4,null,3,null,2,null, 0,null,null,3,5,null,null,null],
               { padGain: 0.075, harmonicMult: 1.5, harmonicGain: 0.02, melDur: 0.68 })
           ]
+        },
+        gothic: {
+          label: '🖤 哥德搖滾',
+          tracks: [
+            buildTrack('黑羽聖堂', 260, 'sawtooth', 'sawtooth', 2,
+              [52, 55, 57, 59, 60, 63, 64, 66, 67, 71],
+              [[40,47,52,55],[36,43,48,52],[38,45,50,54],[35,42,47,51],[40,47,52,55],[33,40,45,48],[36,43,48,52],[35,42,47,51]],
+              [6,null,4,null,6,null,8,null, 9,null,8,null,6,null,5,null, 6,null,7,null,8,null,6,null, 4,null,3,null,2,null,null,null,
+               9,null,8,null,6,null,4,null, 5,null,6,null,8,null,6,null, 7,null,6,null,4,null,3,null, 0,null,null,3,6,null,null,null],
+              { padGain: 0.048, harmonicMult: 0.5, harmonicGain: 0.055, melDur: 0.42, isGothic: true }),
+            buildTrack('午夜鐘樓', 270, 'sawtooth', 'triangle', 2,
+              [50, 52, 53, 55, 57, 58, 61, 62, 65, 69],
+              [[38,45,50,53],[34,41,46,50],[36,43,48,52],[33,40,45,49],[38,45,50,53],[43,50,55,58],[34,41,46,50],[33,40,45,49]],
+              [7,null,5,null,4,null,7,null, 8,null,7,null,5,null,4,null, 6,null,4,null,5,null,7,null, 8,null,6,null,4,null,null,null,
+               9,null,8,null,7,null,5,null, 4,null,5,null,6,null,4,null, 5,null,4,null,2,null,1,null, 0,null,null,4,7,null,null,null],
+              { padGain: 0.046, harmonicMult: 0.5, harmonicGain: 0.05, melDur: 0.46, isGothic: true }),
+            buildTrack('血月終章', 250, 'sawtooth', 'sawtooth', 2,
+              [57, 59, 60, 62, 64, 65, 68, 69, 71, 72],
+              [[45,52,57,60],[41,48,53,57],[38,45,50,53],[40,47,52,56],[45,52,57,60],[43,50,55,59],[41,48,53,57],[40,47,52,56]],
+              [7,null,6,null,5,null,4,null, 7,null,8,null,9,null,8,null, 6,null,7,null,6,null,4,null, 2,null,4,null,6,null,null,null,
+               9,null,8,null,7,null,6,null, 5,null,4,null,3,null,2,null, 4,null,6,null,7,null,6,null, 7,null,null,4,0,null,null,null],
+              { padGain: 0.05, harmonicMult: 0.5, harmonicGain: 0.06, melDur: 0.4, isGothic: true }),
+            buildTrack('枯萎玫瑰', 285, 'sawtooth', 'triangle', 4,
+              [48, 50, 51, 53, 55, 56, 59, 60, 63, 67],
+              [[36,43,48,51],[32,39,44,48],[34,41,46,50],[31,38,43,47],[36,43,48,51],[41,48,53,56],[32,39,44,48],[31,38,43,47]],
+              [7,null,null,6,5,null,4,null, 3,null,4,null,5,null,null,null, 6,null,null,7,8,null,7,null, 6,null,5,null,4,null,null,null,
+               9,null,8,null,7,null,5,null, 4,null,5,null,6,null,4,null, 3,null,4,null,2,null,1,null, 0,null,null,3,7,null,null,null],
+              { padGain: 0.045, harmonicMult: 0.5, harmonicGain: 0.05, melDur: 0.56, isGothic: true }),
+            buildTrack('深淵迴廊', 255, 'sawtooth', 'sawtooth', 2,
+              [55, 57, 58, 60, 62, 63, 66, 67, 70, 74],
+              [[43,50,55,58],[39,46,51,55],[36,43,48,51],[38,45,50,54],[43,50,55,58],[41,48,53,56],[39,46,51,55],[38,45,50,54]],
+              [7,null,6,null,4,null,6,null, 8,null,7,null,6,null,4,null, 5,null,4,null,2,null,4,null, 6,null,4,null,3,null,null,null,
+               9,null,8,null,7,null,5,null, 4,null,6,null,7,null,6,null, 5,null,4,null,3,null,2,null, 0,null,null,4,7,null,null,null],
+              { padGain: 0.048, harmonicMult: 0.5, harmonicGain: 0.058, melDur: 0.41, isGothic: true })
+          ]
         }
       };
 
+      function getStyleForLevel(lvl) {
+        const safeLvl = Math.max(1, Math.min(200, Math.floor(lvl || 1)));
+        const tierIdx = Math.min(TIER_BGM_ORDER.length - 1, Math.floor((safeLvl - 1) / 20));
+        return TIER_BGM_ORDER[tierIdx];
+      }
+
+      function getEffectiveStyle() {
+        return bgmStyle === 'auto' ? bgmAutoResolvedStyle : bgmStyle;
+      }
+
       function getActiveTracks() {
-        const pack = BGM_STYLE_PACKS[bgmStyle] || BGM_STYLE_PACKS.default;
+        const pack = BGM_STYLE_PACKS[getEffectiveStyle()] || BGM_STYLE_PACKS.default;
         return pack.tracks;
       }
 
@@ -4738,9 +4824,38 @@
                 playEpicChoir(chord.bass * 2, 2.4, 0.12, 'oo', 0.28, 0.02);
                 playEpicString(chord.pad[0], 2.45, 0.055, 0.22, 0.03, 980);
                 playEpicString(chord.pad[2], 2.45, 0.048, 0.26, 0.06, 1080);
+
               }
             } else if (beatInBar === track.offbeat) {
               playBgmNote(chord.pad[1], 1.2, 0.062, 'sine', 0.05, 0, crisisLevel, false);
+            }
+
+            // 哥德搖滾專屬：低沉八分音符貝斯推進 + 穩定黑暗搖滾鼓點（平日與輕微緊張均保持鼓點）
+            if (track.isGothic) {
+              if (beatInBar % 2 === 0) {
+                playBgmNote(chord.bass * 0.5, 0.24, 0.14, 'sawtooth', 0.01, 0, 0, false);
+              }
+              if (crisisLevel <= 1) {
+                const boost = crisisLevel === 1 ? 1.12 : 1;
+                if (beatInBar === 0 || beatInBar === 4) playCrisisKick(0.32 * boost);
+                if (beatInBar === 2 || beatInBar === 6) playCrisisSnare(0.18 * boost);
+                if (beatInBar % 2 === 1) playCrisisHat(0.085 * boost);
+              } else {
+                // 大危機專屬：高音急速巴洛克大教堂管風琴 16 分音符琶音襯底
+                const arpPool = [
+                  chord.pad[0] * 2,
+                  chord.pad[1] * 2,
+                  chord.pad[2] * 2,
+                  chord.pad[0] * 4,
+                  chord.pad[2] * 2,
+                  chord.pad[1] * 2
+                ];
+                const halfStepSec = (track.stepMs * 0.80) / 2000;
+                const f1 = arpPool[(beatInBar * 2) % arpPool.length];
+                const f2 = arpPool[(beatInBar * 2 + 1) % arpPool.length];
+                playChurchOrgan(f1, Math.max(0.1, halfStepSec * 1.15), 0.052, 0);
+                playChurchOrgan(f2, Math.max(0.1, halfStepSec * 1.15), 0.044, halfStepSec);
+              }
             }
 
             // 緊張與大危機共用柔和短弓大提琴推進
@@ -4842,10 +4957,39 @@
         isEnabled: () => enabled,
         isBgmEnabled: () => bgmEnabled,
         getBgmStyle: () => bgmStyle,
-        getBgmStyleLabel: (key = bgmStyle) => (BGM_STYLE_PACKS[key] || BGM_STYLE_PACKS.default).label,
+        getEffectiveBgmStyle: () => getEffectiveStyle(),
+        getBgmStyleLabel: (key = bgmStyle) => {
+          if (key === 'auto') {
+            const eff = (BGM_STYLE_PACKS[bgmAutoResolvedStyle] || BGM_STYLE_PACKS.default).label;
+            return `🔄 自動（目前：${eff}）`;
+          }
+          return (BGM_STYLE_PACKS[key] || BGM_STYLE_PACKS.default).label;
+        },
+        syncLevelBgm(lvl) {
+          const nextAuto = getStyleForLevel(lvl);
+          const changed = nextAuto !== bgmAutoResolvedStyle;
+          bgmAutoResolvedStyle = nextAuto;
+          if (bgmStyle === 'auto' && changed) {
+            bgmTrackIdx = 0;
+            bgmTrackLoop = 0;
+            bgmStep = 0;
+            if (bgmEnabled && bgmRunning) {
+              if (bgmTimer) {
+                clearTimeout(bgmTimer);
+                bgmTimer = null;
+              }
+              init();
+              tickBgm();
+            }
+          }
+          return getEffectiveStyle();
+        },
         setBgmStyle(styleKey) {
           if (!VALID_BGM_STYLES.includes(styleKey)) return bgmStyle;
           bgmStyle = styleKey;
+          if (styleKey === 'auto' && typeof state !== 'undefined' && state && state.level) {
+            bgmAutoResolvedStyle = getStyleForLevel(state.level);
+          }
           bgmTrackIdx = 0;
           bgmTrackLoop = 0;
           bgmStep = 0;
@@ -8668,6 +8812,10 @@
       const tierInfo = getTierInfo(state.level);
       const stageNum = ((state.level - 1) % 20) + 1;
       document.getElementById('level-text').textContent = `${tierInfo.tier}-${stageNum}`;
+      if (typeof SoundFX !== 'undefined' && SoundFX.syncLevelBgm) {
+        SoundFX.syncLevelBgm(state.level);
+        if (typeof syncAudioToggleLabels === 'function') syncAudioToggleLabels();
+      }
       updateMoneyUI();
       updateStatsUI();
       updatePowerupUI();
@@ -9421,6 +9569,9 @@
       setupDoubleBackExit();
 
       // 打開遊戲即嘗試播放背景音樂（若瀏覽器限制自動播放，首次觸碰畫面任何位置即自動解鎖）
+      if (SoundFX.syncLevelBgm) {
+        try { SoundFX.syncLevelBgm(state.level); } catch (e) {}
+      }
       if (SoundFX.isBgmEnabled()) {
         try { SoundFX.startBgm(); } catch (e) {}
       }
