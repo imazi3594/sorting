@@ -4117,39 +4117,118 @@
         srcNode.stop(now + 0.04);
       }
 
-      // 柔和電鋼琴 / 馬林巴音符（送入 bgmFilter，危機時自動加入搞笑走音與飄音）
+      // 柔和電鋼琴 / 馬林巴音符（送入 bgmFilter，緊張時保持音準、切換陰森邪惡音色與低音壓迫感）
       function playBgmNote(freq, duration, peakGain, wave = 'sine', attack = 0.04, delay = 0, crisisLevel = 0, isMelody = false) {
         if (!ctx || !bgmFilter || !bgmEnabled) return;
         const now = ctx.currentTime + delay;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = wave;
-        let startFreq = freq;
-        if (crisisLevel === 1) {
-          // 輕微走音（約 ±14~26 cents，微飄）
-          const cents = (Math.random() * 2 - 1) * (isMelody ? 26 : 14);
-          startFreq = freq * Math.pow(2, cents / 1200);
-        } else if (crisisLevel >= 2) {
-          // 嚴重走音（約 ±40~85 cents，主旋律偶爾大走半音兼尾音向下滑！）
-          const extraSour = isMelody && Math.random() < 0.35 ? (Math.random() < 0.5 ? -85 : 75) : 0;
-          const cents = (Math.random() * 2 - 1) * (isMelody ? 55 : 32) + extraSour;
-          startFreq = freq * Math.pow(2, cents / 1200);
+        // 維持準音與清晰度，緊張／大危機由合唱與弦樂群負責堆疊史詩張力
+        let useWave = wave;
+        let useGain = peakGain;
+        if (crisisLevel >= 2 && !isMelody) {
+          useGain = peakGain * 0.55;
+        } else if (crisisLevel === 1 && isMelody && wave === 'sine') {
+          useWave = 'triangle';
         }
-        osc.frequency.setValueAtTime(startFreq, now);
-        if (crisisLevel >= 2) {
-          // 錄音帶絞帶式尾音滑走
-          const droop = startFreq * (Math.random() < 0.5 ? 0.968 : 1.028);
-          osc.frequency.exponentialRampToValueAtTime(droop, now + Math.min(duration, 0.7));
-        } else if (crisisLevel === 1 && isMelody) {
-          osc.frequency.exponentialRampToValueAtTime(startFreq * 0.99, now + Math.min(duration, 0.5));
-        }
+        osc.type = useWave;
+        osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(peakGain, now + attack);
+        gain.gain.linearRampToValueAtTime(useGain, now + attack);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         osc.connect(gain);
         gain.connect(bgmFilter);
         osc.start(now);
         osc.stop(now + duration + 0.04);
+      }
+
+      // 史詩弦樂群（雙鋸齒微合唱展寬 ±6 cents + 柔和拉弦起音，完全不走音）
+      function playEpicString(freq, duration, peakGain, attack = 0.16, delay = 0, brightFreq = 1350) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime + delay;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(Math.max(420, brightFreq * 0.65), now);
+        lp.frequency.linearRampToValueAtTime(brightFreq, now + attack + 0.1);
+        lp.frequency.exponentialRampToValueAtTime(Math.max(380, brightFreq * 0.55), now + duration);
+        lp.Q.value = 0.9;
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(peakGain, now + attack);
+        env.gain.setValueAtTime(peakGain * 0.88, now + Math.max(attack, duration * 0.62));
+        env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        lp.connect(env);
+        env.connect(bgmMasterGain);
+
+        [-6, 6].forEach((det) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.detune.setValueAtTime(det, now);
+          osc.connect(lp);
+          osc.start(now);
+          osc.stop(now + duration + 0.06);
+        });
+      }
+
+      // 史詩合唱團（雙共振峰帶通濾波器模擬「OOOH」低沉 / 「AAAH」宏大合唱）
+      function playEpicChoir(freq, duration, peakGain, vowel = 'oo', attack = 0.24, delay = 0) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime + delay;
+        const srcGain = ctx.createGain();
+        srcGain.gain.setValueAtTime(0.0001, now);
+        srcGain.gain.linearRampToValueAtTime(peakGain, now + attack);
+        srcGain.gain.setValueAtTime(peakGain * 0.85, now + Math.max(attack, duration * 0.65));
+        srcGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        const formants = vowel === 'ah'
+          ? [{ f: 680, q: 4.5, g: 1.0 }, { f: 1120, q: 5.5, g: 0.62 }]
+          : [{ f: 340, q: 5.0, g: 1.0 }, { f: 760, q: 6.0, g: 0.45 }];
+
+        const sum = ctx.createGain();
+        sum.gain.value = 1.0;
+        formants.forEach((fm) => {
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(fm.f, now);
+          bp.Q.value = fm.q;
+          const fg = ctx.createGain();
+          fg.gain.value = fm.g;
+          sum.connect(bp);
+          bp.connect(fg);
+          fg.connect(srcGain);
+        });
+        srcGain.connect(bgmMasterGain);
+
+        [-8, 0, 8].forEach((det) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.detune.setValueAtTime(det, now);
+          osc.connect(sum);
+          osc.start(now);
+          osc.stop(now + duration + 0.08);
+        });
+      }
+
+      // 交響定音鼓（厚重低頻共鳴，取代電子鼓感，增添史詩壓場氣勢）
+      function playEpicTimpani(freq = 73.42, gainVal = 0.42, duration = 0.48) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * 1.38, now);
+        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.09);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(bgmMasterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
       }
 
       // 5 首風格各異的柔和電鋼琴／馬林巴 Lo-Fi 背景音樂（每首循環 2 次後自動無縫接下一首）
@@ -4641,36 +4720,68 @@
             const harmGain = track.harmonicGain || 0.024;
             const melDur = track.melDur || 0.62;
 
-            // 每小節第 1 拍彈暖和和弦與低音（危機時微微走音）
+            // 動態調整主濾波器（正常溫潤 / 緊張與大危機保持同樣深沉弦樂合唱質感）
+            if (bgmFilter) {
+              const targetFreq = crisisLevel >= 1 ? 1050 : 1150;
+              const targetQ = crisisLevel >= 1 ? 0.8 : 0.6;
+              bgmFilter.frequency.setTargetAtTime(targetFreq, ctx.currentTime, 0.14);
+              bgmFilter.Q.setTargetAtTime(targetQ, ctx.currentTime, 0.14);
+            }
+
+            // 每小節第 1 拍彈原曲和弦低音；緊張與大危機統一採用深沉「OOOH」合唱 + 柔和長拉弦樂
             if (beatInBar === 0) {
-              playBgmNote(chord.bass, 2.6, 0.22, 'sine', 0.08, 0, crisisLevel, false);
+              playBgmNote(chord.bass, 2.6, 0.2, 'sine', 0.08, 0, crisisLevel, false);
               chord.pad.forEach((f, idx) => {
                 playBgmNote(f, 2.5, padGain, track.padWave, 0.12, idx * 0.035, crisisLevel, false);
               });
+              if (crisisLevel >= 1) {
+                playEpicChoir(chord.bass * 2, 2.4, 0.12, 'oo', 0.28, 0.02);
+                playEpicString(chord.pad[0], 2.45, 0.055, 0.22, 0.03, 980);
+                playEpicString(chord.pad[2], 2.45, 0.048, 0.26, 0.06, 1080);
+              }
             } else if (beatInBar === track.offbeat) {
-              // 中段輕輕補一粒柔和伴奏音
               playBgmNote(chord.pad[1], 1.2, 0.062, 'sine', 0.05, 0, crisisLevel, false);
             }
 
-            // 主旋律輕點（嚴重危機時大走音＋飄音）
+            // 緊張與大危機共用柔和短弓大提琴推進
+            if (crisisLevel >= 1 && beatInBar === 4) {
+              playEpicString(chord.bass, 0.52, 0.055, 0.04, 0, 880);
+            }
+
+            // 主旋律（緊張與大危機統一以柔和弦樂輕疊，大危機只額外加密節拍與加速）
             const mel = track.melody[step];
             if (mel) {
               playBgmNote(mel, melDur, 0.118, track.melWave, 0.015, 0, crisisLevel, true);
-              playBgmNote(mel * harmMult, 0.26, harmGain, 'sine', 0.01, 0, crisisLevel, true);
+              if (crisisLevel >= 1) {
+                playEpicString(mel, Math.max(0.42, melDur * 0.8), 0.042, 0.07, 0, 1280);
+              } else {
+                playBgmNote(mel * harmMult, 0.26, harmGain, 'sine', 0.01, 0, 0, true);
+              }
             }
 
-            // 大危機時加入緊迫節拍（大鼓＋切分心跳＋軍鼓＋倒數滴答 Hi-Hat）
-            if (crisisLevel >= 2) {
+            // 交響定音鼓＋戰鼓加拍（取代純電子鼓感，更宏偉有張力）
+            if (crisisLevel === 1) {
               if (beatInBar === 0 || beatInBar === 4) {
-                playCrisisKick(0.48);
-              } else if (beatInBar === 3) {
+                playEpicTimpani(chord.bass * 0.5, 0.28, 0.42);
+              }
+              if (beatInBar === 6) {
+                playCrisisHat(0.06);
+              }
+            } else if (crisisLevel >= 2) {
+              if (beatInBar === 0) {
+                playEpicTimpani(chord.bass * 0.5, 0.48, 0.56);
+                playCrisisKick(0.32);
+              } else if (beatInBar === 4) {
+                playEpicTimpani(chord.bass * 0.5, 0.4, 0.48);
                 playCrisisKick(0.28);
+              } else if (beatInBar === 3 || beatInBar === 7) {
+                playEpicTimpani(chord.bass * 0.75, 0.28, 0.28);
               }
               if (beatInBar === 2 || beatInBar === 6) {
-                playCrisisSnare(0.24);
+                playCrisisSnare(0.2);
               }
               if (beatInBar % 2 === 1) {
-                playCrisisHat(0.14);
+                playCrisisHat(0.11);
               }
             }
 
@@ -4687,7 +4798,7 @@
         }
         if (bgmRunning) {
           const crisis = getBgmCrisisLevel();
-          const tempoScale = crisis >= 2 ? 0.86 : (crisis === 1 ? 0.94 : 1);
+          const tempoScale = crisis >= 2 ? 0.80 : (crisis === 1 ? 0.90 : 1);
           const nextTracks = getActiveTracks();
           const safeIdx = bgmTrackIdx < nextTracks.length ? bgmTrackIdx : 0;
           bgmTimer = setTimeout(tickBgm, Math.round(nextTracks[safeIdx].stepMs * tempoScale));
