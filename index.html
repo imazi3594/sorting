@@ -4310,6 +4310,113 @@
         });
       }
 
+      // 各國音樂風格專屬危機襯底音效（精簡純 Web Audio，嚴格準音、不搶主旋律）
+      function playPluckArp(freqs, startDelay, stepGap, wave = 'triangle', peakGain = 0.048, dur = 0.24, cutoff = 2600) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const baseNow = ctx.currentTime + startDelay;
+        freqs.forEach((f, idx) => {
+          const t = baseNow + idx * stepGap;
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const env = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(f, t);
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(cutoff, t);
+          env.gain.setValueAtTime(0.0001, t);
+          env.gain.linearRampToValueAtTime(peakGain, t + 0.006);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(lp);
+          lp.connect(env);
+          env.connect(bgmMasterGain);
+          osc.start(t);
+          osc.stop(t + dur + 0.03);
+        });
+      }
+
+      function playTablaHit(freq = 165, gainVal = 0.14, pitchDrop = 0.72, dur = 0.14) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * pitchDrop, now + dur * 0.65);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(gainVal, now + 0.005);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(env);
+        env.connect(bgmMasterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function playWoodAccent(freq = 720, gainVal = 0.09, delay = 0) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.85, now + 0.04);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(gainVal, now + 0.003);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+        osc.connect(env);
+        env.connect(bgmMasterGain);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      function playBandoneonStab(chord, gainVal = 0.052, dur = 0.16) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1650, now);
+        lp.Q.value = 1.6;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        lp.connect(env);
+        env.connect(bgmMasterGain);
+        [chord.pad[0], chord.pad[1], chord.pad[2]].forEach((f) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, now);
+          osc.connect(lp);
+          osc.start(now);
+          osc.stop(now + dur + 0.03);
+        });
+      }
+
+      function playRoyalBrassSwell(freq, duration = 1.4, gainVal = 0.075) {
+        if (!ctx || !bgmMasterGain || !bgmEnabled) return;
+        const now = ctx.currentTime;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(520, now);
+        lp.frequency.linearRampToValueAtTime(1350, now + 0.25);
+        lp.frequency.exponentialRampToValueAtTime(640, now + duration);
+        lp.Q.value = 1.1;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(gainVal, now + 0.12);
+        env.gain.setValueAtTime(gainVal * 0.9, now + Math.max(0.18, duration * 0.65));
+        env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        lp.connect(env);
+        env.connect(bgmMasterGain);
+        [freq, freq * 1.4983].forEach((f) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, now);
+          osc.connect(lp);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+        });
+      }
+
       // 5 首風格各異的柔和電鋼琴／馬林巴 Lo-Fi 背景音樂（每首循環 2 次後自動無縫接下一首）
       const BGM_TRACKS = [
         {
@@ -4859,11 +4966,10 @@
               chord.pad.forEach((f, idx) => {
                 playBgmNote(f, 2.5, padGain, track.padWave, 0.12, idx * 0.035, crisisLevel, false);
               });
-              if (crisisLevel >= 1) {
+              if (crisisLevel >= 1 && ['default', 'gb', 'gothic'].includes(getEffectiveStyle())) {
                 playEpicChoir(chord.bass * 2, 2.4, 0.12, 'oo', 0.28, 0.02);
                 playEpicString(chord.pad[0], 2.45, 0.055, 0.22, 0.03, 980);
                 playEpicString(chord.pad[2], 2.45, 0.048, 0.26, 0.06, 1080);
-
               }
             } else if (beatInBar === track.offbeat) {
               playBgmNote(chord.pad[1], 1.2, 0.062, 'sine', 0.05, 0, crisisLevel, false);
@@ -4898,17 +5004,80 @@
             }
 
             // 緊張與大危機共用柔和短弓大提琴推進
-            if (crisisLevel >= 1 && beatInBar === 4) {
+            if (crisisLevel >= 1 && beatInBar === 4 && ['default', 'gb', 'gothic'].includes(getEffectiveStyle())) {
               playEpicString(chord.bass, 0.52, 0.055, 0.04, 0, 880);
+            }
+
+            // 大危機時依目前播放的音樂風格疊加專屬特色襯底
+            if (crisisLevel >= 2) {
+              const effStyle = getEffectiveStyle();
+              const halfSec = (track.stepMs * 0.80) / 2000;
+              if (effStyle === 'cn') {
+                // 中國絲竹：古箏快速五聲掃弦襯底
+                if (beatInBar === 0 || beatInBar === 4) {
+                  playPluckArp(
+                    [chord.pad[0] * 2, chord.pad[1] * 2, chord.pad[2] * 2, chord.pad[0] * 4],
+                    0, Math.max(0.045, halfSec * 0.52), 'triangle', 0.046, 0.34, 2800
+                  );
+                }
+              } else if (effStyle === 'de') {
+                // 德國電子：銳利 16 分音符歐陸 Techno 琶音推進
+                const arpDe = [chord.bass * 2, chord.pad[1], chord.pad[2], chord.bass * 4];
+                const d1 = arpDe[(beatInBar * 2) % arpDe.length];
+                const d2 = arpDe[(beatInBar * 2 + 1) % arpDe.length];
+                playPluckArp([d1], 0, 0, 'sawtooth', 0.042, 0.11, 2100);
+                playPluckArp([d2], halfSec, 0, 'sawtooth', 0.036, 0.11, 2100);
+              } else if (effStyle === 'gb') {
+                // 英倫管風琴：皇家低音銅管／管風琴五度厚重推進
+                if (beatInBar === 0 || beatInBar === 4) {
+                  playRoyalBrassSwell(chord.bass, 1.05, 0.068);
+                }
+              } else if (effStyle === 'br') {
+                // 巴西森巴：嘉年華切分木魚／Agogo＋密拍沙槌
+                if (beatInBar === 0 || beatInBar === 3 || beatInBar === 6) {
+                  playWoodAccent(beatInBar === 3 ? 880 : 660, 0.085, 0);
+                }
+                playCrisisHat(0.075);
+              } else if (effStyle === 'th') {
+                // 泰國宮廷：高音木琴 Ranat-Ek 快速閃亮雙音顫動
+                const thNotes = [chord.pad[0] * 2, chord.pad[2] * 2, chord.pad[1] * 2, chord.pad[0] * 4];
+                playPluckArp([thNotes[beatInBar % 4], thNotes[(beatInBar + 1) % 4]], 0, halfSec, 'sine', 0.048, 0.16, 3600);
+              } else if (effStyle === 'in') {
+                // 印度神秘：西塔琴高頻五度共鳴＋塔布拉鼓切分律動
+                if (beatInBar === 0) {
+                  playPluckArp([chord.bass * 2, chord.bass * 2.9966], 0, halfSec, 'sawtooth', 0.032, 0.9, 1750);
+                }
+                if (beatInBar === 2 || beatInBar === 5) {
+                  playTablaHit(175, 0.14, 0.72, 0.15);
+                } else if (beatInBar === 6) {
+                  playTablaHit(245, 0.11, 0.8, 0.11);
+                }
+              } else if (effStyle === 'jp') {
+                // 日本和風：太鼓重擊＋高音古箏急速撥弦
+                if (beatInBar === 0 || beatInBar === 3 || beatInBar === 4) {
+                  playEpicTimpani(55, 0.42, 0.42);
+                }
+                if (beatInBar % 2 === 0) {
+                  playPluckArp(
+                    [chord.pad[0] * 2, chord.pad[2] * 2, chord.pad[1] * 2],
+                    0, Math.max(0.048, halfSec * 0.6), 'triangle', 0.046, 0.28, 2500
+                  );
+                }
+              } else if (effStyle === 'ar') {
+                // 阿根廷探戈：手風琴 Bandoneon 戲劇短促斷奏和弦
+                if (beatInBar === 0 || beatInBar === 3 || beatInBar === 6) {
+                  playBandoneonStab(chord, 0.052, 0.16);
+                }
+              }
             }
 
             // 主旋律（緊張與大危機統一以柔和弦樂輕疊，大危機只額外加密節拍與加速）
             const mel = track.melody[step];
             if (mel) {
               playBgmNote(mel, melDur, 0.118, track.melWave, 0.015, 0, crisisLevel, true);
-              if (crisisLevel >= 1) {
+              if (crisisLevel >= 1 && ['default', 'gb', 'gothic'].includes(getEffectiveStyle())) {
                 playEpicString(mel, Math.max(0.42, melDur * 0.8), 0.042, 0.07, 0, 1280);
-              } else {
+              } else if (crisisLevel === 0) {
                 playBgmNote(mel * harmMult, 0.26, harmGain, 'sine', 0.01, 0, 0, true);
               }
             }
