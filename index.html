@@ -2749,6 +2749,19 @@
       cursor: pointer;
     }
 
+    .lvl-btn.locked {
+      opacity: 0.42;
+      background: #140d24;
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .pager-label.locked {
+      color: #fca5a5;
+      font-size: 0.74rem;
+    }
+
     .lvl-btn.cleared {
       background: rgba(16, 185, 129, 0.2);
       border-color: #34d399;
@@ -3458,6 +3471,122 @@
       color: #94a3b8;
       line-height: 1.4;
     }
+
+    /* =========================================
+       Debug Mode 隱藏開發者測試工具
+       ========================================= */
+    .debug-hotspot {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 78px;
+      height: 78px;
+      z-index: 135;
+      background: transparent;
+      border: none;
+      cursor: default;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .debug-title-badge {
+      display: none;
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 10px) + 10px);
+      left: 14px;
+      z-index: 136;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1.5px solid rgba(251, 191, 36, 0.85);
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+
+    body.debug-mode .debug-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    body.debug-mode #money-pill {
+      cursor: pointer;
+      outline: 1.5px dashed rgba(251, 191, 36, 0.85);
+      outline-offset: 2px;
+    }
+
+    .debug-bar {
+      display: none;
+      width: 100%;
+      padding: 4px 6px 2px;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    body.debug-mode .debug-bar {
+      display: flex;
+    }
+
+    .debug-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      background: linear-gradient(180deg, rgba(120, 53, 15, 0.85) 0%, rgba(69, 26, 3, 0.92) 100%);
+      color: #fef3c7;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .debug-btn.perfect {
+      border-color: rgba(52, 211, 153, 0.8);
+      background: linear-gradient(180deg, rgba(6, 95, 70, 0.9) 0%, rgba(2, 44, 34, 0.95) 100%);
+      color: #a7f3d0;
+    }
+
+    .debug-btn.exit {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border-color: rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.85);
+      color: #fecaca;
+    }
+
+    .debug-btn:active {
+      transform: scale(0.96);
+    }
+
+    .debug-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .debug-preset-btn {
+      flex: 1 1 auto;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .debug-preset-btn:hover {
+      border-color: rgba(52, 211, 153, 0.8);
+      color: #a7f3d0;
+    }
   </style>
 </head>
 <body>
@@ -3471,6 +3600,8 @@
 
   <!-- 主題開始畫面 -->
   <div id="title-screen" role="dialog" aria-label="遊戲主題畫面">
+    <button type="button" class="debug-hotspot" id="debug-hotspot" aria-label="Debug Hotspot"></button>
+    <div class="debug-title-badge" id="debug-title-badge">🛠️ DEBUG MODE ON</div>
     <div class="title-card">
       <div class="title-emblem" aria-hidden="true">
         <img src="data:image/webp;base64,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" alt="物流分揀中心 飛機包裹圖示" />
@@ -3565,6 +3696,13 @@
     <main class="board-wrapper" id="board-wrapper">
       <div class="board-grid" id="board-grid"></div>
     </main>
+
+    <!-- Debug 模式專屬快捷列 -->
+    <div class="debug-bar" id="debug-bar" aria-label="Debug 測試列">
+      <button type="button" class="debug-btn" id="btn-debug-win">⚡ 即時過關</button>
+      <button type="button" class="debug-btn perfect" id="btn-debug-perfect">👑 Perfect Play</button>
+      <button type="button" class="debug-btn exit" id="btn-debug-exit" title="關閉 Debug 模式">✕</button>
+    </div>
 
     <!-- 底部道具列 -->
     <footer class="dock">
@@ -3824,6 +3962,7 @@
         <div class="modal-title" id="victory-title">第 1 關 分揀完成！</div>
         <div class="victory-breakdown" id="victory-breakdown"></div>
         <div class="victory-reward" id="victory-total-reward">💰 總計營運收益：+$2.6M</div>
+        <div class="victory-teaser" id="victory-teaser" style="display:none; margin:2px 0 4px; font-size:0.78rem; font-weight:700; color:#fde047; opacity:0.92; letter-spacing:0.05em; text-align:center; line-height:1.45;">📡 ……等等，雷達好像偵測到碼頭外有未登記的神秘貨櫃正在靠岸。</div>
         <div class="action-row">
           <button class="btn-secondary" id="btn-replay-level">🔄 重玩這關</button>
           <button class="btn-primary" id="btn-next-level">我要加班 ➔</button>
@@ -6556,7 +6695,9 @@
     }
 
     let marqueeTimer = null;
+    let debugMode = false;
     function showMarqueeAlert(msg, level = 'alert') {
+      if (debugMode) return;
       const bar = document.getElementById('deduct-marquee');
       const track = document.getElementById('deduct-marquee-text');
       if (!bar || !track) return;
@@ -7751,7 +7892,7 @@
       const titleScreenEl = document.getElementById('title-screen');
       const titleOpen = titleScreenEl && !titleScreenEl.classList.contains('hidden');
 
-      if (state.level !== 1 || state.isBankrupt || state.isLevelWon || titleOpen) {
+      if (debugMode || state.level !== 1 || state.isBankrupt || state.isLevelWon || titleOpen) {
         if (marqueeBar && marqueeBar.classList.contains('tut-mode')) {
           marqueeBar.classList.remove('tut-mode');
           if (marqueeText) marqueeText.textContent = '📡 分揀中心運作正常';
@@ -8139,7 +8280,9 @@
         ? '🏆 第 200 關 終極大滿貫完成！'
         : `第 ${state.level} 關 分揀完成！`;
       const nextBtn = document.getElementById('btn-next-level');
-      if (nextBtn) nextBtn.textContent = isFinalWin ? '🏆 重玩第 200 關' : '我要加班 ➔';
+      if (nextBtn) nextBtn.textContent = isFinalWin ? '🏠 回到首頁' : '我要加班 ➔';
+      const teaserEl = document.getElementById('victory-teaser');
+      if (teaserEl) teaserEl.style.display = isFinalWin ? 'block' : 'none';
 
       const rows = [
         {
@@ -8452,6 +8595,7 @@
       toastTimer = null;
     }
     function showToast(msg, duration = 2400) {
+      if (debugMode) return;
       const el = document.getElementById('toast');
       if (!el) return;
       el.textContent = msg;
@@ -8988,6 +9132,7 @@
     let pendingFeatureQueue = [];
 
     function detectNewFeaturesInLevel() {
+      if (debugMode) { pendingFeatureQueue = []; return; }
       const present = [];
       const hasHidden = state.lanes.some(l => l.items.some(p => p.hidden));
       const hasTall = state.lanes.some(l => l.type === 'tall');
@@ -9024,6 +9169,7 @@
     }
 
     function showNextFeatureIntro() {
+      if (debugMode) { pendingFeatureQueue = []; return; }
       const modal = document.getElementById('feature-intro-modal');
       if (!modal || modal.classList.contains('open')) return;
       if (pendingFeatureQueue.length === 0) return;
@@ -9119,6 +9265,12 @@
       return rescued;
     }
 
+    function isTierUnlocked(tier) {
+      if (debugMode || tier <= 1) return true;
+      const prevLastLvl = (tier - 1) * 20;
+      return !!(state.clearedLevels && state.clearedLevels[String(prevLastLvl)]);
+    }
+
     function renderLevelGrid() {
       const grid = document.getElementById('level-grid');
       const label = document.getElementById('pager-label');
@@ -9130,8 +9282,13 @@
       const startLvl = levelMenuPage * 20 + 1;
       const endLvl = Math.min(MAX_LEVEL, startLvl + 19);
       const tierInfo = getTierInfo(startLvl);
+      const unlocked = isTierUnlocked(tierInfo.tier);
+      const reqLvl = (tierInfo.tier - 1) * 20;
 
-      label.textContent = `第 ${tierInfo.tier} 版 (${startLvl}-${endLvl})`;
+      label.textContent = unlocked
+        ? `第 ${tierInfo.tier} 版 (${startLvl}-${endLvl})`
+        : `🔒 第 ${tierInfo.tier} 版 (通關第 ${reqLvl} 關解鎖)`;
+      label.classList.toggle('locked', !unlocked);
       prevBtn.disabled = levelMenuPage <= 0;
       if (nextBtn) nextBtn.disabled = levelMenuPage >= MAX_LEVEL_PAGE;
 
@@ -9144,7 +9301,10 @@
         btn.className = 'lvl-btn';
         btn.dataset.lvl = String(i);
         const lvlStatus = state.clearedLevels ? state.clearedLevels[String(i)] : null;
-        if (lvlStatus === 'perfect') {
+        if (!unlocked) {
+          btn.classList.add('locked');
+          btn.title = `第 ${i} 關：尚未解鎖（需先完成第 ${reqLvl} 關）`;
+        } else if (lvlStatus === 'perfect') {
           btn.classList.add('perfect');
           btn.title = `第 ${i} 關：完美通關`;
         } else if (lvlStatus === 'clear') {
@@ -9152,10 +9312,20 @@
           btn.title = `第 ${i} 關：已通關`;
         }
         if (i === state.level) btn.classList.add('active');
-        if (i === pendingVal) btn.classList.add('selected-pick');
+        if (unlocked && i === pendingVal) btn.classList.add('selected-pick');
         if (i === 21 || i === 41 || i === 61 || i === MAX_LEVEL) btn.classList.add('highlight-17');
-        btn.textContent = i;
+        btn.textContent = unlocked ? String(i) : `🔒${i}`;
         btn.addEventListener('click', () => {
+          if (!unlocked) {
+            SoundFX.error();
+            showToast(`🔒 請先完成第 ${reqLvl} 關（第 ${tierInfo.tier - 1} 版最後一關）以解鎖第 ${tierInfo.tier} 版！`);
+            return;
+          }
+          if (debugMode) {
+            document.getElementById('settings-modal')?.classList.remove('open');
+            startLevel(i, true);
+            return;
+          }
           const customInput = document.getElementById('custom-level-input');
           if (customInput) customInput.value = String(i);
           grid.querySelectorAll('.lvl-btn.selected-pick').forEach(el => el.classList.remove('selected-pick'));
@@ -9180,6 +9350,132 @@
 
       document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
       document.getElementById('level-badge').addEventListener('click', openSettingsModal);
+
+      // Debug Mode: 首頁右上角連按 5 次啟動／關閉
+      const setDebugMode = (on) => {
+        debugMode = !!on;
+        document.body.classList.toggle('debug-mode', debugMode);
+        if (debugMode) {
+          pendingFeatureQueue = [];
+          hideToast();
+          document.getElementById('feature-intro-modal')?.classList.remove('open');
+          document.getElementById('hud-tour-overlay')?.classList.remove('open');
+          updateTutorialHand();
+        }
+        renderLevelGrid();
+      };
+
+      let debugTapCount = 0;
+      let debugTapTimer = null;
+      const debugHotspot = document.getElementById('debug-hotspot');
+      if (debugHotspot) {
+        debugHotspot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          debugTapCount++;
+          clearTimeout(debugTapTimer);
+          if (debugTapCount >= 5) {
+            debugTapCount = 0;
+            SoundFX.unlockAudio();
+            setDebugMode(!debugMode);
+            if (debugMode) SoundFX.laneSealed();
+            else SoundFX.select();
+          } else {
+            debugTapTimer = setTimeout(() => { debugTapCount = 0; }, 3000);
+          }
+        });
+      }
+
+      // Debug Mode: 點擊金額 HUD 任意輸入公司資金
+      const parseDebugMoney = (raw) => {
+        const s = String(raw || '').trim().replace(/[$,\s]/g, '').toUpperCase();
+        if (!s) return NaN;
+        const m = s.match(/^([+-]?\d+(?:\.\d+)?)([KMB])?$/);
+        if (!m) return NaN;
+        let val = parseFloat(m[1]);
+        if (m[2] === 'K') val *= 1_000;
+        else if (m[2] === 'M') val *= 1_000_000;
+        else if (m[2] === 'B') val *= 1_000_000_000;
+        return Math.round(val);
+      };
+
+      const debugMoneyModal = document.getElementById('debug-money-modal');
+      const debugMoneyInput = document.getElementById('debug-money-input');
+      const openDebugMoneyModal = () => {
+        if (!debugMode || !debugMoneyModal || !debugMoneyInput) return;
+        debugMoneyInput.value = String(state.money);
+        debugMoneyModal.classList.add('open');
+        setTimeout(() => { debugMoneyInput.focus(); debugMoneyInput.select(); }, 40);
+      };
+      const closeDebugMoneyModal = () => {
+        debugMoneyModal?.classList.remove('open');
+      };
+      const applyDebugMoney = () => {
+        if (!debugMoneyInput) return;
+        const val = parseDebugMoney(debugMoneyInput.value);
+        if (isNaN(val)) return;
+        state.money = val;
+        if (state.money > BANKRUPT_LIMIT) state.isBankrupt = false;
+        updateMoneyUI();
+        updatePowerupUI();
+        updateTitleScreenSummary();
+        saveProgress();
+        closeDebugMoneyModal();
+      };
+
+      document.getElementById('money-pill')?.addEventListener('click', () => {
+        if (debugMode) openDebugMoneyModal();
+      });
+      document.getElementById('close-debug-money')?.addEventListener('click', closeDebugMoneyModal);
+      document.getElementById('btn-debug-money-cancel')?.addEventListener('click', closeDebugMoneyModal);
+      document.getElementById('btn-debug-money-apply')?.addEventListener('click', applyDebugMoney);
+      debugMoneyInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') applyDebugMoney();
+      });
+      debugMoneyModal?.addEventListener('click', (e) => {
+        if (e.target === debugMoneyModal) closeDebugMoneyModal();
+      });
+      document.querySelectorAll('.debug-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (debugMoneyInput) debugMoneyInput.value = btn.dataset.val || '0';
+          applyDebugMoney();
+        });
+      });
+
+      // Debug Mode: 即時過關（一般通關）與 Perfect Play（完美通關）
+      const triggerDebugClear = (perfect) => {
+        if (!debugMode || state.isLevelWon) return;
+        const cfg = getLevelConfig(state.level);
+        const parMoves = getParMoves(cfg);
+        state.isBankrupt = false;
+        state.isAnimating = false;
+        state.selectedIdx = null;
+        state.hintPair = null;
+        state.lanes.forEach(lane => {
+          lane.lockRemaining = 0;
+          if (lane.items.length > 0) {
+            lane.sealed = true;
+            lane.items = [];
+          }
+        });
+        if (perfect) {
+          state.moves = Math.max(1, parMoves - 2);
+          state.mistakes = 0;
+          state.expressFinesCount = 0;
+          state.fireOccurred = false;
+          state.toolUses = { undo: 0, add: 0, hint: 0 };
+        } else {
+          state.moves = Math.max(state.moves, parMoves + 1);
+        }
+        state.isLevelWon = true;
+        renderBoard();
+        updateStatsUI();
+        updatePowerupUI();
+        onLevelWin();
+      };
+
+      document.getElementById('btn-debug-win')?.addEventListener('click', () => triggerDebugClear(false));
+      document.getElementById('btn-debug-perfect')?.addEventListener('click', () => triggerDebugClear(true));
+      document.getElementById('btn-debug-exit')?.addEventListener('click', () => setDebugMode(false));
 
       document.getElementById('close-settings').addEventListener('click', () => {
         document.getElementById('settings-modal').classList.remove('open');
@@ -9371,6 +9667,13 @@
           showToast(`請輸入 1 至 ${MAX_LEVEL} 之間的關數`);
           return;
         }
+        const targetTier = Math.floor((val - 1) / 20) + 1;
+        if (!isTierUnlocked(targetTier)) {
+          const reqLvl = (targetTier - 1) * 20;
+          SoundFX.error();
+          showToast(`🔒 第 ${targetTier} 版尚未解鎖！請先完成第 ${reqLvl} 關。`);
+          return;
+        }
         openResetOvertimeModal(val === state.level ? null : val, 'settings-modal');
       });
 
@@ -9416,8 +9719,21 @@
       });
 
       document.getElementById('btn-next-level').addEventListener('click', () => {
+        if (state.level >= MAX_LEVEL) {
+          const modal = document.getElementById('victory-modal');
+          if (modal) modal.classList.remove('open');
+          document.body.classList.remove('crisis-active');
+          updateCrisisMarquee();
+          updateTitleScreenSummary();
+          const titleEl = document.getElementById('title-screen');
+          if (titleEl) titleEl.classList.remove('hidden');
+          if (typeof SoundFX !== 'undefined' && SoundFX.syncLevelBgm) {
+            SoundFX.syncLevelBgm(state.level);
+          }
+          return;
+        }
         closeModalAfterBoardReady('victory-modal', () => {
-          startLevel(state.level >= MAX_LEVEL ? MAX_LEVEL : state.level + 1, true);
+          startLevel(state.level + 1, true);
         });
       });
 
@@ -9523,6 +9839,7 @@
       };
 
       const startHudTour = () => {
+        if (debugMode) return;
         const overlay = document.getElementById('hud-tour-overlay');
         if (!overlay || state.hudTourShown) return;
         state.hudTourShown = true;
@@ -9584,6 +9901,14 @@
         btnStartGame.addEventListener('click', () => {
           SoundFX.unlockAudio();
           titleScreenEl.classList.add('hidden');
+          if (state.isLevelWon) {
+            const targetLvl = state.level >= MAX_LEVEL ? MAX_LEVEL : state.level + 1;
+            setTimeout(() => {
+              startLevel(targetLvl, true);
+              showNextFeatureIntro();
+            }, 60);
+            return;
+          }
           setTimeout(() => {
             renderBoard();
             showNextFeatureIntro();
@@ -9775,7 +10100,11 @@
         `;
       }
       if (startBtn) {
-        startBtn.textContent = state.level > 1 ? `▶ 繼續作業（${stageLabel}）` : '▶ 開始遊戲';
+        if (state.level >= MAX_LEVEL && state.isLevelWon) {
+          startBtn.textContent = `▶ 重玩第 ${MAX_LEVEL} 關（${stageLabel}）`;
+        } else {
+          startBtn.textContent = state.level > 1 ? `▶ 繼續作業（${stageLabel}）` : '▶ 開始遊戲';
+        }
       }
     }
 
@@ -9868,6 +10197,29 @@
     }
   </script>
   <!-- 首張報紙關閉後：上方按鍵導覽（獎盃／重玩／設定） -->
+  <!-- Debug 修改金錢 Modal -->
+  <div class="modal-backdrop" id="debug-money-modal" style="z-index: 140;">
+    <div class="modal-card" style="max-width:340px;">
+      <div class="modal-header">
+        <div class="modal-title">🛠️ 設定公司資金</div>
+        <button class="modal-close" id="close-debug-money" aria-label="關閉">✕</button>
+      </div>
+      <div style="font-size:0.78rem; color:#cbd5e1; margin-bottom:8px;">可輸入數字或簡寫（例如：<code>100M</code>、<code>-850M</code>、<code>1.5B</code>、<code>0</code>）</div>
+      <input type="text" class="level-jump-input" id="debug-money-input" placeholder="例如：100M 或 -500M" style="width:100%; box-sizing:border-box;" />
+      <div class="debug-preset-row">
+        <button type="button" class="debug-preset-btn" data-val="-950M">-$950M</button>
+        <button type="button" class="debug-preset-btn" data-val="-500M">-$500M</button>
+        <button type="button" class="debug-preset-btn" data-val="0">$0</button>
+        <button type="button" class="debug-preset-btn" data-val="100M">+$100M</button>
+        <button type="button" class="debug-preset-btn" data-val="1B">+$1B</button>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-secondary" id="btn-debug-money-cancel">取消</button>
+        <button type="button" class="btn-primary" id="btn-debug-money-apply">套用金額</button>
+      </div>
+    </div>
+  </div>
+
   <div class="hud-tour-overlay" id="hud-tour-overlay" aria-live="polite">
     <div class="hud-tour-ring" id="hud-tour-ring"></div>
     <div class="hud-tour-card" id="hud-tour-card">
