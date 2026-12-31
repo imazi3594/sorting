@@ -122,6 +122,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: calc(env(safe-area-inset-top, 8px) + 4px) 6px calc(env(safe-area-inset-bottom, 8px) + 6px);
+      transition: padding-left 0.22s ease, padding-right 0.22s ease;
     }
 
     #app.danger-shake {
@@ -1960,13 +1961,18 @@
       100% { transform: translateY(-50%); }
     }
 
-    @media (max-width: 440px) {
+    @media (max-width: 448px) {
       .crisis-side-marquee {
-        width: 20px;
+        width: 16px;
       }
       .crisis-marquee-seg {
-        font-size: 0.66rem;
-        letter-spacing: 0.1em;
+        font-size: 0.58rem;
+        letter-spacing: 0.08em;
+        padding: 10px 0;
+      }
+      body.crisis-active #app {
+        padding-left: 18px;
+        padding-right: 18px;
       }
     }
 
@@ -6053,7 +6059,11 @@
     let levelMenuPage = 0;
 
     function getParMoves(cfg) {
-      return cfg.standardTypes * 3 + cfg.tallTypes * 4 + cfg.lockedCount * 2 + 4;
+      const base = cfg.standardTypes * 3 + cfg.tallTypes * 4 + cfg.lockedCount * 2 + 4;
+      const hazardBuf = (cfg.hazardCount || 0) * 3;
+      const expressBuf = (cfg.expressCount || 0) * 1;
+      const mysteryBuf = Math.round((cfg.mysteryRate || 0) * 10);
+      return base + hazardBuf + expressBuf + mysteryBuf;
     }
 
     function updateStatsUI() {
@@ -6085,10 +6095,10 @@
 
       const baseReward = BASE_LEVEL_REWARD + (state.level - 1) * LEVEL_REWARD_STEP;
       const tierBonus = (tier - 1) * 800_000;
-      const movesSaved = Math.max(0, parMoves - state.moves);
-      const movesBonus = state.moves <= parMoves
-        ? 1_000_000 + Math.min(1_200_000, movesSaved * 100_000)
-        : 0;
+      const movesDelta = parMoves - state.moves; // 正數省步加獎金、負數超步遞減（最低 $0）
+      const movesBaseBonus = 1_000_000 + (tier - 1) * 150_000;
+      const movesStepVal = 150_000 + (tier - 1) * 50_000;
+      const movesBonus = Math.max(0, movesBaseBonus + movesDelta * movesStepVal);
 
       const totalToolsUsed = (state.toolUses.undo || 0) + (state.toolUses.add || 0) + (state.toolUses.hint || 0);
       const noToolsBonus = totalToolsUsed === 0 ? 1_200_000 + (tier - 1) * 400_000 : 0;
@@ -6097,7 +6107,7 @@
       const noFineBonus = (hasFineMechanic && state.expressFinesCount === 0)
         ? 1_200_000 + (tier - 1) * 300_000
         : 0;
-      const isPerfectClear = totalToolsUsed === 0 && state.mistakes === 0 && state.expressFinesCount === 0 && !state.fireOccurred;
+      const isPerfectClear = state.moves <= parMoves && totalToolsUsed === 0 && state.mistakes === 0 && state.expressFinesCount === 0 && !state.fireOccurred;
 
       const total = baseReward + tierBonus + movesBonus + noToolsBonus + noMistakesBonus + noFineBonus;
 
@@ -6107,6 +6117,7 @@
         totalToolsUsed,
         baseReward,
         tierBonus,
+        movesDelta,
         movesBonus,
         noToolsBonus,
         noMistakesBonus,
@@ -6215,6 +6226,7 @@
       const active = status.level >= 2 && status.reasons.length > 0;
       leftEl.classList.toggle('active', active);
       rightEl.classList.toggle('active', active);
+      document.body.classList.toggle('crisis-active', active);
       if (!active) return;
 
       const unit = `🚨 危機警報 ◆ ${status.reasons.join(' ◆ ')} ◆ `;
@@ -8146,10 +8158,13 @@
         });
       }
 
+      const movesTag = r.movesDelta > 0
+        ? `省 ${r.movesDelta} 步`
+        : (r.movesDelta === 0 ? '剛好達標' : `超 ${-r.movesDelta} 步`);
       rows.push({
         earned: r.movesBonus > 0,
-        label: `⚡ 步數精簡獎金 (${state.moves}/${r.parMoves} 步)`,
-        val: r.movesBonus > 0 ? formatMoney(r.movesBonus, true) : '超過標準步數'
+        label: `⚡ 步數精簡獎金 (${state.moves}/${r.parMoves} 步 · ${movesTag})`,
+        val: r.movesBonus > 0 ? formatMoney(r.movesBonus, true) : '已扣盡 ($0)'
       });
 
       rows.push({
