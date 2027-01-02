@@ -3670,7 +3670,7 @@
         </div>
       </div>
       <div class="hud-stats-row">
-        <div class="hud-stats" id="hud-stats">步數 0 · 失誤 0</div>
+        <div class="hud-stats" id="hud-stats">步數 0</div>
         <div class="hazard-bin-pill" id="hazard-bin" title="將危險包裹挖到貨櫃最頂會自動棄置進垃圾桶">🗑️ 垃圾桶：<span id="hazard-remaining">0</span></div>
       </div>
       <div class="deduct-marquee" id="deduct-marquee" aria-live="polite">
@@ -3752,7 +3752,7 @@
         <ul class="howto-list">
           <li>點擊貨櫃選取最頂端包裹，搬入同國籍包裹上方或空貨櫃；裝滿同國包裹即自動完成封櫃。</li>
           <li>共 200 關（每版 20 關），第 1 版 3 色起每版 +1 色，至第 6 版 8 色封頂，全 200 關均保證可免道具過關。</li>
-          <li>只有分錯國籍或放錯空長櫃／專用櫃才計失誤；撤銷、加貨櫃、提示每局上限各 <strong>3 次</strong>（價錢隨關卡遞增，第 101 關起指數飆升）；重玩本關不另收費，並會沿用目前資金結餘繼續。</li>
+          <li>放錯貨櫃只會彈回拒收、不扣款也不計失誤；撤銷、加貨櫃每局上限各 <strong>3 次</strong>，提示不限次數（價錢按使用次數與關卡遞增）；重玩本關不另收費，並會沿用目前資金結餘繼續。</li>
           <li>資金達 <strong>$1B（十億）</strong> 榮獲「商業奇才」；<strong style="color:#fca5a5;">切勿虧蝕超過十億（-$1B）！</strong>否則中心將會按最後致命一擊登上報紙頭條！</li>
         </ul>
       </div>
@@ -3771,7 +3771,7 @@
             <div class="info-icon" style="background:linear-gradient(180deg,#7c3aed,#3b0764);border:1.5px solid #a78bfa;">12</div>
             <div class="info-text">
               <strong>長櫃貨車（8／12 格 · 第 2 版起）</strong>
-              按容量貫穿 2–3 列，<strong>僅供裝貨、不能卸貨</strong>。初期預裝較多貨物，後期逐步改為空長櫃；放入數量不符的國家包裹會遭拒收並計失誤 +1。
+              按容量貫穿 2–3 列，<strong>僅供裝貨、不能卸貨</strong>。初期預裝較多貨物，後期逐步改為空長櫃；放入數量不符的國家包裹會遭拒收。
             </div>
           </div>
           <div class="info-item">
@@ -5456,23 +5456,22 @@
       { id: 'milestone_profit',  icon: '📈', title: '轉虧為盈特刊', desc: '公司資金首次由赤字翻身轉正',             hint: '提示：從負債 -$100M 起步，只要努力終能見到正數。' },
       { id: 'milestone_1b',      icon: '👑', title: '商業奇才特刊', desc: '公司資金首次突破十億大關',               hint: '提示：從巨額赤字起步，傳說有人能賺破天文數字。' },
       { id: 'tier_1to5_clear',   icon: '🌟', title: '頭五版全通關', desc: '完成第 1–5 版全部 100 關',              hint: '提示：完成前半程第 1 至 100 關的所有班次。' },
-      { id: 'tier_1to5_perfect', icon: '🏅', title: '頭五版全完美', desc: '第 1–5 版 100 關全數完美通關',          hint: '提示：若能在前 100 關毫髮無損、零道具零失誤……' },
+      { id: 'tier_1to5_perfect', icon: '🏅', title: '頭五版全完美', desc: '第 1–5 版 100 關全數完美通關',          hint: '提示：若能在前 100 關毫髮無損、零超步零道具……' },
       { id: 'tier_6_clear',      icon: '💣', title: '第六版全通關', desc: '完成第 6 版全部 20 關（101-120）',       hint: '提示：安全渡過危險包裹初登場的第 6 版。' },
-      { id: 'tier_6_perfect',    icon: '🧨', title: '第六版全完美', desc: '第 6 版 20 關全數完美通關',              hint: '提示：零火警零失誤拆解第 6 版全部危險品。' },
+      { id: 'tier_6_perfect',    icon: '🧨', title: '第六版全完美', desc: '第 6 版 20 關全數完美通關',              hint: '提示：零超步零火警拆解第 6 版全部危險品。' },
       { id: 'tier_7_clear',      icon: '🚚', title: '第七版全通關', desc: '完成第 7 版全部 20 關（121-140）',       hint: '提示：頂住雙重倒數壓力，完成第 7 版全部班次。' },
       { id: 'tier_7_perfect',    icon: '⚡', title: '第七版全完美', desc: '第 7 版 20 關全數完美通關',              hint: '提示：在第 7 版毫髮無損地完成所有高難度班次。' },
       { id: 'tier_8_clear',      icon: '🔥', title: '第八版全通關', desc: '完成第 8 版全部 20 關（141-160）',       hint: '提示：征服八國混戰與重重急件的第 8 版。' },
-      { id: 'tier_8_perfect',    icon: '💎', title: '第八版全完美', desc: '第 8 版 20 關全數完美通關',              hint: '提示：零失誤零罰款通關第 8 版全數 20 關。' },
+      { id: 'tier_8_perfect',    icon: '💎', title: '第八版全完美', desc: '第 8 版 20 關全數完美通關',              hint: '提示：零超步零罰款通關第 8 版全數 20 關。' },
       { id: 'tier_9_clear',      icon: '🛡️', title: '第九版全通關', desc: '完成第 9 版全部 20 關（161-180）',       hint: '提示：挺過接近極限壓力的第 9 版全部班次。' },
       { id: 'tier_9_perfect',    icon: '🏆', title: '第九版全完美', desc: '第 9 版 20 關全數完美通關',              hint: '提示：以完美戰績征服第 9 版所有危機。' },
       { id: 'tier_10_clear',     icon: '🎯', title: '第十版全通關', desc: '完成第 10 版全部 20 關（181-200）',      hint: '提示：攻克容錯率極低的終極第 10 版全部班次。' },
-      { id: 'tier_10_perfect',   icon: '👑', title: '第十版全完美', desc: '第 10 版 20 關全數完美通關',             hint: '提示：在終極地獄第 10 版創下零失誤神話！' },
+      { id: 'tier_10_perfect',   icon: '👑', title: '第十版全完美', desc: '第 10 版 20 關全數完美通關',             hint: '提示：在終極地獄第 10 版創下零超步神話！' },
       { id: 'good_all_clear',    icon: '🎉', title: '全通關特刊',   desc: '全部員工同心協力渡過難關（200關全通）',   hint: '提示：堅持走完所有班次，見證團隊奇蹟的一刻。' },
       { id: 'good_all_perfect',  icon: '🤖', title: '全完美特刊',   desc: '懷疑秘密引入AI機械人救亡??（200關完美）', hint: '提示：若能全數班次毫髮無損……坊間將流出神秘傳聞。' },
       // ── 花式倒閉、火警與打臉號外（排於下方）──
       { id: 'milestone_relapse', icon: '🤡', title: '盈轉虧號外',   desc: '轉虧為盈後竟然再度跌入赤字',             hint: '提示：剛剛才翻身賺錢……可別高興得太早又蝕回去。' },
       { id: 'fire_hazard',       icon: '🔥', title: '郵件中心大火', desc: '危險包裹倒數歸零引爆火警',               hint: '提示：高危物品倒數歸零前，千萬別忘記垃圾桶。' },
-      { id: 'bankrupt_mistake',  icon: '📦', title: '亂放包裹倒閉', desc: '因亂放包裹慘遭重罰蝕滿十億',             hint: '提示：如果把包裹胡亂塞進錯櫃，最後會怎樣？' },
       { id: 'bankrupt_express',  icon: '⏰', title: '急件超時倒閉', desc: '壓軸超時急件索賠蝕滿十億',               hint: '提示：別讓限時快遞成為最後一根稻草……' },
       { id: 'bankrupt_undo',     icon: '↩️', title: '手滑撤銷倒閉', desc: '按下撤銷一步蝕滿十億',                   hint: '提示：世上沒有免費的後悔藥，尤其在破產邊緣。' },
       { id: 'bankrupt_hint',     icon: '💡', title: '問路破產倒閉', desc: '狂買付費提示蝕滿十億',                   hint: '提示：顧問費越問越貴，財力不足小心反被問到清盤。' },
@@ -5551,12 +5550,12 @@
 
       if (kind === 'perfect') {
         if (headline) headline.innerHTML = '懷疑秘密引入<br>AI機械人救亡??';
-        if (subhead) subhead.textContent = '200關零道具零失誤零罰款　人類極限慘遭無情刷新';
+        if (subhead) subhead.textContent = '200關零超步零道具零罰款　人類極限慘遭無情刷新';
         if (stamp) stamp.textContent = '完美神話';
         if (icons) icons.textContent = '🤖👑🚀';
         if (caption) caption.textContent = '▲ 坊間瘋傳分揀中心深夜出現神秘藍光，疑似秘密部署超強 AI 機械人';
-        if (col1) col1.textContent = '【本報獨家頭條】本地郵政分揀中心竟以「全完美」神蹟完成全部 200 個班次！核數紀錄顯示全程零道具、零失誤、零超時罰款、零火警事故，誇張戰績震撼全球物流界與學界。';
-        if (col2) col2.textContent = '有分析師公開質疑：「正常人類豈可能零失誤算盡所有盲盒、急件與炸彈？」坊間盛傳高層早已秘密引入 AI 機械人救亡；當局對此笑而不語，僅回應「全憑實力」。';
+        if (col1) col1.textContent = '【本報獨家頭條】本地郵政分揀中心竟以「全完美」神蹟完成全部 200 個班次！核數紀錄顯示全程零超步、零道具、零超時罰款、零火警事故，誇張戰績震撼全球物流界與學界。';
+        if (col2) col2.textContent = '有分析師公開質疑：「正常人類豈可能一步不差算盡所有盲盒、急件與炸彈？」坊間盛傳高層早已秘密引入 AI 機械人救亡；當局對此笑而不語，僅回應「全憑實力」。';
         if (strip) strip.textContent = '達成紀錄：200 / 200 關全完美通關';
       } else {
         if (headline) headline.innerHTML = '全部員工同心協力<br>渡過難關！';
@@ -5593,7 +5592,7 @@
         if (starsEl) starsEl.textContent = '🤖👑🚀';
         if (ribbonEl) ribbonEl.textContent = '🏆 終極成就解鎖：200 關全完美通關 🏆';
         if (titleEl) titleEl.textContent = '神級分揀大師！你真的是人類嗎？';
-        if (quoteEl) quoteEl.innerHTML = '全部 200 個班次零道具、零失誤、零罰款、零火警！<br>這份戰績已經震驚整個物流界，記者正趕往現場採訪！';
+        if (quoteEl) quoteEl.innerHTML = '全部 200 個班次零超步、零道具、零罰款、零火警！<br>這份戰績已經震驚整個物流界，記者正趕往現場採訪！';
         if (balEl) balEl.textContent = '達成紀錄：200 / 200 關全完美通關';
         if (btnEl) btnEl.textContent = '📰 翻開獨家特刊報紙';
       } else if (newsId === 'good_all_clear') {
@@ -5608,8 +5607,8 @@
         if (isPerfect) {
           if (starsEl) starsEl.textContent = '🏅👑✨';
           if (ribbonEl) ribbonEl.textContent = '👑 里程碑達成：頭五版（1-100 關）全完美 👑';
-          if (titleEl) titleEl.textContent = '前百關神級零失誤制霸！';
-          if (quoteEl) quoteEl.innerHTML = '第 1 至 5 版全數 100 關零道具、零失誤、零罰款、零火警！<br>這份半程完美紀錄已永久收錄至號外收藏圖鑑！';
+          if (titleEl) titleEl.textContent = '前百關神級完美制霸！';
+          if (quoteEl) quoteEl.innerHTML = '第 1 至 5 版全數 100 關零超步、零道具、零罰款、零火警！<br>這份半程完美紀錄已永久收錄至號外收藏圖鑑！';
           if (balEl) balEl.textContent = '達成紀錄：100 / 100 關完美通關';
           if (btnEl) btnEl.textContent = '📰 翻開頭五版全完美特刊';
         } else {
@@ -5630,8 +5629,8 @@
         if (isPerfect) {
           if (starsEl) starsEl.textContent = perfIcons[tier - 6];
           if (ribbonEl) ribbonEl.textContent = `👑 里程碑達成：第 ${tier} 版全完美通關 👑`;
-          if (titleEl) titleEl.textContent = `第 ${tier} 版零失誤全制霸！`;
-          if (quoteEl) quoteEl.innerHTML = `第 ${tier} 版（第 ${range} 關）全數 20 關零道具、零失誤、零罰款、零火警！<br>高難度完美紀錄已永久收錄至號外收藏圖鑑！`;
+          if (titleEl) titleEl.textContent = `第 ${tier} 版完美全制霸！`;
+          if (quoteEl) quoteEl.innerHTML = `第 ${tier} 版（第 ${range} 關）全數 20 關零超步、零道具、零罰款、零火警！<br>高難度完美紀錄已永久收錄至號外收藏圖鑑！`;
           if (balEl) balEl.textContent = `達成紀錄：第 ${tier} 版 20 / 20 關完美通關`;
           if (btnEl) btnEl.textContent = `📰 翻開第 ${tier} 版全完美特刊`;
         } else {
@@ -5825,13 +5824,13 @@
           extraTag: '榮耀特刊',
           paperName: '都市喜訊快報',
           edition: '半程完美紀念',
-          headline: '前百關神級完美！<br>零失誤封神之路',
-          subhead: '100 關零道具零罰款零失誤　管理層冷靜如機器',
+          headline: '前百關神級完美！<br>完美封神之路',
+          subhead: '100 關零超步零道具零罰款　管理層冷靜如機器',
           stamp: '百關完美',
           icons: '🏅👑✨',
           caption: '▲ 核數報告清一色滿分紀錄，前半程 100 個班次一分未扣',
           isGood: true,
-          col1: '【本報獨家訊】本地郵政分揀中心創下驚人紀錄——第 1 至 5 版全數 100 個班次竟錄得「全完美通關」！全程零道具、零失誤、零急件罰款，穩如泰山。',
+          col1: '【本報獨家訊】本地郵政分揀中心創下驚人紀錄——第 1 至 5 版全數 100 個班次竟錄得「全完美通關」！全程零超步、零道具、零急件罰款，穩如泰山。',
           col2: '業界盛讚其規劃能力已達頂尖水準，並高度期待這位傳奇主管接下來在第 6 至 10 版高難度戰場的表現。',
           strip: `${dateText} · 第 1–5 版（1-100）全完美通關`
         },
@@ -5859,7 +5858,7 @@
           icons: '🧨👑💥',
           caption: '▲ 拆彈紀錄表一片綠燈，第 6 版毫髮無損完成全部班次',
           isGood: true,
-          col1: '【本報頭條】面對八國全開與危險包裹初登場，分揀中心竟然在第 6 版（第 101–120 關）交出全完美成績單！全程零火警、零急件罰款、零道具、零失誤。',
+          col1: '【本報頭條】面對八國全開與危險包裹初登場，分揀中心竟然在第 6 版（第 101–120 關）交出全完美成績單！全程零超步、零火警、零急件罰款、零道具。',
           col2: '同業笑稱這簡直是拆彈組兼職分揀員，精準度令人佩服得五體投地。此份特刊現已永久珍藏。',
           strip: `${dateText} · 第 6 版（101-120）全完美通關`
         },
@@ -5881,13 +5880,13 @@
           extraTag: '榮耀特刊',
           paperName: '都市喜訊快報',
           edition: '完美紀念',
-          headline: '高壓戰場零失誤！<br>第 7 版完美通關',
+          headline: '高壓戰場全完美！<br>第 7 版完美通關',
           subhead: '盲盒盤面精準推演　20 關一分未扣制霸',
           stamp: '七版完美',
           icons: '⚡👑🚚',
           caption: '▲ 核數報告證實第 7 版全數 20 關均達完美標準',
           isGood: true,
-          col1: '【本報獨家訊】分揀中心於第 7 版（第 121–140 關）再度封神，20 關全程零道具、零失誤、零罰款、零火警！在超過半數 盲盒的干擾下，依然展現驚人算力。',
+          col1: '【本報獨家訊】分揀中心於第 7 版（第 121–140 關）再度封神，20 關全程零超步、零道具、零罰款、零火警！在超過半數 盲盒的干擾下，依然展現驚人算力。',
           col2: '分析員指出這種抗壓能力在物流界極為罕見，第 8 版的極限考驗相信亦難不倒這位奇才。',
           strip: `${dateText} · 第 7 版（121-140）全完美通關`
         },
@@ -5910,12 +5909,12 @@
           paperName: '都市喜訊快報',
           edition: '完美紀念',
           headline: '硬核第八版封神！<br>20 關全完美制霸',
-          subhead: '刀尖起舞零失誤零罰款　人類專注力巔峰之作',
+          subhead: '刀尖起舞零超步零罰款　人類專注力巔峰之作',
           stamp: '八版完美',
           icons: '💎👑🔥',
           caption: '▲ 第 8 版全部 20 關全數蓋上「完美通關」金印',
           isGood: true,
-          col1: '【本報震撼頭條】不可思議！本地分揀中心竟於公認硬核的第 8 版（第 141–160 關）創下全完美紀錄，20 關全程零道具、零失誤、零負評、零火警！',
+          col1: '【本報震撼頭條】不可思議！本地分揀中心竟於公認硬核的第 8 版（第 141–160 關）創下全完美紀錄，20 關全程零超步、零道具、零負評、零火警！',
           col2: '現場記者驚嘆：「每一關的步數都像用尺量過一樣精準，簡直不是凡人能做到的操作。」',
           strip: `${dateText} · 第 8 版（141-160）全完美通關`
         },
@@ -5943,7 +5942,7 @@
           icons: '🏆👑🛡️',
           caption: '▲ 全場起立致敬，第 9 版 20 關完美金印全數集齊',
           isGood: true,
-          col1: '【本報獨家頭條】面對近乎令人窒息的第 9 版（第 161–180 關），分揀中心竟仍能以零道具、零失誤、零罰款、零火警的全完美姿態凱旋！',
+          col1: '【本報獨家頭條】面對近乎令人窒息的第 9 版（第 161–180 關），分揀中心竟仍能以零超步、零道具、零罰款、零火警的全完美姿態凱旋！',
           col2: '資深評論員表示：「走到這一步還能保持完美，已經沒有任何關卡能阻止你締造歷史了。」',
           strip: `${dateText} · 第 9 版（161-180）全完美通關`
         },
@@ -5966,12 +5965,12 @@
           paperName: '都市喜訊快報',
           edition: '終極完美紀念',
           headline: '地獄第十版全完美！<br>宇宙級神話誕生',
-          subhead: '容錯率極低仍零失誤　20 關全滿分震撼世界',
+          subhead: '容錯率極低仍全完美　20 關全滿分震撼世界',
           stamp: '十版完美',
           icons: '👑🚀🎯',
           caption: '▲ 終極第 10 版全完美紀錄誕生，報社連夜加印頭條號外',
           isGood: true,
-          col1: '【本報世紀頭條】奇蹟中的奇蹟！在容錯率極低、壓力拉滿的終極第 10 版（第 181–200 關），分揀中心竟然達成了全完美通關！零道具、零失誤、零罰款、零火警，無可挑剔。',
+          col1: '【本報世紀頭條】奇蹟中的奇蹟！在容錯率極低、壓力拉滿的終極第 10 版（第 181–200 關），分揀中心竟然達成了全完美通關！零超步、零道具、零罰款、零火警，無可挑剔。',
           col2: '全球物流界為之沸騰，學界已開始研究這場神級操作背後的思維奧秘。恭喜你，真正的傳奇大師！',
           strip: `${dateText} · 第 10 版（181-200）全完美通關`
         },
@@ -6050,13 +6049,13 @@
           paperName: '都市喜訊快報',
           edition: '典藏紀念',
           headline: '懷疑秘密引入<br>AI機械人救亡??',
-          subhead: '200關零道具零失誤零罰款　人類極限慘遭無情刷新',
+          subhead: '200關零超步零道具零罰款　人類極限慘遭無情刷新',
           stamp: '完美神話',
           icons: '🤖👑🚀',
           caption: '▲ 坊間瘋傳分揀中心深夜出現神秘藍光，疑似秘密部署超強 AI 機械人',
           isGood: true,
-          col1: '【本報獨家頭條】本地郵政分揀中心竟以「全完美」神蹟完成全部 200 個班次！核數紀錄顯示全程零道具、零失誤、零超時罰款、零火警事故，誇張戰績震撼全球物流界與學界。',
-          col2: '有分析師公開質疑：「正常人類豈可能零失誤算盡所有盲盒、急件與炸彈？」坊間盛傳高層早已秘密引入 AI 機械人救亡；當局對此笑而不語，僅回應「全憑實力」。',
+          col1: '【本報獨家頭條】本地郵政分揀中心竟以「全完美」神蹟完成全部 200 個班次！核數紀錄顯示全程零超步、零道具、零超時罰款、零火警事故，誇張戰績震撼全球物流界與學界。',
+          col2: '有分析師公開質疑：「正常人類豈可能一步不差算盡所有盲盒、急件與炸彈？」坊間盛傳高層早已秘密引入 AI 機械人救亡；當局對此笑而不語，僅回應「全憑實力」。',
           strip: `${dateText} · 200 / 200 關全完美通關`
         }
       };
@@ -6209,7 +6208,7 @@
       if (!el) return;
       const cfg = getLevelConfig(state.level);
       const parMoves = getParMoves(cfg);
-      el.textContent = `步數 ${state.moves}/${parMoves} · 失誤 ${state.mistakes}`;
+      el.textContent = `步數 ${state.moves}/${parMoves}`;
       const binEl = document.getElementById('hazard-bin');
       const remEl = document.getElementById('hazard-remaining');
       if (binEl && remEl) {
@@ -6240,14 +6239,13 @@
 
       const totalToolsUsed = (state.toolUses.undo || 0) + (state.toolUses.add || 0) + (state.toolUses.hint || 0);
       const noToolsBonus = totalToolsUsed === 0 ? 1_200_000 + (tier - 1) * 400_000 : 0;
-      const noMistakesBonus = state.mistakes === 0 ? 1_000_000 + (tier - 1) * 300_000 : 0;
       const hasFineMechanic = cfg.expressCount > 0;
       const noFineBonus = (hasFineMechanic && state.expressFinesCount === 0)
         ? 1_200_000 + (tier - 1) * 300_000
         : 0;
-      const isPerfectClear = state.moves <= parMoves && totalToolsUsed === 0 && state.mistakes === 0 && state.expressFinesCount === 0 && !state.fireOccurred;
+      const isPerfectClear = state.moves <= parMoves && totalToolsUsed === 0 && state.expressFinesCount === 0 && !state.fireOccurred;
 
-      const total = baseReward + tierBonus + movesBonus + noToolsBonus + noMistakesBonus + noFineBonus;
+      const total = baseReward + tierBonus + movesBonus + noToolsBonus + noFineBonus;
 
       return {
         tier,
@@ -6258,7 +6256,6 @@
         movesDelta,
         movesBonus,
         noToolsBonus,
-        noMistakesBonus,
         hasFineMechanic,
         noFineBonus,
         isPerfectClear,
@@ -6636,7 +6633,7 @@
         const tier = Math.floor((state.level - 1) / 20) + 1;
         const stage = ((state.level - 1) % 20) + 1;
         const cleanReason = String(reasonText || '營運開支').replace(/^[^一-鿿A-Za-z0-9]+/, '').trim();
-        let archiveId = 'bankrupt_mistake';
+        let archiveId = 'bankrupt_express';
         if (cleanReason.includes('撤銷')) {
           archiveId = 'bankrupt_undo';
         } else if (cleanReason.includes('加開')) {
@@ -7842,31 +7839,12 @@
           dst.type === 'tall' &&
           dst.items.length === 0 &&
           getTotalCountOfKind(srcTop.kind) !== dst.capacity;
-        const isWrongCategory =
-          isWrongEmptyTall ||
-          (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) ||
-          (dstTop && dstTop.kind !== srcTop.kind);
-        const mistakeFine = getMistakeFine(state.level);
-        if (isWrongCategory) {
-          state.mistakes++;
-          updateStatsUI();
-        }
         if (isWrongEmptyTall) {
           const meta = PARCEL_TYPES[srcTop.kind];
-          if (mistakeFine > 0) {
-            spendMoney(mistakeFine, `📦 ${meta.code} 總數與長櫃容量不符，拒收罰款`);
-          } else {
-            showToast(`📦 ${meta.code} 包裹總數與此長櫃貨車容量（${dst.capacity} 件）不符，拒收！（失誤 +1）`);
-          }
+          showToast(`📦 ${meta.code} 包裹總數與此長櫃貨車容量（${dst.capacity} 件）不符，拒收！`);
         } else if (dst.dedicatedKind && srcTop.kind !== dst.dedicatedKind) {
           const meta = PARCEL_TYPES[dst.dedicatedKind];
-          if (mistakeFine > 0) {
-            spendMoney(mistakeFine, `🏳️ 誤入 ${meta.code} 專用櫃，違規罰款`);
-          } else {
-            showToast(`🏳️ 此為 ${meta.code} 專用貨櫃，僅限放入該國包裹！`);
-          }
-        } else if (isWrongCategory && mistakeFine > 0) {
-          spendMoney(mistakeFine, '⚠️ 違規錯放包裹，罰款');
+          showToast(`🏳️ 此為 ${meta.code} 專用貨櫃，僅限放入該國包裹！`);
         }
         const el = document.querySelector(`[data-lane-idx="${index}"]`);
         if (el) {
@@ -8313,12 +8291,6 @@
         earned: r.noToolsBonus > 0,
         label: '🛠️ 零道具純手操獎金',
         val: r.noToolsBonus > 0 ? formatMoney(r.noToolsBonus, true) : `使用道具 ${r.totalToolsUsed} 次`
-      });
-
-      rows.push({
-        earned: r.noMistakesBonus > 0,
-        label: '🎯 零失誤完美獎金',
-        val: r.noMistakesBonus > 0 ? formatMoney(r.noMistakesBonus, true) : `失誤 ${state.mistakes} 次`
       });
 
       if (r.hasFineMechanic) {
@@ -9097,7 +9069,7 @@
         icon: '🚛',
         danger: false,
         title: '長櫃貨車（只入不出）',
-        desc: '紫色長櫃貨車可裝載 8 或 12 件同國包裹，且「只入不出」，裝入後便不可再取出。若為空車，請先點算清楚哪個國家的包裹總數符合容量再裝車，裝錯將計入失誤。'
+        desc: '紫色長櫃貨車可裝載 8 或 12 件同國包裹，且「只入不出」，裝入後便不可再取出。若為空車，請先點算清楚哪個國家的包裹總數符合容量再裝車，數量不符將會遭拒收。'
       },
       dedicated: {
         badge: '🏳️ 特別貨櫃登場',
